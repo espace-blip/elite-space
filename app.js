@@ -509,7 +509,7 @@ $('loadBk').onclick=()=>{try{const d=JSON.parse($('bkIn').value);if(!d||typeof d
    toast('File workspace diunduh ('+Object.values(S.brands).reduce((x,l)=>x+l.length,0)+' konten, '+vac.length+' lowongan)')}catch(e){toast('Gagal mengekspor')}b.disabled=false};
  $('wsImportBtn').onclick=()=>$('wsImportFile').click();
  $('wsImportFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;
-  try{j=JSON.parse(await f.text());if(!j||j.app!=='elite-space'||!j.data||!j.data.brands)throw 0}catch(x){toast('File bukan hasil export Elite Space');return}
+  try{let r=JSON.parse(await f.text());if(Array.isArray(r))throw 0;j=r&&r.data&&r.data.brands?r:r&&r.brands?{data:r}:null;if(!j)throw 0}catch(x){toast('File tidak dikenali. Pakai file export, backup, atau master file dari planner.');return}
   const replace=document.querySelector('input[name=wsMode]:checked').value==='replace';const D=norm(j.data);const nP=Object.values(D.brands).reduce((x,l)=>x+l.length,0);const vac=Array.isArray(j.vacancies)?j.vacancies:[];
   if(!confirm((replace?'GANTI semua data workspace ini dengan isi file?\nData yang ada sekarang akan hilang.':'GABUNGKAN isi file ke workspace ini?\nData yang sudah ada tidak dihapus.')+'\n\nIsi file: '+nP+' konten, '+(D.ideas||[]).length+' ide, '+(D.tpls||[]).length+' template, '+vac.length+' lowongan.'))return;
   const keep=S.integ;
