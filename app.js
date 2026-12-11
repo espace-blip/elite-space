@@ -498,6 +498,34 @@ $('cpCap').onclick=async()=>{const en=LANG==='en',v=$('fCap').value,b=$('cpCap')
  $('capMsg').textContent=ok?'':(en?'Press Ctrl+C / Cmd+C to copy.':'Tekan Ctrl+C / Cmd+C untuk menyalin.');if(ok){b.classList.add('done');lb.textContent=en?'Copied ✓':'Tersalin ✓';toast(en?'Caption copied':'Caption tersalin');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('done');lb.textContent=en?'Copy caption':'Salin caption'},1800)}};
 $('copyBk').onclick=async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Backup tersalin')}catch(e){$('bkIn').value=t;$('bkIn').select();toast('Backup ada di kotak di bawah, salin dengan Ctrl+C')}};
 $('loadBk').onclick=()=>{try{const d=JSON.parse($('bkIn').value);if(!d||typeof d!=='object'||!d.brands)throw 0;const keep=S.integ,old=S;S=norm(d);S.integ=keep;['live','ideas','tpls','igr','kit','moments','accs','cvd'].forEach(k=>{if(!(k in d))S[k]=old[k]});brand=S.order[0];$('bkIn').value='';fillBrands();save();render();toast('Data dipulihkan')}catch(e){toast('Backup tidak valid')}};
+/* Export / import workspace (file .json) */
+(function(){
+ const dl=(name,obj)=>{const u=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+ const slug=s=>String(s||'workspace').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'workspace';
+ const VKEEP=['employer','country','city','sector','website','positions','hours','requirements','benefits','contract','salary','fee','fee_idr','payments','docs','notes','active','category'];
+ $('wsExport').onclick=async()=>{const b=$('wsExport');b.disabled=true;try{const d={...S};delete d.integ;let vac=[];
+   if(WS&&sb){const {data}=await sb.from('vacancies').select('*').eq('workspace_id',WS.id);vac=(data||[]).map(v=>Object.fromEntries(VKEEP.map(k=>[k,v[k]])))}
+   const n=WS&&WS.name?WS.name:'workspace';dl('elite-space-'+slug(n)+'-'+T+'.json',{app:'elite-space',v:1,exported:new Date().toISOString(),workspace:n,data:d,vacancies:vac});
+   toast('File workspace diunduh ('+Object.values(S.brands).reduce((x,l)=>x+l.length,0)+' konten, '+vac.length+' lowongan)')}catch(e){toast('Gagal mengekspor')}b.disabled=false};
+ $('wsImportBtn').onclick=()=>$('wsImportFile').click();
+ $('wsImportFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;
+  try{j=JSON.parse(await f.text());if(!j||j.app!=='elite-space'||!j.data||!j.data.brands)throw 0}catch(x){toast('File bukan hasil export Elite Space');return}
+  const replace=document.querySelector('input[name=wsMode]:checked').value==='replace';const D=norm(j.data);const nP=Object.values(D.brands).reduce((x,l)=>x+l.length,0);const vac=Array.isArray(j.vacancies)?j.vacancies:[];
+  if(!confirm((replace?'GANTI semua data workspace ini dengan isi file?\nData yang ada sekarang akan hilang.':'GABUNGKAN isi file ke workspace ini?\nData yang sudah ada tidak dihapus.')+'\n\nIsi file: '+nP+' konten, '+(D.ideas||[]).length+' ide, '+(D.tpls||[]).length+' template, '+vac.length+' lowongan.'))return;
+  const keep=S.integ;
+  if(replace){S=D;S.integ=keep}else{
+   D.order.forEach(n=>{if(!S.brands[n]){S.order.push(n);S.brands[n]=[];S.goals[n]=[];S.live[n]=[]}
+    const ids=new Set(S.brands[n].map(p=>p.id));D.brands[n].forEach(p=>{if(!ids.has(p.id))S.brands[n].push(p)});
+    if(!(S.goals[n]||[]).length)S.goals[n]=D.goals[n]||[];
+    const lid=new Set((S.live[n]||[]).map(r=>r.id));S.live[n]=(S.live[n]||[]).concat((D.live[n]||[]).filter(r=>!lid.has(r.id)))});
+   ['ideas','tpls','igr','adr','adrep','mbr','adpp','adpay','moments','cvd'].forEach(k=>{const ex=new Set((S[k]||[]).map(x=>x.id));S[k]=(S[k]||[]).concat((D[k]||[]).filter(x=>!ex.has(x.id)))});
+   ['accs','adacc'].forEach(k=>{const ex=new Set((S[k]||[]).map(x=>String(x).toLowerCase()));S[k]=(S[k]||[]).concat((D[k]||[]).filter(x=>!ex.has(String(x).toLowerCase())))})}
+  let vAdd=0;
+  if(vac.length&&WS&&sb){const {data:cur}=await sb.from('vacancies').select('employer,country,city,salary').eq('workspace_id',WS.id);const key=v=>[v.employer,v.country,v.city,v.salary].map(x=>String(x||'').toLowerCase()).join('|');
+   const have=new Set((cur||[]).map(key));const rows=vac.filter(v=>v&&v.employer&&(replace||!have.has(key(v)))).map(v=>({...Object.fromEntries(VKEEP.filter(k=>v[k]!==undefined).map(k=>[k,v[k]])),workspace_id:WS.id}));
+   if(rows.length){const {error}=await sb.from('vacancies').insert(rows);if(!error)vAdd=rows.length}}
+  brand=S.order.includes(brand)?brand:S.order[0];fillBrands();save();render();toast('Import selesai: '+nP+' konten'+(vac.length?', '+vAdd+' lowongan baru':''))};
+})();
 let clearArm=0;
 $('clearSample').onclick=()=>{const b=$('clearSample');if(Date.now()-clearArm>4000){clearArm=Date.now();b.textContent='Klik lagi untuk menghapus '+posts().length+' konten';setTimeout(()=>{b.textContent='Hapus semua konten akun ini'},4000);return}
  lastDel=null;S.brands[brand]=[];S.sample=false;clearArm=0;b.textContent='Hapus semua konten akun ini';save();render();toast('Semua konten akun ini dihapus')};
