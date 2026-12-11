@@ -862,8 +862,12 @@ async function pushItems(){const cur=itemsFromS();const ups=[];
  return null}
 async function fetchRows(id){let all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('ws_items').select('kind,key,data,deleted').eq('workspace_id',id).eq('deleted',false).range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break}return all}
 async function listWS(){const {data,error}=await sb.from('workspace_members').select('role,workspaces(id,name,owner,chat_name)').eq('user_id',me.id);if(error)throw error;
- WSL=data.filter(m=>m.workspaces).map(m=>({id:m.workspaces.id,name:m.workspaces.name,owner:m.workspaces.owner,chat_name:m.workspaces.chat_name||'',role:m.role})).sort((a,b)=>a.name.localeCompare(b.name))}
-function fillWS(){const un=typeof wsUnread==='function'?wsUnread():{};$('wsSel').innerHTML=WSL.map(w=>`<option value="${esc(w.id)}"${WS&&w.id===WS.id?' selected':''}>${esc(w.name)}${un[w.id]?` 🔴 ${un[w.id]}`:''}</option>`).join('');const any=Object.keys(un).length;const d=$('wsDot');if(d){d.hidden=!any;d.title=LANG==='en'?'New notifications in another workspace':'Ada notifikasi baru di workspace lain'}}
+ WSL=data.filter(m=>m.workspaces).map(m=>({id:m.workspaces.id,name:m.workspaces.name,owner:m.workspaces.owner,chat_name:m.workspaces.chat_name||'',role:m.role})).sort((a,b)=>a.name.localeCompare(b.name));wsApplyOrder()}
+const wsOrdKey=()=>'planner-wsorder-'+(me?me.id:'none');
+function wsApplyOrder(){let o=[];try{o=JSON.parse(localStorage.getItem(wsOrdKey())||'[]')}catch(e){}if(!o.length)return;const ix=id=>{const i=o.indexOf(id);return i<0?9999:i};WSL.sort((a,b)=>ix(a.id)-ix(b.id)||a.name.localeCompare(b.name))}
+function wsOrdRender(){const b=$('wsOrd');if(!b)return;const en=LANG==='en';b.innerHTML=`<h3>${en?'Workspace order':'Urutan workspace'}</h3><p class="note" style="margin-top:0">${en?'Move a workspace up or down. This sets the order in the workspace menu.':'Geser workspace ke atas atau ke bawah. Urutan ini dipakai di menu workspace.'}</p>`+WSL.map((w,i)=>`<div class="wor"><b>${esc(w.name)}</b><button type="button" data-wsup="${esc(w.id)}" aria-label="${en?'Move up':'Naik'}"${i===0?' disabled':''}>↑</button><button type="button" data-wsdn="${esc(w.id)}" aria-label="${en?'Move down':'Turun'}"${i===WSL.length-1?' disabled':''}>↓</button></div>`).join('');b.hidden=WSL.length<2}
+document.addEventListener('click',e=>{const u=e.target.closest('[data-wsup]'),d=e.target.closest('[data-wsdn]');if(!u&&!d)return;const id=(u||d).dataset.wsup||(u||d).dataset.wsdn,i=WSL.findIndex(w=>w.id===id),j=u?i-1:i+1;if(i<0||j<0||j>=WSL.length)return;[WSL[i],WSL[j]]=[WSL[j],WSL[i]];try{localStorage.setItem(wsOrdKey(),JSON.stringify(WSL.map(w=>w.id)))}catch(er){}fillWS();wsOrdRender()});
+function fillWS(){try{wsOrdRender()}catch(e){}const un=typeof wsUnread==='function'?wsUnread():{};$('wsSel').innerHTML=WSL.map(w=>`<option value="${esc(w.id)}"${WS&&w.id===WS.id?' selected':''}>${esc(w.name)}${un[w.id]?` 🔴 ${un[w.id]}`:''}</option>`).join('');const any=Object.keys(un).length;const d=$('wsDot');if(d){d.hidden=!any;d.title=LANG==='en'?'New notifications in another workspace':'Ada notifikasi baru di workspace lain'}}
 let wsInitP=null;
 function wsInit(personal){if(wsInitP)return wsInitP;wsInitP=wsInit0(personal).finally(()=>{wsInitP=null});return wsInitP}
 async function wsInit0(personal){try{await sb.rpc('accept_invites')}catch(e){}
@@ -2365,15 +2369,17 @@ async function teamRename(){if(!WS)return;const en=LANG==='en';const cur=WS.chat
  WS.chat_name=data||'';const w=WSL.find(x=>x.id===WS.id);if(w)w.chat_name=WS.chat_name;renderChat();renderThreads();toast(en?'Chat renamed':'Nama chat diganti')}
 $('chBack').onclick=()=>{$('chatP').classList.remove('open');renderThreads()};
 $('dmNewBtn').onclick=()=>{const f=$('dmFind'),open=f.hidden;f.hidden=!open;if(open){$('grpNew').hidden=true;$('grpNewBtn').setAttribute('aria-expanded','false')}$('dmNewBtn').setAttribute('aria-expanded',String(open));if(open){$('dmRes').innerHTML='';$('dmEmail').value='';$('dmEmail').focus()}};
-$('dmFind').onsubmit=async e=>{e.preventDefault();const en=LANG==='en';const em=$('dmEmail').value.trim().toLowerCase();if(!em)return;
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$('dmRes').innerHTML=`<p class="note">${en?'Type the full email address.':'Ketik alamat email lengkap.'}</p>`;return}
- if(me&&em===String(me.email).toLowerCase()){$('dmRes').innerHTML=`<p class="note">${en?'That is your own email.':'Itu email kamu sendiri.'}</p>`;return}
+let dmT=null,dmSeq=0;
+async function dmSearchRun(){const en=LANG==='en';const q=$('dmEmail').value.trim();const my=++dmSeq;
+ if(q.length<2){$('dmRes').innerHTML=q?`<p class="note">${en?'Type at least 2 letters.':'Ketik minimal 2 huruf.'}</p>`:'';return}
  $('dmRes').innerHTML=`<p class="note">${en?'Searching…':'Mencari…'}</p>`;
- try{const {data,error}=await sb.rpc('dm_find',{p_email:em});if(error)throw error;const u=(data||[])[0];
-  if(!u){$('dmRes').innerHTML=`<p class="note">${en?'No Elite Space account uses that email.':'Belum ada akun Elite Space dengan email itu.'}</p>`;return}
-  CARDS.set(u.id,{name:u.name,avatar_url:u.avatar_url});
-  $('dmRes').innerHTML=`<div class="dmcard">${avHTML(u.name,u.avatar_url,36)}<b>${esc(u.name)}</b><button type="button" class="btn sm" data-dmstart="${esc(u.id)}">${en?'Chat':'Mulai chat'}</button></div>`}
- catch(err){$('dmRes').innerHTML=`<p class="note">${en?'Search failed. Try again.':'Gagal mencari. Coba lagi.'}</p>`}};
+ try{const {data,error}=await sb.rpc('dm_search',{p_q:q});if(error)throw error;if(my!==dmSeq)return;const L=data||[];
+  if(!L.length){$('dmRes').innerHTML=`<p class="note">${en?'No one found. They may not have an approved Elite Space account yet.':'Tidak ketemu. Mungkin belum daftar atau belum disetujui di Elite Space.'}</p>`;return}
+  L.forEach(u=>CARDS.set(u.id,{name:u.name,avatar_url:u.avatar_url}));
+  $('dmRes').innerHTML=L.map(u=>`<div class="dmcard">${avHTML(u.name,u.avatar_url,36)}<span style="flex:1;min-width:0;display:grid"><b>${esc(u.name)}</b><small class="note" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email||'')}</small></span><button type="button" class="btn sm" data-dmstart="${esc(u.id)}">${en?'Chat':'Mulai chat'}</button></div>`).join('')}
+ catch(err){if(my===dmSeq)$('dmRes').innerHTML=`<p class="note">${en?'Search failed. Try again.':'Gagal mencari. Coba lagi.'}</p>`}}
+$('dmEmail').addEventListener('input',()=>{clearTimeout(dmT);dmT=setTimeout(dmSearchRun,250)});
+$('dmFind').onsubmit=e=>{e.preventDefault();clearTimeout(dmT);dmSearchRun()};
 $('dmRes').onclick=async e=>{const b=e.target.closest('[data-dmstart]');if(!b)return;b.disabled=true;
  try{const {data:tid,error}=await sb.rpc('dm_open',{p_other:b.dataset.dmstart});if(error)throw error;$('dmFind').hidden=true;$('dmNewBtn').setAttribute('aria-expanded','false');await dmList();
   if(!DM.threads.some(t=>t.id===tid)){const c=CARDS.get(b.dataset.dmstart)||{};DM.threads.unshift({id:tid,other:b.dataset.dmstart,name:c.name,avatar_url:c.avatar_url,unread:0});renderThreads()}
