@@ -3058,8 +3058,8 @@ pubpApply();applyPrices();loadFx();loadPubPrices();
 var PLAN_EFF=null,PLAN_BEST=null;
 const RANK={free:0,standard:1,pro:2};
 const VIEW_MIN={chat:1,igreport:2,ttreport:2,streport:2,live:2,performa:2,bulanan:2,poster:2,adreceipt:2,adreport:2,adpromo:2};
-const myRank=()=>profile&&profile.is_admin||PLAN_EFF===null?2:RANK[PLAN_EFF]||0;
-const bestRank=()=>profile&&profile.is_admin||PLAN_BEST===null?2:Math.max(RANK[PLAN_BEST]||0,myRank());
+const myRank=()=>2; /* semua pengguna otomatis akses penuh (paket dimatikan) */
+const bestRank=()=>2;
 const viewRank=v=>v==='chat'?bestRank():myRank();
 const needName=r=>r===2?'Pro':'Standard';
 function upsell(r,what){const en=LANG==='en';toast(en?`${what} is available on the ${needName(r)} plan.`:`${what} ada di paket ${needName(r)}.`);setTimeout(()=>{location.hash='langganan'},900)}
@@ -3127,7 +3127,7 @@ $('subnav').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');i
 const navNew=()=>{if(typeof view!=='undefined'&&view!=='dashboard'&&view!=='kalender'&&view!=='konten'&&view!=='kanban')location.hash='konten';setTimeout(()=>openDlg(null),0)};
 $('sideNew').addEventListener('click',()=>{navSet(false);navNew()});$('bfab').addEventListener('click',navNew);
 $('prevM').addEventListener('click',()=>{lastCm=iso(cm);loadGEvents()});$('nextM').addEventListener('click',()=>{lastCm=iso(cm);loadGEvents()});
-function drawWeek(){const wk=$('lgWeek');if(wk){const d0=new Date(today);d0.setDate(today.getDate()-today.getDay());const cols=['#d62976','#111111','#e62117','#1877f2'];
+function drawWeek(){const wk=$('lgWeek');if(wk){const d0=new Date(today);d0.setDate(today.getDate()-today.getDay());const cols=['#d62976','#7c6bd6','#e8a317','#B31F24'];
  wk.innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(d0);d.setDate(d0.getDate()+i);const on=iso(d)===T;return `<div class="d${on?' on':''}">${DAYS[d.getDay()]}<b>${d.getDate()}</b>${i%2===0||on?`<s style="background:${on?'#fff':cols[i%4]}"></s>`:''}</div>`}).join('')}}
 /* Lowongan aktif: upload PDF lowongan, terisi otomatis, dikelompokkan per negara. */
 // vacParse(lines) -> vacancy object. lines: array of strings, '\f' = page break.
@@ -3503,7 +3503,7 @@ mtLoad();
 })();
 
 /* Tema terang/gelap */
-(function(){const K='planner-theme';const get=()=>{try{return localStorage.getItem(K)==='dark'?'dark':'light'}catch(e){return 'light'}};
+(function(){const K='planner-theme';const get=()=>{try{return localStorage.getItem(K)==='light'?'light':'dark'}catch(e){return 'dark'}};
  const apply=t=>{document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#1F1012':'#B31F24';draw()};
  const draw=()=>{const box=$('thm');if(!box)return;const t=document.documentElement.dataset.theme,E=LANG==='en';
   box.innerHTML=`<button type="button" data-thm="light" aria-pressed="${t!=='dark'}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>${E?'Light':'Terang'}</button><button type="button" data-thm="dark" aria-pressed="${t==='dark'}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>${E?'Dark':'Gelap'}</button>`};

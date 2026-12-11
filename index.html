@@ -275,15 +275,15 @@ body.inapp #landing{display:none}
 @keyframes press{0%,60%{transform:none}65%{transform:scale(.9)}72%,100%{transform:none}}
 .ap .st{font-size:12.5px;font-weight:800;color:#FFDFE0;position:relative;height:20px;width:170px}.ap .st span{position:absolute;left:0;top:0;animation:s1 5s infinite}.ap .st span+span{color:#4ade80;opacity:0;animation:s2 5s infinite}
 @keyframes s1{0%,66%{opacity:1}70%,100%{opacity:0}}@keyframes s2{0%,66%{opacity:0}70%,95%{opacity:1}100%{opacity:0}}
-.bars{display:flex;align-items:flex-end;gap:9px;height:128px}.bars i{flex:1;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#E5484D,#7A1619);transform-origin:bottom;animation:gb 4s ease-in-out infinite alternate}
-.bars i:nth-child(1){height:40%}.bars i:nth-child(2){height:62%;animation-delay:-.4s}.bars i:nth-child(3){height:48%;animation-delay:-.8s}.bars i:nth-child(4){height:80%;animation-delay:-1.2s}.bars i:nth-child(5){height:66%;animation-delay:-1.6s}.bars i:nth-child(6){height:92%;animation-delay:-2s}.bars i:nth-child(7){height:74%;animation-delay:-2.4s;background:linear-gradient(180deg,#C99A2E,#7a5410)}
+.ebars{display:flex;align-items:flex-end;gap:9px;height:128px}.ebars i{flex:1;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#E5484D,#7A1619);transform-origin:bottom;animation:gb 4s ease-in-out infinite alternate}
+.ebars i:nth-child(1){height:40%}.ebars i:nth-child(2){height:62%;animation-delay:-.4s}.ebars i:nth-child(3){height:48%;animation-delay:-.8s}.ebars i:nth-child(4){height:80%;animation-delay:-1.2s}.ebars i:nth-child(5){height:66%;animation-delay:-1.6s}.ebars i:nth-child(6){height:92%;animation-delay:-2s}.ebars i:nth-child(7){height:74%;animation-delay:-2.4s;background:linear-gradient(180deg,#C99A2E,#7a5410)}
 @keyframes gb{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
 .ml{display:grid;gap:10px}.ml .f{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--ln);font-size:13px;font-weight:700}.ml .f u{text-decoration:none;font-size:10px;font-weight:800;background:var(--rd);border-radius:6px;padding:3px 6px}
 .ml .pg{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.ml .pg i{display:block;height:100%;background:linear-gradient(90deg,#E5484D,#C99A2E);animation:sendp 4s ease-in-out infinite}
 @keyframes sendp{0%{width:0}70%,100%{width:100%}}
 .ml .sent{font-size:12.5px;font-weight:800;color:#4ade80;animation:sent 4s infinite}@keyframes sent{0%,68%{opacity:0}75%,100%{opacity:1}}
-.cb{display:grid;gap:8px}.cb span{max-width:78%;font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.09);opacity:0;animation:bb 8s infinite}
-.cb span:nth-child(2){justify-self:end;border-radius:14px 14px 4px 14px;background:var(--rd);animation-delay:1.4s}.cb span:nth-child(3){animation-delay:2.8s}.cb span:nth-child(4){justify-self:end;border-radius:14px 14px 4px 14px;background:var(--rd);animation-delay:4.2s}
+.ecb{display:grid;gap:8px}.ecb span{max-width:78%;font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.09);opacity:0;animation:bb 8s infinite}
+.ecb span:nth-child(2){justify-self:end;border-radius:14px 14px 4px 14px;background:var(--rd);animation-delay:1.4s}.ecb span:nth-child(3){animation-delay:2.8s}.ecb span:nth-child(4){justify-self:end;border-radius:14px 14px 4px 14px;background:var(--rd);animation-delay:4.2s}
 @keyframes bb{0%{opacity:0;transform:translateY(8px) scale(.96)}6%,86%{opacity:1;transform:none}96%,100%{opacity:0}}
 .nt{display:grid;gap:9px}.nt div{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--ln);font-size:12.5px;font-weight:700;opacity:0;animation:nn 7s infinite}.nt div:nth-child(2){animation-delay:1.2s}.nt div:nth-child(3){animation-delay:2.4s}
 .nt u{text-decoration:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--rd);font-size:12px}
@@ -337,8 +337,8 @@ body.inapp #landing{display:none}
 .eb b{font-weight:800;color:var(--gd)}.eb span{color:var(--tm);font-weight:700;letter-spacing:.12em;transition:color .2s}.eb:hover span{color:#fff}
 .lhero h1{font-family:"Syne","Plus Jakarta Sans",sans-serif;font-size:clamp(30px,4.3vw,60px);line-height:1;letter-spacing:-.03em;font-weight:800}
 .lhero h1 .l1,.lhero h1 .l2{display:block}
-.lhero h1 .l2{color:transparent;-webkit-text-stroke:1.5px rgba(255,236,237,.9);position:relative;width:max-content;max-width:100%}
-.lhero h1 .l2::after{content:'untuk semua';position:absolute;left:0;top:0;color:#fff;-webkit-text-stroke:0;clip-path:inset(0 100% 0 0);animation:fillw 6s cubic-bezier(.6,0,.2,1) infinite}
+.lhero h1 .l2{color:rgba(255,236,237,.42);position:relative;width:max-content;max-width:100%}
+.lhero h1 .l2::after{content:'untuk semua';position:absolute;left:0;top:0;color:#fff;clip-path:inset(0 100% 0 0);animation:fillw 6s cubic-bezier(.6,0,.2,1) infinite}
 @keyframes fillw{0%{clip-path:inset(0 100% 0 0)}40%,70%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
 .lhero h1 em{display:block;font-size:1.18em;line-height:1.02;letter-spacing:-.02em;margin-top:.02em;background:linear-gradient(100deg,#FF8A8E,#E5484D 40%,#C99A2E 70%,#FF8A8E);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 6s linear infinite;width:max-content;max-width:100%}
 @keyframes shine{to{background-position:-250% 0}}
@@ -1132,7 +1132,229 @@ body.incall{overflow:hidden}
 
 
 
-/*ld-fallback*/@supports not (color:light-dark(#000,#fff)){:root{--bg:#ffffff;--bg2:#FAF5F5;--card:#ffffff;--ink:#1E1415;--mute:#6B5E60;--line:#EADFE0;--blue2:#FDEEEE;--tagbg:#FDEEEE;--tag:#B31F24}:root[data-theme=dark]{--bg:#170F10;--bg2:#120B0C;--card:#221718;--ink:#F6EEEE;--mute:#B3A2A4;--line:#3A2A2C;--blue2:#3A1618;--tagbg:#3A1618;--tag:#F2A9AB}.side button.on{color:var(--blue)}:root[data-theme=dark] .side button.on{color:#F8C9CB}.chip.on{color:var(--blue)}:root[data-theme=dark] .chip.on{color:#F8C9CB}.bpi.un{background:#FFF3F3}:root[data-theme=dark] .bpi.un{background:#3F1718}.cm.ment .cb{background:#fff7e0}:root[data-theme=dark] .cm.ment .cb{background:#3a2f10}.mbmail{background:#FFF8F8}:root[data-theme=dark] .mbmail{background:#331415}.side .ngrp.nact>.ngh.nmain{color:var(--blue)}:root[data-theme=dark] .side .ngrp.nact>.ngh.nmain{color:#F8C9CB}.side .ngb button.on{color:var(--blue)}:root[data-theme=dark] .side .ngb button.on{color:#F8C9CB}.vcard li .q{color:var(--blue)}:root[data-theme=dark] .vcard li .q{color:#F8C9CB}.vtag{color:var(--blue)}:root[data-theme=dark] .vtag{color:#F8C9CB}.verr{color:#8a5a00}:root[data-theme=dark] .verr{color:#ffd27a}.vpill.vgd{color:#B31F24}:root[data-theme=dark] .vpill.vgd{color:#a8c7fa}.vtop b i{color:var(--blue)}:root[data-theme=dark] .vtop b i{color:#F8C9CB}.vstep{color:var(--blue)}:root[data-theme=dark] .vstep{color:#F8C9CB}.dasg{color:var(--blue)}:root[data-theme=dark] .dasg{color:#F8C9CB}.pfd-ic{color:var(--blue)}:root[data-theme=dark] .pfd-ic{color:#F8C9CB}:root{--bg:#FAF5F5;--bg2:#F8F1F1;--card:#FFFFFF;--ink:#1F1012;--mute:#865B5C;--line:#F3E7E7;--blue2:#FFEEEF;--tagbg:#FFEEEF;--tag:#B31F24}:root[data-theme=dark]{--bg:#1F1012;--bg2:rgba(255,255,255,.05);--card:#451113;--ink:#FFFFFF;--mute:#DAAEAF;--line:rgba(255,255,255,.1);--blue2:rgba(179,31,36,.24);--tagbg:rgba(179,31,36,.24);--tag:#FFC7C9}#app .main::before{background:radial-gradient(420px 220px at 30% 10%,rgba(179,31,36,.20),transparent 70%),radial-gradient(380px 200px at 58% 0%,rgba(201,154,46,.14),transparent 70%),radial-gradient(360px 200px at 82% 6%,rgba(255,77,83,.12),transparent 70%)}:root[data-theme=dark] #app .main::before{background:radial-gradient(420px 220px at 30% 10%,rgba(179,31,36,.55),transparent 70%),radial-gradient(380px 200px at 58% 0%,rgba(201,154,46,.32),transparent 70%),radial-gradient(360px 200px at 82% 6%,rgba(255,77,83,.32),transparent 70%)}.kpi,.panel{box-shadow:0 18px 40px -30px rgba(31,16,18,.28)}:root[data-theme=dark] .kpi,:root[data-theme=dark] .panel{box-shadow:none}.btn.ghost{border:1px solid #ECDCDD}:root[data-theme=dark] .btn.ghost{border:1px solid rgba(255,255,255,.22)}.side{background:#FFFFFF}:root[data-theme=dark] .side{background:rgba(34,6,7,.72)}.side .ngrp.nact>.ngh.nmain{color:#B31F24;box-shadow:inset 0 0 0 1px rgba(179,31,36,.16)}:root[data-theme=dark] .side .ngrp.nact>.ngh.nmain{color:#fff;box-shadow:inset 0 0 0 1px rgba(255,122,126,.35)}.side .ngb button.on{color:#B31F24}:root[data-theme=dark] .side .ngb button.on{color:#fff}}/*/ld-fallback*/
+/* ===== v6: palet tenang + layout Beranda baru ===== */
+:root{
+--bg:light-dark(#F7F6F4,#141011);--bg2:light-dark(#EFEDEA,#1B1617);--card:light-dark(#FFFFFF,#1F1A1B);
+--ink:light-dark(#251E1F,#EEE8E9);--mute:light-dark(#6B6264,#A99DA0);--line:light-dark(#E5E1DE,#332B2D);
+--blue:#B3262B;--blue2:light-dark(#F7EBEB,#2B1A1C);--tagbg:light-dark(#F7EBEB,#2B1A1C);--tag:light-dark(#A71F25,#F0B7B9);
+--grad:#B3262B}
+:root[data-theme=dark]{--blue:#E2565B}
+#app{background:var(--bg2)}
+#app .main::before{display:none}
+.mhead h1{font-size:clamp(24px,2.5vw,30px);font-weight:700}
+#hello{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink)}
+#hello::after{-webkit-text-fill-color:var(--blue);color:var(--blue)}
+.panel h3,.dth h3{font-weight:700;font-size:18px}
+.kpi,.panel{border-radius:16px;box-shadow:none;border:1px solid var(--line)}
+:root[data-theme=dark] .kpi,:root[data-theme=dark] .panel{background:var(--card);backdrop-filter:none}
+:root[data-theme=dark] dialog{background:var(--card);color:var(--ink)}
+:root[data-theme=dark] .bnav{background:var(--card);border-top-color:var(--line)}
+.btn{border-radius:12px;background:#B3262B;color:#fff}.btn.sm{border-radius:10px}
+.btn.ghost{border-radius:12px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost.sm{border-radius:10px}
+.side{background:light-dark(#FFFFFF,#1A1516)}
+.side .nnew,.bfab{background:#B3262B!important;color:#fff!important;border-radius:12px!important;box-shadow:none!important}
+.bfab{border-radius:18px!important}
+:root[data-theme=dark] .side .nnew,:root[data-theme=dark] .bfab{background:#B3262B!important}
+.side .ngrp.nact>.ngh.nmain{background:var(--blue2);color:var(--tag);box-shadow:none}
+.side .ngb button.on{background:var(--bg2);color:var(--tag)}
+.dempty2 .ic{background:#B3262B;color:#fff}
+#moUp .moi:first-child{background:#B3262B;border-color:transparent;color:#fff}
+.nbadge{background:#B3262B;color:#fff}
+.dmon .kpi{background:var(--card);border:1px solid var(--line)}
+:root[data-theme=dark] [style*="background:#111111"],:root[data-theme=dark] [style*="background: #111111"]{background:var(--ink)!important;color:var(--bg)!important}
+@media(min-width:901px){
+ #v-dashboard:not([hidden]){display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:18px;align-items:start}
+ #v-dashboard .dtop,#v-dashboard #dRow2{display:contents}
+ #v-dashboard .dmon{grid-column:1/-1;grid-row:1;padding:0;background:none;border:0;box-shadow:none}
+ #v-dashboard .dmon .dmh{margin-bottom:10px}
+ #v-dashboard .dmon .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px}
+ #v-dashboard .dmon .kpi{padding:16px 18px;border-left:4px solid #B3262B}
+ #v-dashboard .dtoday{grid-column:1;grid-row:2}
+ #v-dashboard #dGoal{grid-column:1;grid-row:3;margin-top:0!important}
+ #v-dashboard #dRow2>.panel:first-child{grid-column:1;grid-row:4;margin:0}
+ #v-dashboard #dRow2>.panel:last-child{grid-column:2;grid-row:2;margin:0}
+ #v-dashboard>.panel:last-child{grid-column:2;grid-row:3/span 2;margin-top:0!important}
+ #v-dashboard .moups{grid-template-columns:1fr}
+}
+
+
+/* v7: in-app segar, warna Elite */
+:root{
+--bg:light-dark(#FBF8F5,#151011);--bg2:light-dark(#F4EDE8,#1C1516);--card:light-dark(#FFFFFF,#211819);
+--ink:light-dark(#241A1B,#F3EBEC);--mute:light-dark(#76676A,#AE9EA1);--line:light-dark(#EDE3DF,#36292B);
+--blue:#BE2F36;--blue2:light-dark(#FCEDEC,#31191B);--tagbg:light-dark(#FCEDEC,#31191B);--tag:light-dark(#A5242B,#F2B3B6);--grad:#BE2F36;--gold:#C99A2E}
+:root[data-theme=dark]{--blue:#EE6B70}
+#app .main::before{display:block!important;content:'';position:absolute;inset:0 0 auto 0;height:340px;pointer-events:none;z-index:0;background:radial-gradient(420px 220px at 12% 0,rgba(244,197,120,.28),transparent 70%),radial-gradient(460px 240px at 88% 0,rgba(240,170,170,.26),transparent 70%)}
+:root[data-theme=dark] #app .main::before{opacity:.25}
+#app .main>*{position:relative;z-index:1}
+#hello{font-family:"Plus Jakarta Sans","Manrope",system-ui,sans-serif!important;font-weight:800!important;letter-spacing:-.035em!important;font-size:clamp(30px,3.4vw,42px)!important;line-height:1.05!important}
+#hello::first-line{color:inherit}
+.panel,.kpi,.dmon .kpi{border-radius:24px!important;box-shadow:0 22px 40px -30px rgba(90,40,40,.35)!important;border:1px solid var(--line)!important}
+.btn{background:#BE2F36!important;color:#fff!important;border-radius:999px!important;box-shadow:none!important}
+.btn.ghost{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+.btn.sm{border-radius:999px!important}
+.side .nnew,.bfab{background:#BE2F36!important;color:#fff!important;border-radius:999px!important}
+.dempty2 .ic{background:#F6E3B0!important;color:#7a5a08!important}
+#moUp .moi:first-child{background:#F6E3B0!important;color:#4b3704!important}
+#moUp .moi:first-child small,#moUp .moi:first-child .note{color:#7a5a08!important}
+:root[data-theme=dark] #moUp .moi:first-child{background:#4a3a14!important;color:#fff!important}
+.nbadge{background:#BE2F36;color:#fff}
+#v-dashboard .dmon .kpi{border-left:0!important;border-top:4px solid var(--gold)!important}
+#v-dashboard .dmon .kpi:nth-child(2){border-top-color:#F0AAAA!important}
+#v-dashboard .dmon .kpi:nth-child(3){border-top-color:#F7C9A0!important}
+#v-dashboard .dmon .kpi:nth-child(4){border-top-color:#BE2F36!important}
+.side{background:light-dark(#fff,#1A1213)}
+.side button.on,.side .ngh.on{background:light-dark(#FCEDEC,#31191B)!important;color:var(--blue)!important}
+
+
+
+/* v8: landing futuristik */
+#landing{background:#0A0607}
+.xh{position:relative;min-height:min(100svh,900px);padding:118px max(5vw,16px) 40px;overflow:hidden;isolation:isolate;--mx:70%;--my:30%}
+.xh .xgrid{position:absolute;inset:-2px;z-index:-3;background-image:linear-gradient(rgba(255,160,165,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,160,165,.07) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(70% 70% at 55% 35%,#000 20%,transparent 100%);-webkit-mask-image:radial-gradient(70% 70% at 55% 35%,#000 20%,transparent 100%);animation:xgm 14s linear infinite}
+@keyframes xgm{to{background-position:56px 56px}}
+.xh .xglow{position:absolute;inset:0;z-index:-2;background:radial-gradient(520px 420px at var(--mx) var(--my),rgba(229,72,77,.34),transparent 70%),radial-gradient(600px 360px at 12% 90%,rgba(201,154,46,.16),transparent 70%)}
+.xh .xin{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:center;min-height:560px}
+.xpill{display:inline-flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,199,201,.18);font-size:12.5px;color:#f3d9da;backdrop-filter:blur(10px)}
+.xpill b{background:linear-gradient(135deg,#E5484D,#B31F24);color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;letter-spacing:.04em}
+.xh h1{font-family:"Plus Jakarta Sans","Manrope",system-ui,sans-serif;font-weight:800;font-size:clamp(40px,6.2vw,84px);line-height:1;letter-spacing:-.045em;margin:22px 0 0;color:#fff}
+.xh h1 .g{background:linear-gradient(100deg,#fff 0%,#FFB4B7 35%,#E5484D 65%,#C99A2E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:xshine 6s ease-in-out infinite alternate}
+@keyframes xshine{to{background-position:100% 0}}
+.xh .sub{margin-top:22px;max-width:50ch;color:rgba(255,226,227,.68);font-size:clamp(15px,1.25vw,17px);line-height:1.65}
+.xh .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;align-items:center}
+.xnote{margin-top:18px;font-size:12.5px;color:rgba(255,226,227,.5);display:flex;align-items:center;gap:8px}.xnote i{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:xping 2s infinite}
+@keyframes xping{70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.xvis{position:relative;height:520px;perspective:900px}
+.xstar{position:absolute;filter:drop-shadow(0 20px 40px rgba(229,72,77,.45));animation:xfl 7s ease-in-out infinite}
+.xstar svg{display:block;width:100%;height:100%;animation:xrot 26s linear infinite}
+.xs1{width:240px;height:240px;right:90px;top:40px}
+.xs2{width:150px;height:150px;right:10px;top:250px;animation-delay:-2.5s}.xs2 svg{animation-duration:34s;animation-direction:reverse}
+.xs3{width:70px;height:70px;left:60px;top:150px;animation-delay:-4s}
+@keyframes xfl{50%{transform:translateY(-18px)}}
+@keyframes xrot{to{transform:rotate(360deg)}}
+.xdash{position:absolute;left:0;bottom:20px;width:min(340px,86%);border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,199,201,.22);backdrop-filter:blur(18px);padding:14px 16px 16px;box-shadow:0 30px 60px -30px #000;transform:rotateY(8deg) rotateX(3deg);animation:xdf 8s ease-in-out infinite}
+@keyframes xdf{50%{transform:rotateY(2deg) rotateX(0) translateY(-8px)}}
+.xdash strong{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,226,227,.6)}
+.xdash .row{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:9px}
+.xdash .d{border-radius:9px;background:rgba(255,255,255,.07);padding:5px 1px;text-align:center;font-size:9px;font-weight:700;color:rgba(255,226,227,.6)}
+.xdash .d b{display:block;font-size:13px;color:#fff}.xdash .d.on{background:linear-gradient(135deg,#E5484D,#B31F24);color:#FFD6D8}
+.xdash .d s{display:block;width:5px;height:5px;border-radius:50%;margin:2px auto 0;text-decoration:none}
+.xchip{position:absolute;display:flex;gap:10px;align-items:center;padding:10px 14px 10px 10px;border-radius:16px;background:rgba(20,10,12,.78);border:1px solid rgba(255,199,201,.2);backdrop-filter:blur(14px);font-size:13px;font-weight:700;color:#fff;box-shadow:0 20px 40px -20px #000}
+.xchip u{text-decoration:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#E5484D,#B31F24);font-size:14px}
+.xchip small{display:block;font-weight:500;font-size:11px;color:rgba(255,226,227,.6)}
+.xc1{right:0;bottom:120px;animation:xfl 6s ease-in-out infinite -1s}.xc2{left:30px;top:30px;animation:xfl 8s ease-in-out infinite -3s}
+.xmq{border-block:1px solid rgba(255,199,201,.1);padding:16px 0;overflow:hidden;display:grid;gap:12px;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.xmq .t{display:flex;gap:12px;width:max-content;animation:xmq 38s linear infinite}.xmq .t.r{animation-direction:reverse;animation-duration:46s}
+.xmq span{padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,199,201,.14);color:#f1d3d4;font-size:13.5px;font-weight:600;white-space:nowrap}
+.xmq .t.r span{color:#e9cf93;border-color:rgba(201,154,46,.25)}
+@keyframes xmq{to{transform:translateX(-50%)}}
+.xs{max-width:1200px;margin:0 auto;padding:clamp(54px,8vw,110px) max(5vw,16px) 0}
+.xtag{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FFB4B7}.xtag::before{content:'';width:8px;height:8px;border-radius:50%;background:#E5484D;box-shadow:0 0 14px #E5484D}
+.xs h2{font-family:"Plus Jakarta Sans","Manrope",system-ui,sans-serif;font-weight:800;font-size:clamp(30px,4.6vw,58px);line-height:1.02;letter-spacing:-.04em;margin:14px 0 0;max-width:15em;color:#fff}
+.xs h2 .g{background:linear-gradient(100deg,#fff,#FFB4B7 50%,#C99A2E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xs .lead{margin-top:16px;color:rgba(255,226,227,.62);max-width:52ch;line-height:1.65}
+.xb{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:44px}
+.xt{position:relative;border-radius:28px;padding:26px;min-height:300px;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,199,201,.14);transition:transform .35s,border-color .35s}
+.xt::before{content:'';position:absolute;inset:0;background:radial-gradient(300px 200px at var(--tx,50%) var(--ty,0%),rgba(229,72,77,.22),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+.xt:hover{border-color:rgba(255,160,165,.4);transform:translateY(-4px)}.xt:hover::before{opacity:1}
+.xt.w3{grid-column:span 3}.xt.w2{grid-column:span 2}.xt.w4{grid-column:span 4}
+.xt h3{font-family:"Plus Jakarta Sans",sans-serif;font-size:20px;letter-spacing:-.02em;color:#fff;margin:0}
+.xt p{margin-top:8px;font-size:14px;line-height:1.55;color:rgba(255,226,227,.62);max-width:36ch}
+.xv{position:relative;height:130px;margin-bottom:18px}
+.xk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;height:100%}.xk div{border-radius:12px;background:rgba(0,0,0,.3);padding:8px;display:grid;gap:6px;align-content:start}.xk i{height:16px;border-radius:6px;background:rgba(255,255,255,.1)}.xk i.a{background:linear-gradient(90deg,#E5484D,#B31F24)}
+.xk .mv{animation:xmv 6s ease-in-out infinite}
+@keyframes xmv{0%,15%{transform:translateX(0)}45%,65%{transform:translateX(calc(100% + 8px))}90%,100%{transform:translateX(0)}}
+.xok{display:grid;gap:8px;align-content:center;height:100%}.xok span{display:flex;gap:9px;align-items:center;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.35);font-size:12px;font-weight:700;color:#fff;opacity:0;transform:translateY(10px);animation:xin 6s infinite}.xok span:nth-child(2){animation-delay:1.2s}.xok span:nth-child(3){animation-delay:2.4s}.xok em{font-style:normal;color:#4ade80}
+@keyframes xin{8%,80%{opacity:1;transform:none}95%,100%{opacity:0;transform:translateY(-6px)}}
+.xbar{display:flex;gap:9px;align-items:flex-end;height:100%}.xbar i{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#E5484D,#7a1216);transform-origin:bottom;animation:xgrow 4.5s ease-in-out infinite}
+.xbar i:nth-child(1){height:40%}.xbar i:nth-child(2){height:70%;animation-delay:.2s}.xbar i:nth-child(3){height:52%;animation-delay:.4s}.xbar i:nth-child(4){height:92%;animation-delay:.6s;background:linear-gradient(180deg,#E6C06A,#8a6416)}.xbar i:nth-child(5){height:64%;animation-delay:.8s}.xbar i:nth-child(6){height:80%;animation-delay:1s}
+@keyframes xgrow{0%{transform:scaleY(.15)}30%,85%{transform:scaleY(1)}100%{transform:scaleY(.15)}}
+.xch{display:grid;gap:8px;align-content:center;height:100%}.xch span{max-width:78%;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.09);font-size:12px;color:#fde9ea;opacity:0;animation:xin 7s infinite}.xch span:nth-child(2){justify-self:end;background:linear-gradient(135deg,#E5484D,#B31F24);animation-delay:1.6s}.xch span:nth-child(3){animation-delay:3.2s}
+.xfm{display:flex;gap:10px;flex-wrap:wrap;align-content:center;height:100%}.xfm span{padding:9px 14px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,199,201,.14);font-size:12.5px;font-weight:700;color:#fde9ea;animation:xpu 5s ease-in-out infinite}.xfm span:nth-child(2){animation-delay:.7s}.xfm span:nth-child(3){animation-delay:1.4s}.xfm span:nth-child(4){animation-delay:2.1s}.xfm span:nth-child(5){animation-delay:2.8s}
+@keyframes xpu{0%,100%{border-color:rgba(255,199,201,.14);box-shadow:none}50%{border-color:#E5484D;box-shadow:0 0 22px -4px rgba(229,72,77,.7)}}
+.xbell{display:grid;place-items:center;height:100%}.xbell b{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,#E5484D,#B31F24);position:relative}.xbell b::before,.xbell b::after{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid #E5484D;animation:xring 2.8s infinite}.xbell b::after{animation-delay:1.4s}
+@keyframes xring{to{transform:scale(2.4);opacity:0}}
+.xst{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px;perspective:1000px}
+.xn{border-radius:28px;padding:26px 24px;background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid rgba(255,199,201,.14);transform:rotateX(8deg) rotateZ(-2deg);transition:transform .4s}.xn:nth-child(even){transform:rotateX(8deg) rotateZ(2deg) translateY(18px)}.xn:hover{transform:none}
+.xn b{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(34px,4vw,54px);letter-spacing:-.04em;line-height:1;background:linear-gradient(180deg,#fff,#E5484D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xn span{display:block;margin-top:10px;font-weight:700;color:#fff}.xn small{display:block;margin-top:6px;color:rgba(255,226,227,.55);font-size:12.5px;line-height:1.5}
+.xsrc{margin-top:36px;font-size:12.5px;color:rgba(255,226,227,.45)}.xsrc a{color:#FFB4B7}
+.xsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px;position:relative}
+.xsteps::before{content:'';position:absolute;left:8%;right:8%;top:34px;height:1px;background:linear-gradient(90deg,transparent,#E5484D,#C99A2E,transparent)}
+.xp{position:relative;border-radius:26px;padding:68px 24px 26px;background:rgba(255,255,255,.04);border:1px solid rgba(255,199,201,.12)}
+.xp b{position:absolute;left:24px;top:18px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0A0607;border:1px solid #E5484D;color:#FFB4B7;font-weight:800;box-shadow:0 0 22px rgba(229,72,77,.5)}
+.xp h3{font-family:"Plus Jakarta Sans",sans-serif;font-size:18px;color:#fff;margin:0}.xp p{margin-top:8px;color:rgba(255,226,227,.62);font-size:14px;line-height:1.55}
+.xq{margin-top:40px;display:grid;gap:10px;max-width:820px}
+.xq details{border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,199,201,.12);padding:0 20px;transition:background .3s}.xq details[open]{background:rgba(229,72,77,.1);border-color:rgba(255,160,165,.35)}
+.xq summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:700;color:#fff;display:flex;justify-content:space-between;gap:12px}.xq summary::-webkit-details-marker{display:none}.xq summary::after{content:'+';font-size:22px;line-height:1;color:#FFB4B7;transition:transform .3s}.xq details[open] summary::after{transform:rotate(45deg)}
+.xq p{padding:0 0 18px;color:rgba(255,226,227,.66);line-height:1.6;font-size:14.5px}
+.xcta{margin:clamp(54px,8vw,110px) auto 0;max-width:1200px;padding:0 max(5vw,16px)}
+.xcta>div{position:relative;overflow:hidden;border-radius:34px;padding:clamp(34px,6vw,70px);background:linear-gradient(135deg,#B31F24,#5c0e12 70%,#1a0709);display:flex;gap:24px;justify-content:space-between;align-items:center;flex-wrap:wrap;border:1px solid rgba(255,199,201,.25)}
+.xcta>div::after{content:'';position:absolute;right:-80px;top:-100px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(230,192,106,.5),transparent 65%);animation:xfl 9s ease-in-out infinite}
+.xcta h2{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:clamp(28px,4vw,50px);line-height:1.04;letter-spacing:-.04em;color:#fff;margin:0;max-width:14em;position:relative}.xcta p{color:#ffd9da;margin-top:10px;position:relative}
+.xcta .cta{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.xf{max-width:1200px;margin:0 auto;padding:46px max(5vw,16px) 0;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:28px;color:rgba(255,226,227,.6);font-size:13.5px;line-height:1.7}
+.xf h4{margin:0 0 10px;color:#fff;font-size:13px;letter-spacing:.06em;text-transform:uppercase}.xf a{color:#FFB4B7;text-decoration:none;display:block}.xf a:hover{color:#fff}
+.xword{max-width:1300px;margin:30px auto 0;padding:0 10px;text-align:center;font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:clamp(40px,13.2vw,200px);line-height:.9;letter-spacing:-.06em;white-space:nowrap;overflow:hidden;background:linear-gradient(180deg,rgba(255,180,183,.5),rgba(255,180,183,0) 85%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none}
+.xbase{max-width:1200px;margin:0 auto;padding:0 max(5vw,16px) 26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px;color:rgba(255,226,227,.45)}.xbase a{color:inherit}
+@media(max-width:980px){.xh .xin{grid-template-columns:1fr}.xvis{height:380px;order:-1}.xs1{width:170px;height:170px;right:30px;top:0}.xs2{width:100px;height:100px;top:200px;right:0}.xdash{bottom:0}.xc1{display:none}.xb{grid-template-columns:1fr 1fr}.xt.w3,.xt.w4,.xt.w2{grid-column:span 2}.xst{grid-template-columns:1fr 1fr}.xn,.xn:nth-child(even){transform:none}.xsteps{grid-template-columns:1fr}.xsteps::before{display:none}.xf{grid-template-columns:1fr}}
+@media(max-width:560px){.xb{grid-template-columns:1fr}.xt.w3,.xt.w4,.xt.w2{grid-column:auto}.xst{grid-template-columns:1fr}.xvis{height:320px}.xdash{width:92%}}
+@media(prefers-reduced-motion:reduce){.xh *,.xt *,.xmq .t,.xstar,.xstar svg,.xdash{animation:none!important}.xok span,.xch span{opacity:1}}
+
+
+
+/* v9: dalam aplikasi futuristik gelap, layout beda */
+:root[data-theme=dark]{
+--bg:#0B0708;--bg2:#0B0708;--card:#150D0F;--ink:#F7EDED;--mute:#B9A6A9;--line:rgba(255,199,201,.14);
+--blue:#F0565B;--blue2:rgba(229,72,77,.16);--tagbg:rgba(229,72,77,.16);--tag:#FFB4B7;--grad:#E5484D;--gold:#E6C06A}
+:root[data-theme=dark] #app{background:#0B0708;position:relative}
+:root[data-theme=dark] #app::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(255,160,165,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,160,165,.05) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(80% 70% at 60% 20%,#000 10%,transparent 100%);-webkit-mask-image:radial-gradient(80% 70% at 60% 20%,#000 10%,transparent 100%);animation:ugm 16s linear infinite}
+@keyframes ugm{to{background-position:54px 54px}}
+:root[data-theme=dark] #app .main::before{opacity:1;background:radial-gradient(520px 260px at 15% 0,rgba(229,72,77,.28),transparent 70%),radial-gradient(520px 260px at 90% 0,rgba(201,154,46,.18),transparent 70%)}
+:root[data-theme=dark] #app>.main{position:relative;z-index:1}
+:root[data-theme=dark] .side{background:linear-gradient(170deg,rgba(255,255,255,.08),rgba(255,255,255,.02));backdrop-filter:blur(20px);border:1px solid rgba(255,199,201,.16)}
+@media(min-width:768px){
+:root{--sw:264px}
+#app{grid-template-columns:var(--sw) minmax(0,1fr)!important}
+.side{margin:14px 0 14px 14px;height:calc(100vh - 28px)!important;top:14px!important;border-radius:28px;border:1px solid var(--line);box-shadow:0 30px 60px -36px rgba(0,0,0,.6)}
+}
+:root[data-theme=dark] #hello{background:linear-gradient(100deg,#fff 10%,#FFB4B7 55%,#E6C06A);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+:root[data-theme=dark] #hello::first-line{color:transparent}
+:root[data-theme=dark] .panel,:root[data-theme=dark] .kpi{background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02))!important;border:1px solid rgba(255,199,201,.14)!important;backdrop-filter:blur(14px);box-shadow:0 30px 60px -40px #000!important}
+:root[data-theme=dark] .panel:hover{border-color:rgba(255,160,165,.28)!important}
+:root[data-theme=dark] .btn{background:linear-gradient(135deg,#E5484D,#B31F24)!important;box-shadow:0 10px 28px -10px rgba(229,72,77,.8)!important;color:#fff!important}
+:root[data-theme=dark] .btn.ghost{background:rgba(255,255,255,.05)!important;box-shadow:none!important;border:1px solid rgba(255,199,201,.2)!important}
+:root[data-theme=dark] .side .nnew,:root[data-theme=dark] .bfab{background:linear-gradient(135deg,#E5484D,#B31F24)!important;color:#fff!important;box-shadow:0 12px 30px -10px rgba(229,72,77,.85)!important}
+:root[data-theme=dark] .side button.on,:root[data-theme=dark] .side .ngh.on{background:linear-gradient(90deg,rgba(229,72,77,.28),rgba(229,72,77,.06))!important;color:#fff!important;box-shadow:inset 2px 0 0 #E5484D}
+:root[data-theme=dark] .side select,:root[data-theme=dark] input,:root[data-theme=dark] select,:root[data-theme=dark] textarea{background:rgba(255,255,255,.05)!important;color:var(--ink)!important;border-color:rgba(255,199,201,.18)!important}
+:root[data-theme=dark] .kpi b,:root[data-theme=dark] .meter+small{color:#fff}
+:root[data-theme=dark] #v-dashboard .dmon .kpi b{font-size:clamp(30px,3vw,42px);background:linear-gradient(180deg,#fff,#FF8E92);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme=dark] #v-dashboard .dmon .kpi{position:relative;overflow:hidden}
+:root[data-theme=dark] #v-dashboard .dmon .kpi::after{content:'';position:absolute;left:-30%;top:0;width:40%;height:2px;background:linear-gradient(90deg,transparent,#E5484D,transparent);animation:uscan 4.5s linear infinite}
+@keyframes uscan{to{left:110%}}
+:root[data-theme=dark] .drow{border-color:rgba(255,199,201,.1)!important}
+:root[data-theme=dark] .dempty2 .ic{background:linear-gradient(135deg,#E5484D,#B31F24)!important;color:#fff!important;box-shadow:0 0 30px rgba(229,72,77,.5)}
+:root[data-theme=dark] #moUp .moi:first-child{background:linear-gradient(135deg,rgba(229,72,77,.35),rgba(201,154,46,.2))!important;color:#fff!important;border:1px solid rgba(255,160,165,.35)!important}
+:root[data-theme=dark] #moUp .moi:first-child small,:root[data-theme=dark] #moUp .moi:first-child .note{color:#FFD6D8!important}
+:root[data-theme=dark] #moUp .moi{background:rgba(255,255,255,.04);border-color:rgba(255,199,201,.12)}
+:root[data-theme=dark] #v-dashboard .dmon .kpi{border-top:0!important;border-left:0!important}
+:root[data-theme=dark] .bnav{background:rgba(15,8,10,.9)}
+:root[data-theme=dark] dialog{background:#160D0F;color:#fff;border:1px solid rgba(255,199,201,.2)}
+/* bento 3 kolom di Beranda */
+@media(min-width:1101px){
+#v-dashboard:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+#v-dashboard .dmon{grid-column:1/-1!important;grid-row:1!important}
+#v-dashboard .dtoday{grid-column:1/3!important;grid-row:2!important}
+#v-dashboard #dRow2>.panel:last-child{grid-column:3!important;grid-row:2!important}
+#v-dashboard #dGoal{grid-column:1/3!important;grid-row:3!important}
+#v-dashboard>.panel:last-child{grid-column:3!important;grid-row:3/span 2!important}
+#v-dashboard #dRow2>.panel:first-child{grid-column:1/3!important;grid-row:4!important}
+}
+
+
+
+/*ld-fallback*/@supports not (color:light-dark(#000,#fff)){:root{--bg:#ffffff;--bg2:#FAF5F5;--card:#ffffff;--ink:#1E1415;--mute:#6B5E60;--line:#EADFE0;--blue2:#FDEEEE;--tagbg:#FDEEEE;--tag:#B31F24}:root[data-theme=dark]{--bg:#170F10;--bg2:#120B0C;--card:#221718;--ink:#F6EEEE;--mute:#B3A2A4;--line:#3A2A2C;--blue2:#3A1618;--tagbg:#3A1618;--tag:#F2A9AB}.side button.on{color:var(--blue)}:root[data-theme=dark] .side button.on{color:#F8C9CB}.chip.on{color:var(--blue)}:root[data-theme=dark] .chip.on{color:#F8C9CB}.bpi.un{background:#FFF3F3}:root[data-theme=dark] .bpi.un{background:#3F1718}.cm.ment .cb{background:#fff7e0}:root[data-theme=dark] .cm.ment .cb{background:#3a2f10}.mbmail{background:#FFF8F8}:root[data-theme=dark] .mbmail{background:#331415}.side .ngrp.nact>.ngh.nmain{color:var(--blue)}:root[data-theme=dark] .side .ngrp.nact>.ngh.nmain{color:#F8C9CB}.side .ngb button.on{color:var(--blue)}:root[data-theme=dark] .side .ngb button.on{color:#F8C9CB}.vcard li .q{color:var(--blue)}:root[data-theme=dark] .vcard li .q{color:#F8C9CB}.vtag{color:var(--blue)}:root[data-theme=dark] .vtag{color:#F8C9CB}.verr{color:#8a5a00}:root[data-theme=dark] .verr{color:#ffd27a}.vpill.vgd{color:#B31F24}:root[data-theme=dark] .vpill.vgd{color:#a8c7fa}.vtop b i{color:var(--blue)}:root[data-theme=dark] .vtop b i{color:#F8C9CB}.vstep{color:var(--blue)}:root[data-theme=dark] .vstep{color:#F8C9CB}.dasg{color:var(--blue)}:root[data-theme=dark] .dasg{color:#F8C9CB}.pfd-ic{color:var(--blue)}:root[data-theme=dark] .pfd-ic{color:#F8C9CB}:root{--bg:#FAF5F5;--bg2:#F8F1F1;--card:#FFFFFF;--ink:#1F1012;--mute:#865B5C;--line:#F3E7E7;--blue2:#FFEEEF;--tagbg:#FFEEEF;--tag:#B31F24}:root[data-theme=dark]{--bg:#1F1012;--bg2:rgba(255,255,255,.05);--card:#451113;--ink:#FFFFFF;--mute:#DAAEAF;--line:rgba(255,255,255,.1);--blue2:rgba(179,31,36,.24);--tagbg:rgba(179,31,36,.24);--tag:#FFC7C9}#app .main::before{background:radial-gradient(420px 220px at 30% 10%,rgba(179,31,36,.20),transparent 70%),radial-gradient(380px 200px at 58% 0%,rgba(201,154,46,.14),transparent 70%),radial-gradient(360px 200px at 82% 6%,rgba(255,77,83,.12),transparent 70%)}:root[data-theme=dark] #app .main::before{background:radial-gradient(420px 220px at 30% 10%,rgba(179,31,36,.55),transparent 70%),radial-gradient(380px 200px at 58% 0%,rgba(201,154,46,.32),transparent 70%),radial-gradient(360px 200px at 82% 6%,rgba(255,77,83,.32),transparent 70%)}.kpi,.panel{box-shadow:0 18px 40px -30px rgba(31,16,18,.28)}:root[data-theme=dark] .kpi,:root[data-theme=dark] .panel{box-shadow:none}.btn.ghost{border:1px solid #ECDCDD}:root[data-theme=dark] .btn.ghost{border:1px solid rgba(255,255,255,.22)}.side{background:#FFFFFF}:root[data-theme=dark] .side{background:rgba(34,6,7,.72)}.side .ngrp.nact>.ngh.nmain{color:#B31F24;box-shadow:inset 0 0 0 1px rgba(179,31,36,.16)}:root[data-theme=dark] .side .ngrp.nact>.ngh.nmain{color:#fff;box-shadow:inset 0 0 0 1px rgba(255,122,126,.35)}.side .ngb button.on{color:#B31F24}:root[data-theme=dark] .side .ngb button.on{color:#fff}:root{--bg:#F7F6F4;--bg2:#EFEDEA;--card:#FFFFFF;--ink:#251E1F;--mute:#6B6264;--line:#E5E1DE;--blue2:#F7EBEB;--tagbg:#F7EBEB;--tag:#A71F25}:root[data-theme=dark]{--bg:#141011;--bg2:#1B1617;--card:#1F1A1B;--ink:#EEE8E9;--mute:#A99DA0;--line:#332B2D;--blue2:#2B1A1C;--tagbg:#2B1A1C;--tag:#F0B7B9}.side{background:#FFFFFF}:root[data-theme=dark] .side{background:#1A1516}:root{--bg:#FBF8F5;--bg2:#F4EDE8;--card:#FFFFFF;--ink:#241A1B;--mute:#76676A;--line:#EDE3DF;--blue2:#FCEDEC;--tagbg:#FCEDEC;--tag:#A5242B}:root[data-theme=dark]{--bg:#151011;--bg2:#1C1516;--card:#211819;--ink:#F3EBEC;--mute:#AE9EA1;--line:#36292B;--blue2:#31191B;--tagbg:#31191B;--tag:#F2B3B6}.side{background:#fff}:root[data-theme=dark] .side{background:#1A1213}.side button.on,.side .ngh.on{background:#FCEDEC!important}:root[data-theme=dark] .side button.on,:root[data-theme=dark] .side .ngh.on{background:#31191B!important}}/*/ld-fallback*/
 </style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -1145,30 +1367,49 @@ body.incall{overflow:hidden}
   <nav><a href="#fitur">Fitur</a><a href="#cara">Cara kerja</a></nav>
   <button class="langT" type="button" aria-label="Ganti bahasa">EN</button><a class="btn wh sm guest" href="#masuk">Masuk</a><a class="btn wh sm member" href="#dashboard">Buka planner</a>
  </div></header>
- <section class="lhero"><div class="stars" aria-hidden="true"></div><div class="floor" aria-hidden="true"><i></i></div><div class="in">
+ <section class="xh" id="xh"><div class="xgrid"></div><div class="xglow"></div><div class="xin">
   <div>
-   <a class="eb" href="https://www.instagram.com/eliterecruitment.id/" target="_blank" rel="noopener"><b>Elite Space</b><span>@eliterecruitment.id ↗</span></a>
-   <h1><span class="l1">Satu ruang</span><span class="l2">untuk semua</span><em>rekrutmen.</em></h1>
-   <p class="sub">Ruang kerja tim agensi rekrutmen untuk mengelola lowongan, form rekrutmen publik, konten promosi, approval klien, dan report, semuanya di satu tempat.</p>
-   <div class="cta"><a class="btn wh go guest" href="#daftar">Buat akun<span class="arr">→</span></a><a class="lnk guest" href="#masuk">Sudah punya akun</a><a class="btn wh go member" href="#dashboard">Buka planner<span class="arr">→</span></a></div>
-   <div class="rotw" aria-hidden="true"><span>Kelola</span><span class="vw"><span class="vt"><b>lowongan</b><b>konten promosi</b><b>approval klien</b><b>report bulanan</b><b>lowongan</b></span></span></div>
+   <span class="xpill"><b>INTERNAL</b>Workspace karyawan Elite International Recruitment</span>
+   <h1>Ruang kerja <span class="g">tim Elite</span>, serba satu tempat.</h1>
+   <p class="sub">Elite Space membantu karyawan Elite mengatur konten, jadwal tayang, approval klien, dan report, tanpa spreadsheet dan chat yang berserakan.</p>
+   <div class="cta"><a class="btn wh go guest" href="#daftar">Buat akun<span class="arr">→</span></a><a class="btn line guest" href="#masuk">Sudah punya akun</a><a class="btn wh go member" href="#dashboard">Buka planner<span class="arr">→</span></a></div>
+   <p class="xnote"><i></i>Khusus tim Elite, bukan portal lowongan. Akun baru disetujui admin.</p>
   </div>
-  <div class="orb" aria-hidden="true">
-  <span class="rp"></span><span class="rp"></span><span class="rp"></span>
-  <div class="ring r3"><div class="ar" style="--a:40deg"><div class="ch"><div class="ci"><u class="w">✎</u>Chat tim</div></div></div><div class="ar" style="--a:160deg"><div class="ch"><div class="ci"><u class="y">▶</u>Konten</div></div></div><div class="ar" style="--a:280deg"><div class="ch"><div class="ci"><u class="">◷</u>Jadwal</div></div></div><div class="ar" style="--a:220deg"><span class="sat"></span></div></div>
-  <div class="ring r2"><div class="ar" style="--a:0deg"><div class="ch"><div class="ci"><u class="g">✓</u>Approval klien</div></div></div><div class="ar" style="--a:120deg"><div class="ch"><div class="ci"><u class="y">▤</u>Report PDF</div></div></div><div class="ar" style="--a:240deg"><div class="ch"><div class="ci"><u class="w">✦</u>Form rekrutmen</div></div></div></div>
-  <div class="ring r1"><div class="ar" style="--a:60deg"><div class="ch"><div class="ci"><u class="">◆</u>Lowongan</div></div></div><div class="ar" style="--a:240deg"><div class="ch"><div class="ci"><u class="g">●</u>Kandidat</div></div></div><div class="ar" style="--a:150deg"><span class="sat"></span></div></div>
-  <div class="hub"></div>
-  <div class="toast"><div class="t"><span class="ok">✓</span>Disetujui klien</div><div class="t"><span class="ok">✓</span>Tersinkron ke Google Calendar</div><div class="t"><span class="ok">✓</span>Report terkirim</div></div>
-  <div class="gweek"><strong>Minggu ini</strong><div class="row" id="lgWeek"></div></div>
- </div>
+  <div class="xvis">
+   <div class="xstar xs1"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="sg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#FFB4B7"/><stop offset=".7" stop-color="#E5484D"/><stop offset="1" stop-color="#5c0e12"/></linearGradient><linearGradient id="sh1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="rgba(255,255,255,0)"/><stop offset=".5" stop-color="rgba(255,255,255,.85)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></linearGradient></defs><path d="M50 2C53 32 68 47 98 50 68 53 53 68 50 98 47 68 32 53 2 50 32 47 47 32 50 2Z" fill="url(#sg1)"/><path d="M50 2C53 32 68 47 98 50 68 53 53 68 50 98 47 68 32 53 2 50 32 47 47 32 50 2Z" fill="none" stroke="url(#sh1)" stroke-width="1.2"/></svg></div>
+   <div class="xstar xs2"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="sg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#F3D58E"/><stop offset=".7" stop-color="#C99A2E"/><stop offset="1" stop-color="#6b4a0a"/></linearGradient><linearGradient id="sh2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="rgba(255,255,255,0)"/><stop offset=".5" stop-color="rgba(255,255,255,.85)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></linearGradient></defs><path d="M50 2C53 32 68 47 98 50 68 53 53 68 50 98 47 68 32 53 2 50 32 47 47 32 50 2Z" fill="url(#sg2)"/><path d="M50 2C53 32 68 47 98 50 68 53 53 68 50 98 47 68 32 53 2 50 32 47 47 32 50 2Z" fill="none" stroke="url(#sh2)" stroke-width="1.2"/></svg></div>
+   <div class="xstar xs3"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="sg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#FFB4B7"/><stop offset=".7" stop-color="#B31F24"/><stop offset="1" stop-color="#3a0709"/></linearGradient><linearGradient id="sh3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="rgba(255,255,255,0)"/><stop offset=".5" stop-color="rgba(255,255,255,.85)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></linearGradient></defs><path d="M50 2C53 32 68 47 98 50 68 53 53 68 50 98 47 68 32 53 2 50 32 47 47 32 50 2Z" fill="url(#sg3)"/><path d="M50 2C53 32 68 47 98 50 68 53 53 68 50 98 47 68 32 53 2 50 32 47 47 32 50 2Z" fill="none" stroke="url(#sh3)" stroke-width="1.2"/></svg></div>
+   <div class="xchip xc2"><u>✓</u><span>Disetujui klien<small>baru saja</small></span></div>
+   <div class="xchip xc1"><u>▤</u><span>Report terkirim<small>PDF + email</small></span></div>
+   <div class="xdash"><strong>Minggu ini</strong><div class="row" id="lgWeek"></div></div>
+  </div>
  </div></section>
- <div class="tick" aria-hidden="true"><div class="tr"><span>Receipt iklan otomatis</span><span>Report Ads</span><span>Form rekrutmen publik</span><span>Backup ke Google Drive</span><span>Aplikasi di HP</span><span>Bank ide</span><span>Template</span><span>Preview feed</span><span>Poster Canva otomatis</span><span>Report bulanan + email</span><span>Receipt iklan otomatis</span><span>Report Ads</span><span>Form rekrutmen publik</span><span>Backup ke Google Drive</span><span>Aplikasi di HP</span><span>Bank ide</span><span>Template</span><span>Preview feed</span><span>Poster Canva otomatis</span><span>Report bulanan + email</span></div></div>
- <section class="lsect" id="fitur">
-  <h2>Semua rekrutmen, <em>satu tempat.</em></h2>
-  <p class="lead">Dari lowongan, konten promosi, approval klien, iklan, sampai report bulanan, semuanya tercatat rapi.</p>
-  <div class="fx"><div class="fli"><div class="fi"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"/></svg></span><h3>Kalender & kanban</h3></div><div class="fi"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span><h3>Link approval klien</h3></div><div class="fi"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><h3>Report otomatis</h3></div><div class="fi"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 7l8 6 8-6"/></svg></span><h3>Report bulanan + email</h3></div><div class="fi"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><h3>Workspace, chat & grup</h3></div><div class="fi"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg></span><h3>Notifikasi & pengingat</h3></div></div><div class="fpn"><div class="fp"><div class="cap"><b>Kalender & kanban</b>Jadwal sebulan dan papan produksi dari ide sampai terbit. Tinggal geser kartunya.</div><div class="vis"><div class="cg"><i class=""></i><i class="e"></i><i class=""></i><i class=""></i><i class="g"></i><i class=""></i><i class=""></i><i class="w"></i><i class=""></i><i class=""></i><i class="e"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="g"></i><i class=""></i><i class=""></i><i class="e"></i><i class=""></i><i class=""></i><i class=""></i><i class="w"></i><i class=""></i><i class=""></i><i class="e"></i><i class=""></i><i class="g"></i></div></div></div><div class="fp"><div class="cap"><b>Link approval klien</b>Klien cukup klik Setuju atau Revisi, tanpa login.</div><div class="vis"><div class="ap"><div class="card"><span class="th"></span><div><b>Carousel: Lowongan Admin Bali</b><small>Menunggu persetujuan klien</small></div></div><div class="bt"><span class="y">Setuju</span><span class="n">Revisi</span></div><div class="st"><span>Menunggu…</span><span>Disetujui ✓</span></div></div></div></div><div class="fp"><div class="cap"><b>Report otomatis</b>Upload screenshot, angka terbaca sendiri. Unduh PDF.</div><div class="vis"><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div><div class="fp"><div class="cap"><b>Report bulanan + email</b>Satu report bulanan, PDF-nya terkirim ke klien.</div><div class="vis"><div class="ml"><div class="f"><u>PDF</u>Report Bulanan.pdf</div><div class="pg"><i></i></div><span class="sent">Terkirim ke klien ✓</span></div></div></div><div class="fp"><div class="cap"><b>Workspace, chat & grup</b>Chat tim dan grup dengan @tag, langsung real-time.</div><div class="vis"><div class="cb"><span>Banner lowongan sudah naik?</span><span>Sudah, tinggal approval klien</span><span>@dewi tolong cek jadwalnya</span><span>Siap, aku cek sekarang</span></div></div></div><div class="fp"><div class="cap"><b>Notifikasi & pengingat</b>Pengingat jadwal dan approval langsung ke HP.</div><div class="vis"><div class="nt"><div><u>◷</u>Jadwal posting 09:00 hari ini</div><div><u>✓</u>Klien menyetujui konten</div><div><u>✎</u>Pesan baru di grup tim</div></div></div></div></div></div>
-  <p class="fxtra"><b>Juga:</b> Poster Canva otomatis · Google Drive & Calendar · Receipt iklan · Report Ads</p>
+ <div class="xmq" aria-hidden="true"><div class="t"><span>Hospitality · restoran & hotel</span><span>Kesehatan</span><span>Pabrik & gudang</span><span>Pertambangan</span><span>Minyak & gas</span><span>Kuliner</span><span>Kehutanan</span><span>Hospitality · restoran & hotel</span><span>Kesehatan</span><span>Pabrik & gudang</span><span>Pertambangan</span><span>Minyak & gas</span><span>Kuliner</span><span>Kehutanan</span><span>Hospitality · restoran & hotel</span><span>Kesehatan</span><span>Pabrik & gudang</span><span>Pertambangan</span><span>Minyak & gas</span><span>Kuliner</span><span>Kehutanan</span></div><div class="t r"><span>Timur Tengah</span><span>Eropa Timur</span><span>Eropa</span><span>Kanada</span><span>Australia & Selandia Baru</span><span>Aljazair</span><span>Timur Tengah</span><span>Eropa Timur</span><span>Eropa</span><span>Kanada</span><span>Australia & Selandia Baru</span><span>Aljazair</span><span>Timur Tengah</span><span>Eropa Timur</span><span>Eropa</span><span>Kanada</span><span>Australia & Selandia Baru</span><span>Aljazair</span></div></div>
+ <section class="xs" id="fitur">
+  <span class="xtag">Fitur</span>
+  <h2>Semua yang tim butuhkan, <span class="g">bergerak bareng.</span></h2>
+  <p class="lead">Dari jadwal posting sampai report bulanan klien, semuanya terhubung dan tercatat otomatis.</p>
+  <div class="xb">
+   <div class="xt w3 rv"><div class="xv"><div class="xk"><div><i class="a mv"></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i></div></div></div><h3>Kalender &amp; kanban</h3><p>Seret konten dari ide sampai tayang. Status selalu jelas untuk semua orang.</p></div>
+   <div class="xt w3 rv"><div class="xv"><div class="xok"><span><em>✓</em>Banner disetujui klien</span><span><em>✓</em>Sinkron ke Google Calendar</span><span><em>✓</em>Report terkirim</span></div></div><h3>Link approval klien</h3><p>Klien setujui lewat satu link, tanpa perlu akun. Kamu langsung dapat kabarnya.</p></div>
+   <div class="xt w2 rv"><div class="xv"><div class="xbar"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><h3>Report otomatis</h3><p>Angka performa terkumpul sendiri, jadi PDF bulanan siap kirim.</p></div>
+   <div class="xt w2 rv"><div class="xv"><div class="xch"><span>Konten Reels sudah siap?</span><span>Siap, tinggal approval</span><span>Oke, jadwalkan jam 19.00</span></div></div><h3>Chat tim &amp; grup</h3><p>Koordinasi di tempat yang sama dengan pekerjaannya.</p></div>
+   <div class="xt w2 rv"><div class="xv"><div class="xbell"><b>🔔</b></div></div><h3>Pengingat &amp; notifikasi</h3><p>Push ke HP supaya tidak ada jadwal tayang yang terlewat.</p></div>
+   <div class="xt w4 rv"><div class="xv"><div class="xfm"><span>Form rekrutmen publik</span><span>Data kandidat</span><span>Poster Canva</span><span>Receipt iklan</span><span>Report Ads</span><span>Backup Google Drive</span></div></div><h3>Alat pendukung rekrutmen</h3><p>Form untuk kandidat, poster otomatis, receipt dan report iklan, serta backup ke Google Drive.</p></div>
+   <div class="xt w2 rv"><div class="xv"><div class="xk"><div><i class="a"></i></div><div><i></i></div><div><i></i></div></div></div><h3>Aplikasi di HP</h3><p>Pasang di layar utama dan pakai seperti aplikasi biasa.</p></div>
+  </div>
+ </section>
+ <section class="xs" id="tentang">
+  <span class="xtag">Tentang Elite</span>
+  <h2>Dibuat untuk tim yang sudah <span class="g">memberangkatkan ribuan pekerja.</span></h2>
+  <p class="lead">Elite International Recruitment adalah agen penyalur tenaga kerja Indonesia resmi yang berbasis di Jakarta. Elite Space dibangun supaya kerja di balik layarnya lebih cepat dan rapi.</p>
+  <div class="xst">
+   <div class="xn rv"><b data-to="15000" data-suf="+">0</b><span>Pekerja migran</span><small>telah diberangkatkan ke berbagai negara</small></div>
+   <div class="xn rv"><b data-to="7">0</b><span>Industri</span><small>hospitality, kesehatan, pabrik &amp; gudang, tambang, migas, kuliner, kehutanan</small></div>
+   <div class="xn rv"><b data-to="6">0</b><span>Kawasan tujuan</span><small>Timur Tengah, Eropa Timur, Eropa, Kanada, Australia &amp; NZ, Aljazair</small></div>
+   <div class="xn rv"><b data-to="100" data-suf="%">0</b><span>Legal &amp; terdaftar</span><small>terdaftar di KEMNAKER dan BP2MI</small></div>
+  </div>
+  <p class="xsrc">Informasi perusahaan dari <a href="https://www.eliteintlrecruit.com/" target="_blank" rel="noopener">eliteintlrecruit.com</a>.</p>
  </section>
  <section class="lsect" id="harga" hidden aria-hidden="true">
   <h2>Pilih paket yang pas.</h2>
@@ -1184,23 +1425,29 @@ body.incall{overflow:hidden}
  
  
  
- <section class="lsect" id="cara" style="padding-top:0">
-  <h2>Cara <em>kerjanya</em></h2>
-  <div class="hw">
-   <div class="hwi rv"><h3>Buat akun</h3><p>Daftar dengan nama, email, dan password.</p></div>
-   <div class="hwi rv"><h3>Tunggu persetujuan</h3><p>Akun baru dicek dulu oleh admin.</p></div>
-   <div class="hwi rv"><h3>Mulai merekrut</h3><p>Susun lowongan dan konten, jadwalkan, lalu tandai yang sudah tayang.</p></div>
+ <section class="xs" id="cara">
+  <span class="xtag">Cara kerja</span>
+  <h2>Mulai dalam <span class="g">tiga langkah.</span></h2>
+  <div class="xsteps">
+   <div class="xp rv"><b>1</b><h3>Buat akun</h3><p>Daftar dengan nama, email, dan password.</p></div>
+   <div class="xp rv"><b>2</b><h3>Tunggu persetujuan</h3><p>Admin mengecek akun baru dulu supaya workspace tetap aman.</p></div>
+   <div class="xp rv"><b>3</b><h3>Mulai bekerja</h3><p>Susun konten, jadwalkan, kirim approval, lalu tandai yang sudah tayang.</p></div>
+  </div>
+  <div class="xq">
+   <details><summary>Siapa yang bisa memakai Elite Space?</summary><p>Elite Space dibuat untuk karyawan dan tim Elite International Recruitment. Akun baru perlu disetujui admin sebelum bisa dipakai.</p></details>
+   <details><summary>Apakah ini situs untuk mencari lowongan kerja?</summary><p>Bukan. Ini ruang kerja internal tim. Lowongan dan pendaftaran pelamar ada di situs utama eliteintlrecruit.com.</p></details>
+   <details><summary>Bisa dipakai lewat HP?</summary><p>Bisa. Buka elitespace.id di HP, lalu pasang ke layar utama supaya terasa seperti aplikasi.</p></details>
+   <details><summary>Data saya aman?</summary><p>Data tersimpan di server terenkripsi dan hanya bisa dilihat anggota workspace. Kamu juga bisa membuat backup ke Google Drive sendiri.</p></details>
   </div>
  </section>
- <section class="lsect" style="padding-top:0;padding-bottom:20px">
-  <div class="ecta"><div><h2>Siap merapikan rekrutmen kamu?</h2><p class="guest">Masuk ke planner atau buat akun baru.</p><p class="member">Lanjut ke planner kamu.</p></div>
-   <div class="cta" style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn wh guest" href="#masuk">Masuk</a><a class="btn line guest" href="#daftar">Buat akun</a><a class="btn wh member" href="#dashboard">Buka planner</a></div></div>
- </section>
- <footer class="efoot"><div class="in"><span>© Elite Space</span>
-  <a href="https://www.instagram.com/eliterecruitment.id/" target="_blank" rel="noopener"><small>Lowongan</small>@eliterecruitment.id</a>
-  <a href="https://www.instagram.com/elitetalent.id/" target="_blank" rel="noopener"><small>Training</small>@elitetalent.id</a>
-  <a href="https://www.instagram.com/tei.recruitment.official/" target="_blank" rel="noopener"><small>Entertainment</small>@tei.recruitment.official</a>
-  <a class="pv" href="/privacy.html">Kebijakan Privasi</a></div></footer>
+ <section class="xcta"><div><div style="position:relative"><h2>Siap kerja lebih rapi bareng tim Elite?</h2><p class="guest">Masuk ke planner atau buat akun baru.</p><p class="member">Lanjut ke planner kamu.</p></div>
+   <div class="cta"><a class="btn wh guest" href="#masuk" style="background:#fff;color:#7a1216;box-shadow:none">Masuk</a><a class="btn line guest" href="#daftar">Buat akun</a><a class="btn wh member" href="#dashboard" style="background:#fff;color:#7a1216;box-shadow:none">Buka planner</a></div></div></section>
+ <footer><div class="xf">
+  <div><h4>Elite Space</h4>Workspace internal Elite International Recruitment, agen penyalur tenaga kerja Indonesia resmi.<br>Graha Inti Fauzi Lt. 10, Jl. Buncit Raya No. 22, Jakarta 12510<br>Telp. 021-38815130</div>
+  <div><h4>Situs</h4><a href="https://www.eliteintlrecruit.com/" target="_blank" rel="noopener">eliteintlrecruit.com</a><a href="/privacy.html">Kebijakan Privasi</a></div>
+  <div><h4>Instagram</h4><a href="https://www.instagram.com/eliterecruitment.id/" target="_blank" rel="noopener">@eliterecruitment.id</a><a href="https://www.instagram.com/elitetalent.id/" target="_blank" rel="noopener">@elitetalent.id</a><a href="https://www.instagram.com/tei.recruitment.official/" target="_blank" rel="noopener">@tei.recruitment.official</a></div>
+ </div><div class="xword" aria-hidden="true">ELITE SPACE</div><div class="xbase"><span>© Elite Space</span><span>elitespace.id</span></div></footer>
+
 </div>
 
 <div id="site" class="login" hidden>
@@ -1279,7 +1526,7 @@ body.incall{overflow:hidden}
   <div class="ngrp" data-g="insight"><button type="button" class="ngh nmain" data-go="insight" aria-expanded="false" aria-controls="ng-insight"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insight &amp; report</span></button><div class="ngb" id="ng-insight" hidden><button data-v="performa">Performa Konten</button><button data-v="igreport">Report Instagram</button><button data-v="ttreport">Report TikTok</button><button data-v="streport">Report Story</button><button data-v="live">Report Live</button><button data-v="adreport">Report Ads</button><button data-v="adreceipt">Receipt Iklan</button><button data-v="adpromo">Paid Promote</button><button data-v="bulanan">Report Bulanan</button></div></div>
   <div class="ngrp" data-g="tim"><button type="button" class="ngh nmain" data-go="tim" aria-expanded="false" aria-controls="ng-tim"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Tim &amp; chat</span><b id="chatNg" class="nbadge" hidden data-nt></b></button><div class="ngb" id="ng-tim" hidden><button data-v="chat">Chat<b id="chatN" class="nbadge" hidden data-nt></b></button><button data-v="tim">Tim &amp; Workspace</button></div></div>
   <div class="nsp"></div>
-  <div class="ngrp" data-g="set"><button type="button" class="ngh nmain" data-go="set" aria-expanded="false" aria-controls="ng-set"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Pengaturan</span></button><div class="ngb" id="ng-set" hidden><button data-v="pengaturan">Pengaturan</button><button data-v="analytics">Data &amp; Integrasi</button><button data-v="langganan">Langganan</button><button data-v="pengguna" id="navAdmin" hidden>Pengguna</button><button id="logout">Keluar</button></div></div>
+  <div class="ngrp" data-g="set"><button type="button" class="ngh nmain" data-go="set" aria-expanded="false" aria-controls="ng-set"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Pengaturan</span></button><div class="ngb" id="ng-set" hidden><button data-v="pengaturan">Pengaturan</button><button data-v="analytics">Data &amp; Integrasi</button><button data-v="pengguna" id="navAdmin" hidden>Pengguna</button><button id="logout">Keluar</button></div></div>
   <div class="thm" id="thm" role="group" aria-label="Tema" data-nt></div>
   <span class="note brand" id="sync" style="margin:6px 10px 0">Memuat data…</span>
  </aside>
@@ -1386,7 +1633,6 @@ body.incall{overflow:hidden}
   <section id="v-kanban" hidden><div class="kan" id="kan"></div><p class="note"><span class="hint-fine">Seret kartu antar kolom untuk mengubah status.</span><span class="hint-touch">Ketuk kartu untuk mengubah status atau jadwalnya.</span></p></section>
   <section id="v-analytics" hidden>
    <div class="row2"><div class="panel"><h3>Konten per status</h3><div class="bars" id="bars2"></div></div><div class="panel"><h3>Konten per pilar</h3><div class="bars" id="bars3"></div></div></div>
-   <div class="panel" style="margin-top:18px"><h3>Instagram: insight otomatis</h3><div id="igaBox"></div></div>
    <div class="panel" style="margin-top:18px"><h3>Integrasi Google</h3><div id="gStatus"></div><div class="dact" style="justify-content:flex-start;margin-top:10px"><button class="btn sm" id="gConnect">Hubungkan Google</button><button class="btn ghost sm" id="gDisconnect" hidden>Putuskan</button></div>
     <p class="note" style="margin:12px 0 0">Master file berisi semua data workspace ini (konten, report, Live, ide, template, akun, receipt & Report Ads, dan riwayat chat tim), disimpan di folder <b>Elite Space</b> di Google Drive. Setiap bulan otomatis dibuat salinan di subfolder <b>Arsip</b>.</p>
     <div class="dact" style="justify-content:flex-start;margin-top:12px"><button class="btn sm" id="drvSave">Simpan ke Drive</button><button class="btn ghost sm" id="drvLoad">Pulihkan dari Drive</button></div>
@@ -1581,7 +1827,17 @@ body.incall{overflow:hidden}
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
 <div class="callov" id="callOv" role="dialog" aria-modal="true" aria-label="Panggilan" hidden data-nt></div>
-<script src="app.js?v=202612111127"></script>
+<script src="app.js?v=202612111815"></script>
+<script>
+(function(){var L=document.getElementById('landing');if(!L)return;var h=document.getElementById('xh');
+if(h&&matchMedia('(pointer:fine)').matches)h.addEventListener('pointermove',function(e){var r=h.getBoundingClientRect();h.style.setProperty('--mx',(e.clientX-r.left)+'px');h.style.setProperty('--my',(e.clientY-r.top)+'px')});
+L.querySelectorAll('.xt').forEach(function(t){t.addEventListener('pointermove',function(e){var r=t.getBoundingClientRect();t.style.setProperty('--tx',(e.clientX-r.left)+'px');t.style.setProperty('--ty',(e.clientY-r.top)+'px')})});
+var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function run(el){var to=+el.dataset.to,suf=el.dataset.suf||'',t0=null;if(rm){el.textContent=to.toLocaleString('id-ID')+suf;return}
+function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1600),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e).toLocaleString('id-ID')+suf;if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+var c=L.querySelectorAll('[data-to]');if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){run(e.target);io.unobserve(e.target)}})},{threshold:.4});c.forEach(function(x){io.observe(x)})}else c.forEach(run)})();
+</script>
+
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
