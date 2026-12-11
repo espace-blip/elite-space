@@ -864,7 +864,9 @@ async function fetchRows(id){let all=[];for(let from=0;;from+=1000){const {data,
 async function listWS(){const {data,error}=await sb.from('workspace_members').select('role,workspaces(id,name,owner,chat_name)').eq('user_id',me.id);if(error)throw error;
  WSL=data.filter(m=>m.workspaces).map(m=>({id:m.workspaces.id,name:m.workspaces.name,owner:m.workspaces.owner,chat_name:m.workspaces.chat_name||'',role:m.role})).sort((a,b)=>a.name.localeCompare(b.name))}
 function fillWS(){const un=typeof wsUnread==='function'?wsUnread():{};$('wsSel').innerHTML=WSL.map(w=>`<option value="${esc(w.id)}"${WS&&w.id===WS.id?' selected':''}>${esc(w.name)}${un[w.id]?` 🔴 ${un[w.id]}`:''}</option>`).join('');const any=Object.keys(un).length;const d=$('wsDot');if(d){d.hidden=!any;d.title=LANG==='en'?'New notifications in another workspace':'Ada notifikasi baru di workspace lain'}}
-async function wsInit(personal){try{await sb.rpc('accept_invites')}catch(e){}
+let wsInitP=null;
+function wsInit(personal){if(wsInitP)return wsInitP;wsInitP=wsInit0(personal).finally(()=>{wsInitP=null});return wsInitP}
+async function wsInit0(personal){try{await sb.rpc('accept_invites')}catch(e){}
  try{await listWS()}catch(e){setSync('Server tidak terjangkau · memakai data di perangkat ini');fillBrands();render();return}
  if(!WSL.length){const nm='Workspace '+(((profile&&profile.name)||me.email.split('@')[0]).slice(0,40));
   const {data:id,error}=await sb.rpc('create_workspace',{p_name:nm});if(error){setSync('Gagal membuat workspace');fillBrands();render();return}
@@ -3138,15 +3140,16 @@ $('admBody').addEventListener('click',async e=>{const en=LANG==='en';const sv=e.
  toast(error?(en?'Could not change the plan':'Gagal mengubah paket'):plan==='free'?(en?'Switched to Free':'Diubah ke Free'):data&&data.until?(en?'Active until ':'Aktif sampai ')+new Date(data.until).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'}):(en?'Active with no end date':'Aktif tanpa batas waktu'));loadUsers()});
 
 /* ---------- peran akun (Recruiter, Social Media, Document Controller, Admin) ---------- */
-const ROLE_L={recruiter:'Recruiter',social_media:'Social Media',document_controller:'Document Controller',admin:'Admin'};
+const ROLE_L={recruiter:'Recruiter',admin_recruiter:'Admin Recruiter',social_media:'Social Media',document_controller:'Document Controller',admin:'Admin'};
 const ROLE_ALL=[['dashboard','Beranda'],['kalender','Kalender'],['kanban','Kanban Board'],['feed','Preview Feed'],['konten','Daftar konten'],['lowongan','Lowongan aktif'],['idebank','Bank Ide'],['template','Template'],['poster','Poster Canva'],['performa','Performa Konten'],['igreport','Report Instagram'],['ttreport','Report TikTok'],['streport','Report Story'],['live','Report Live'],['adreport','Report Ads'],['adreceipt','Receipt Iklan'],['adpromo','Paid Promote'],['bulanan','Report Bulanan'],['chat','Chat'],['tim','Tim & Workspace'],['pengaturan','Pengaturan'],['analytics','Data & Integrasi']];
 const ROLE_LOCK=['dashboard','pengaturan'];
 let ROLE_V={
  recruiter:['dashboard','kalender','lowongan','chat','tim','pengaturan','analytics'],
+ admin_recruiter:['dashboard','kalender','lowongan','chat','tim','pengaturan','analytics'],
  document_controller:['dashboard','lowongan','chat','tim','pengaturan','analytics'],
  social_media:ROLE_ALL.map(x=>x[0])};
 async function loadRolePerms(){try{const {data,error}=await sb.from('role_perms').select('role,views');if(!error&&data)data.forEach(r=>{ROLE_V[r.role]=[...new Set([...(r.views||[]),...ROLE_LOCK])]})}catch(e){}}
-function rpRender(){const box=$('rolePerm');if(!box)return;const R=['recruiter','social_media','document_controller'];
+function rpRender(){const box=$('rolePerm');if(!box)return;const R=['recruiter','admin_recruiter','social_media','document_controller'];
  box.innerHTML='<div class="mhead" style="margin-bottom:6px"><h3 style="margin:0">Akses per peran</h3><span class="note sp" id="rpMsg"></span></div><p class="note" style="margin:0 0 12px">Centang menu yang boleh dipakai tiap peran. Admin selalu bisa semuanya. Perubahan langsung tersimpan.</p><div class="scroll"><table class="stack rptab"><thead><tr><th>Menu</th>'+R.map(r=>`<th>${ROLE_L[r]}</th>`).join('')+'<th>Admin</th></tr></thead><tbody>'+ROLE_ALL.map(([v,l])=>`<tr><td data-l="Menu"><strong>${l}</strong></td>`+R.map(r=>`<td data-l="${ROLE_L[r]}"><input type="checkbox" data-rp="${r}|${v}" aria-label="${l} untuk ${ROLE_L[r]}"${(ROLE_V[r]||[]).includes(v)?' checked':''}${ROLE_LOCK.includes(v)?' disabled':''}></td>`).join('')+'<td data-l="Admin"><span class="note">✓</span></td></tr>').join('')+'</tbody></table></div>'}
 document.addEventListener('change',async e=>{const c=e.target.closest('input[data-rp]');if(!c)return;const [r,v]=c.dataset.rp.split('|');
  const set=new Set(ROLE_V[r]||[]);c.checked?set.add(v):set.delete(v);ROLE_LOCK.forEach(x=>set.add(x));const arr=[...set];c.disabled=true;
