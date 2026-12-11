@@ -288,7 +288,7 @@ async function gate(){if(!sb){showLogin();bootDone();lmsg('config.js belum diisi
  if(!p||p.status!=='approved'){$('authBox').hidden=true;$('waitBox').hidden=false;$('waitT').textContent=p&&p.status==='rejected'?'Akses ditolak':'Menunggu persetujuan';
   $('waitP').textContent=p&&p.status==='rejected'?'Admin tidak menyetujui akun ini. Hubungi pemilik planner jika ini keliru.':'Akun '+me.email+' sudah terdaftar. Admin perlu menyetujuinya dulu sebelum Anda bisa masuk.';
   document.body.classList.remove('inapp');$('landing').hidden=true;$('site').hidden=false;lmsg('');bootDone();return}
- $('navAdmin').hidden=!p.is_admin;gated=true;setMember(true);await loadData();{const hh=location.hash.slice(1);if(!VIEWS.includes(hh)&&!HOME_H.includes(hh))location.hash='dashboard';else route();}bootDone();initGoogle();try{const wp=localStorage.getItem('elite-want-plan');if(wp){localStorage.removeItem('elite-want-plan');PLAN_PICK=wp;location.hash='langganan'}}catch(e){}try{ntStart();dmStart();renderHello()}catch(e){}try{mtRender()}catch(e){}}
+ $('navAdmin').hidden=!p.is_admin;applyRole();gated=true;setMember(true);await loadData();{const hh=location.hash.slice(1);if(!VIEWS.includes(hh)&&!HOME_H.includes(hh))location.hash='dashboard';else route();}bootDone();initGoogle();try{const wp=localStorage.getItem('elite-want-plan');if(wp){localStorage.removeItem('elite-want-plan');PLAN_PICK=wp;location.hash='langganan'}}catch(e){}try{ntStart();dmStart();renderHello()}catch(e){}try{mtRender()}catch(e){}}
 /* Public pages: landing (#beranda) and the login card (#masuk / #daftar). */
 function showPublic(){const h=location.hash.slice(1);const auth=h==='masuk'||h==='daftar'||h==='lupa'||!$('waitBox').hidden||!$('fReset').hidden||RECOVERY;
  $('landing').hidden=auth;$('site').hidden=!auth;if(auth&&$('waitBox').hidden&&$('fReset').hidden){if(h==='lupa'){if($('fForgot').hidden)openForgot()}else showForm(h==='daftar'?'up':'in')}scrollHome(h)}
@@ -309,7 +309,7 @@ function renderUsers(){const en=LANG==='en',data=ADM.list;const pend=data.filter
  $('admBody').innerHTML=L.length?L.map(u=>{const l=lab[u.status]||lab.pending;const self=u.id===me.id;const cyc=u.plan_cycle==='yearly'?(en?'yearly':'tahunan'):(en?'monthly':'bulanan');
   return `<tr><td data-l="Nama"><span style="display:inline-flex;align-items:center;gap:8px">${avHTML(u.name||u.email,u.avatar_url,28)}<span style="display:grid"><strong>${esc(u.name||'-')}${u.is_admin?' <span class="tag">Admin</span>':''}</strong><small class="note" style="overflow-wrap:anywhere">${esc(u.email)}</small></span></span></td><td data-l="Daftar" style="white-space:nowrap">${esc(dt(u.created_at))}</td><td data-l="Status"><span class="st" style="background:${l[1]}22;color:${l[1]}">${l[0]}</span></td>
   <td data-l="Disetujui" style="white-space:nowrap">${u.status==='approved'?(u.approved_at?`${esc(dt(u.approved_at))}${u.approved_by_name?`<br><small class="note">${en?'by':'oleh'} ${esc(u.approved_by_name)}</small>`:''}`:'<span class="note">–</span>'):'<span class="note">–</span>'}</td>
-  <td data-l="Paket">${planCell(u)}</td>
+  <td data-l="Peran">${self?`<span class="tag">${esc(ROLE_L[u.role]||"Admin")}</span>`:`<select class="rolesel" data-role="${esc(u.id)}" aria-label="Peran">${Object.keys(ROLE_L).map(k=>`<option value="${k}"${(u.role||"recruiter")===k?" selected":""}>${ROLE_L[k]}</option>`).join("")}</select>`}</td>
   <td data-l="Aksi">${self?`<span class="note">${en?'You':'Anda'}</span>`:`<div class="dact" style="justify-content:flex-start">${u.status!=='approved'?`<button class="btn sm" data-set="approved" data-uid="${esc(u.id)}">${en?'Approve':'Setujui'}</button>`:''}${u.status!=='rejected'?`<button class="btn ghost sm" data-set="rejected" data-uid="${esc(u.id)}">${u.status==='approved'?(en?'Revoke access':'Cabut akses'):(en?'Reject':'Tolak')}</button>`:''}${u.is_admin?'':`<button class="btn ghost sm dng" data-udel="${esc(u.id)}">${en?'Delete account':'Hapus akun'}</button>`}</div>`}</td></tr>`}).join('')
   :`<tr><td class="note" colspan="6">${en?'No users in this filter.':'Tidak ada pengguna di filter ini.'}</td></tr>`}
 $('admFilter').onclick=e=>{const b=e.target.closest('[data-af]');if(!b)return;ADM.f=b.dataset.af;renderUsers()};
@@ -3104,10 +3104,24 @@ $('admBody').addEventListener('click',async e=>{const en=LANG==='en';const sv=e.
  const {data,error}=await sb.rpc('admin_set_plan',{p_user:id,p_plan:plan,p_cycle:cyc,p_unlimited:unl});
  toast(error?(en?'Could not change the plan':'Gagal mengubah paket'):plan==='free'?(en?'Switched to Free':'Diubah ke Free'):data&&data.until?(en?'Active until ':'Aktif sampai ')+new Date(data.until).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'}):(en?'Active with no end date':'Aktif tanpa batas waktu'));loadUsers()});
 
+/* ---------- peran akun (Recruiter, Social Media, Document Controller, Admin) ---------- */
+const ROLE_L={recruiter:'Recruiter',social_media:'Social Media',document_controller:'Document Controller',admin:'Admin'};
+const ROLE_V={
+ recruiter:['dashboard','kalender','lowongan','chat','tim','pengaturan','analytics'],
+ document_controller:['dashboard','lowongan','chat','tim','pengaturan','analytics']};
+const myRole=()=>profile&&(profile.is_admin||profile.role==='admin')?'admin':(profile&&profile.role)||'recruiter';
+const roleOK=v=>{const r=myRole();return r==='admin'||(r==='social_media'?v!=='pengguna':(ROLE_V[r]||ROLE_V.recruiter).includes(v))};
+function applyRole(){if(!profile)return;
+ document.querySelectorAll('.side [data-v]').forEach(b=>{if(b.id==='navAdmin')return;b.hidden=!roleOK(b.dataset.v)});
+ document.querySelectorAll('.side .ngrp').forEach(g=>{const ch=[...g.querySelectorAll('[data-v]')];g.hidden=ch.length>0&&ch.every(b=>b.hidden)});
+ document.querySelectorAll('#bnav [data-go]').forEach(b=>{const g=document.querySelector('.side .ngrp[data-g="'+b.dataset.go+'"]');b.hidden=!!(g&&g.hidden)})}
+document.addEventListener('change',async e=>{const s=e.target.closest('select[data-role]');if(!s)return;const en=LANG==='en';s.disabled=true;
+ const {error}=await sb.rpc('admin_set_role',{p_user:s.dataset.role,p_role:s.value});
+ toast(error?(en?'Could not change the role':'Gagal mengubah peran'):(en?'Role updated':'Peran diperbarui'));loadUsers()});
 /* ---------- routing ---------- */
 VIEWS.push('pengguna');
 let lastCm='';
-const route=()=>{if(!gated){document.body.classList.remove('inapp');showPublic();return}let h=location.hash.slice(1);if(h.startsWith('call/')){const cid=h.slice(5);history.replaceState(null,'','#chat');h='chat';setTimeout(()=>{if(typeof callOpenById==='function')callOpenById(cid)},800)}if(HOME_H.includes(h)){showHomeMember(h);return}if(!VIEWS.includes(h)||(h==='pengguna'&&!(profile&&profile.is_admin)))h='dashboard';
+const route=()=>{if(!gated){document.body.classList.remove('inapp');showPublic();return}let h=location.hash.slice(1);if(h.startsWith('call/')){const cid=h.slice(5);history.replaceState(null,'','#chat');h='chat';setTimeout(()=>{if(typeof callOpenById==='function')callOpenById(cid)},800)}if(HOME_H.includes(h)){showHomeMember(h);return}if(!VIEWS.includes(h)||(h==='pengguna'&&!(profile&&profile.is_admin))||!roleOK(h))h='dashboard';
  document.body.classList.add('inapp');view=h;document.body.classList.toggle('vchat',h==='chat');document.querySelectorAll('.side [data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===h));navGroups();navSet(false);setTimeout(updMView,0);const LOCKED=typeof VIEW_MIN!=='undefined'&&VIEW_MIN[h]&&viewRank(h)<VIEW_MIN[h];VIEWS.forEach(v=>{const el=$('v-'+v);if(el)el.hidden=LOCKED||v!==h});if((h==='ttreport'||h==='streport')&&!LOCKED)$('v-igreport').hidden=false;$('v-locked').hidden=!LOCKED;if(LOCKED){showLocked(h);$('pfFilter').hidden=$('newBtn').hidden=true;lastRV=h;return}$('pfFilter').hidden=$('newBtn').hidden=h==='live'||h==='lowongan'||h==='pengguna'||h==='pengaturan'||h==='tim'||h==='feed'||h==='idebank'||h==='template'||h==='igreport'||h==='ttreport'||h==='streport'||h==='bulanan'||h==='performa'||h==='chat'||h==='langganan'||h==='adreceipt'||h==='adreport'||h==='adpromo';
  render();renderG();window.scrollTo(0,0);if(h==='lowongan'){try{vacLoad()}catch(e){}}if(h==='pengguna'){loadUsers();try{mtAdmRender()}catch(e){}try{payAdmLoad()}catch(e){}}if(h==='pengaturan')renderSettings(lastRV!=='pengaturan');if(h==='tim'&&lastRV!=='tim')renderTeam();if(/^(ig|tt|st)report$/.test(h)){const np=h==='ttreport'?'tt':h==='streport'?'st':'ig';if(np!==RP||lastRV!==h){RP=np;renderIG()}}if(h==='bulanan'&&lastRV!=='bulanan'){if(MB&&!MB.id&&!mbDirty)MB=null;renderMB();if(!$('mbMail').hidden)arLoad()}if(h==='performa')renderPerf();if(h==='poster'&&lastRV!=='poster')renderPoster();if(h==='chat')chatEnter();if(h==='adreceipt'&&lastRV!=='adreceipt')renderRC();if(h==='adreport'&&lastRV!=='adreport')renderAX();if(h==='adpromo'&&lastRV!=='adpromo')renderPP();chatBadge();if(h==='langganan')renderSub();lastRV=h;if(h==='kalender'&&lastCm!==iso(cm)){lastCm=iso(cm);loadGEvents()}};
 window.addEventListener('hashchange',route);
@@ -3777,7 +3791,7 @@ $('payDlg').addEventListener('submit',async e=>{if(e.target.id!=='payCpF'&&e.tar
   PAY.p=data;payLoadMine();payShow('done')}});
 /* ---- Admin: pembayaran, kupon, pengaturan ---- */
 function coupLeft(t){const ms=Date.parse(t)-Date.now();if(ms<=0)return pT('sudah lewat','expired');const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return pT('sisa ','')+(d?d+pT(' hari ','d '):'')+(d<3&&h?h+pT(' jam ','h '):'')+(!d&&!h?m+pT(' menit','m'):'')+pT('',' left')}
-async function payAdmLoad(){const box=$('payAdm');if(!box)return;if(!(profile&&profile.is_admin)){box.hidden=true;return}box.hidden=false;const A=PAY.adm;
+async function payAdmLoad(){return;const box=$('payAdm');if(!box)return;if(!(profile&&profile.is_admin)){box.hidden=true;return}box.hidden=false;const A=PAY.adm;
  try{if(A.tab==='pay'){let q=sb.from('payments').select('*, profiles:user_id(name,email)').order('created_at',{ascending:false}).limit(100);if(A.filter==='review')q=q.in('status',['review','pending']);const {data}=await q;A.list=data||[]}
   if(A.tab==='coupon'){const {data}=await sb.from('coupons').select('*').order('created_at',{ascending:false});A.coupons=data||[]}
   if(A.tab==='set'){const {data}=await sb.from('pay_settings').select('*').eq('id',1).single();A.set=data}}catch(e){}payAdmDraw()}
