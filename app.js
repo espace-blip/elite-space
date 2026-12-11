@@ -3597,7 +3597,7 @@ function callTone(kind){callToneStop();const play=()=>{try{acUnlock();if(!AC||AC
 let CALL_TT=null,CALL_T0='';function callTitle(on){if(CALL_TT){clearInterval(CALL_TT);CALL_TT=null;if(CALL_T0)document.title=CALL_T0}if(!on)return;CALL_T0=document.title;let k=0;CALL_TT=setInterval(()=>{document.title=(k++%2)?CALL_T0:'📞 '+cT('Panggilan masuk…','Incoming call…')},900)}
 ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>acUnlock(),{passive:true}));
 function callToneStop(){callTitle(false);if(CALL_RING){clearInterval(CALL_RING);CALL_RING=null}try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}}
-async function callMedia(video){const c={audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:video?{facingMode:'user',width:{ideal:640},height:{ideal:480}}:false};
+async function callMedia(video){const c={audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:video?{facingMode:'user',width:{ideal:1280},height:{ideal:720}}:false};
  try{return await navigator.mediaDevices.getUserMedia(c)}catch(e){if(video){try{const s=await navigator.mediaDevices.getUserMedia({audio:c.audio});toast(cT('Kamera tidak bisa dipakai, lanjut dengan suara saja.','The camera is unavailable, continuing with audio only.'));return s}catch(e2){}}throw e}}
 function callMediaErr(e){const n=e&&e.name;toast(n==='NotAllowedError'?cT('Izinkan akses mikrofon (dan kamera) di browser untuk menelepon.','Allow microphone (and camera) access in your browser to call.'):n==='NotFoundError'?cT('Mikrofon tidak ditemukan di perangkat ini.','No microphone was found on this device.'):cT('Mikrofon tidak bisa dibuka.','Could not open the microphone.'))}
 /* ---- channel sinyal ---- */
@@ -3677,7 +3677,7 @@ function callBroadcastState(){callSend({t:'state',cam:CALL.cam&&!CALL.screen||!!
 function callMic(){if(!CALL||!CALL.local)return;CALL.mic=!CALL.mic;CALL.local.getAudioTracks().forEach(t=>t.enabled=CALL.mic);callBroadcastState();callUI()}
 async function callCam(){if(!CALL||!CALL.local)return;let v=CALL.local.getVideoTracks()[0];
  if(CALL.cam){if(v){v.stop();CALL.local.removeTrack(v)}for(const s of callSenders('video'))await s.replaceTrack(null).catch(()=>{});CALL.cam=false}
- else{try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:CALL.facing||'user',width:{ideal:640},height:{ideal:480}}});v=s.getVideoTracks()[0];CALL.local.addTrack(v);if(!CALL.screen)for(const sn of callSenders('video'))await sn.replaceTrack(v).catch(()=>{});CALL.cam=true}catch(e){callMediaErr(e);return}}
+ else{try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:CALL.facing||'user',width:{ideal:1280},height:{ideal:720}}});v=s.getVideoTracks()[0];CALL.local.addTrack(v);if(!CALL.screen)for(const sn of callSenders('video'))await sn.replaceTrack(v).catch(()=>{});CALL.cam=true}catch(e){callMediaErr(e);return}}
  callBroadcastState();callUI()}
 async function callFlip(){if(!CALL||!CALL.cam)return;CALL.facing=CALL.facing==='environment'?'user':'environment';const old=CALL.local.getVideoTracks()[0];
  try{if(old)old.stop();const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:CALL.facing}}}).catch(()=>navigator.mediaDevices.getUserMedia({video:{facingMode:CALL.facing}}));const v=s.getVideoTracks()[0];if(old)CALL.local.removeTrack(old);CALL.local.addTrack(v);for(const sn of callSenders('video'))await sn.replaceTrack(v).catch(()=>{})}catch(e){toast(cT('Kamera belakang tidak tersedia.','The rear camera is unavailable.'))}callUI()}
@@ -3768,7 +3768,7 @@ addEventListener('beforeunload',()=>{if(CALL)try{if(CALL.state==='ringing'&&CALL
 
 
 /* ===== Screening kandidat: link tamu tanpa login + ruang tunggu ===== */
-const scrLink=code=>location.origin+'/join.html#'+code;
+const scrLink=code=>location.origin+'/s/'+code;
 async function scrLoad(){const box=$('scrList');if(!box||!sb)return;box.innerHTML='<p class="note">'+cT('Memuat…','Loading…')+'</p>';
  const {data,error}=await sb.from('screenings').select('*').order('created_at',{ascending:false}).limit(30);if(error){box.innerHTML='<p class="note">'+cT('Gagal memuat.','Could not load.')+'</p>';return}
  const L=data||[];box.innerHTML=L.length?L.map(s=>{const open=s.status==='open'&&Date.parse(s.expires_at)>Date.now();const st=!open?(s.status==='ended'?cT('Selesai','Ended'):cT('Kedaluwarsa','Expired')):cT('Aktif','Active');
@@ -3808,13 +3808,13 @@ async function scrRecToggle(){const c=CALL;if(!c||!c.scr)return;if(c.rec){scrRec
  const cv=document.createElement('canvas');cv.width=1280;cv.height=720;const g=cv.getContext('2d');
  const rv=document.createElement('video');rv.muted=true;rv.playsInline=true;rv.srcObject=peer.stream;rv.play().catch(()=>{});
  const sv=document.createElement('video');sv.muted=true;sv.playsInline=true;sv.srcObject=c.screen||c.local;sv.play().catch(()=>{});
- const cover=(v,x,y,w,h)=>{const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;const k=Math.max(w/vw,h/vh),dw=vw*k,dh=vh*k;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(v,x+(w-dw)/2,y+(h-dh)/2,dw,dh);g.restore()};
+ const cover=(v,x,y,w,h)=>{const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;const k=Math.min(w/vw,h/vh),dw=vw*k,dh=vh*k;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(v,x+(w-dw)/2,y+(h-dh)/2,dw,dh);g.restore()};
  const draw=()=>{g.fillStyle='#120B0C';g.fillRect(0,0,1280,720);cover(rv,0,0,1280,720);if(sv.videoWidth){g.save();g.translate(1280-24-240,720-24-180);cover(sv,0,0,240,180);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2;g.strokeRect(0,0,240,180);g.restore()}g.fillStyle='rgba(0,0,0,.5)';g.fillRect(24,24,330,34);g.fillStyle='#fff';g.font='600 18px sans-serif';g.fillText(String(c.title).slice(0,24)+'  ·  '+new Date().toLocaleString(LOC(),{dateStyle:'short',timeStyle:'short'}),36,48)};
  draw();const dt=setInterval(draw,40);
  const ac=new (window.AudioContext||window.webkitAudioContext)();const dest=ac.createMediaStreamDestination();const hooked=new Set();
  const hook=()=>{const add=st=>{if(!st||hooked.has(st.id))return;const a=st.getAudioTracks();if(!a.length)return;hooked.add(st.id);try{ac.createMediaStreamSource(new MediaStream(a)).connect(dest)}catch(e){}};add(c.local);[...c.pcs.values()].forEach(P=>add(P.stream))};hook();const ht=setInterval(hook,3000);
  const out=new MediaStream([...cv.captureStream(25).getVideoTracks(),...dest.stream.getAudioTracks()]);
- const mt=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+ const mt=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
  const rec=new MediaRecorder(out,mt?{mimeType:mt,videoBitsPerSecond:1800000}:{videoBitsPerSecond:1800000});const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  c.rec={rec,chunks,t0:Date.now(),cleanup:()=>{clearInterval(dt);clearInterval(ht);try{ac.close()}catch(e){}rv.srcObject=null;sv.srcObject=null},mt:rec.mimeType||mt||'video/webm',scr:c.scr,title:c.title};
  rec.start(4000);callSend({t:'rec',on:true});callUI();toast(cT('Rekaman dimulai. Jangan pindah tab selama merekam.','Recording started. Stay on this tab while recording.'))}
