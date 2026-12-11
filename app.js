@@ -370,7 +370,7 @@ function render(){try{pfDrop(true)}catch(e){}
  // goals
  const G=S.goals[brand]||[];
  $('goals').innerHTML=G.length?G.map(g=>{const p=g.target>0?Math.min(100,Math.round(g.cur/g.target*100)):0,c=p>=100?'var(--ok)':p>=60?'var(--warn)':'var(--red)';return `<div class="kpi" style="background:var(--bg2)"><div style="display:flex;gap:8px;align-items:center">${pfBadge(g.pf)}<strong>${esc(g.name)}</strong></div><b>${p}%</b><div class="meter"><i style="width:${p}%;background:${c}"></i></div><small>${g.cur.toLocaleString(LOC())} / ${g.target.toLocaleString(LOC())}</small></div>`}).join(''):'<div class="empty">'+(LANG==='en'?'Set monthly targets (e.g. 12 Reels) to see progress here.':'Atur target bulanan (misalnya 12 Reels) supaya progresnya kelihatan di sini.')+'</div>';$('dGoal').classList.toggle('nogoal',!G.length);
- $('dRow2').style.display=P.length?'':'none';
+ $('dPlat').style.display=$('dUp').style.display=P.length?'':'none';
  bars('bars1',Object.keys(PF).filter(k=>filt.has(k)).map(k=>[PF[k][0],P.filter(p=>hasPf(p,k)).length,PF[k][2]]));
  const up=P.filter(p=>p.date>=T&&p.st!=='pub').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,6);
  $('upcoming').innerHTML=up.length?up.map(p=>`<div class="up" data-id="${esc(p.id)}">${pfBadges(p)}<div class="t"><strong>${esc(p.title)}</strong><small>${fmtD(p.date)} · ${p.time}</small></div>${stPill(p.st)}</div>`).join(''):'<div class="empty">Belum ada jadwal. Klik "Buat konten".</div>';
@@ -527,9 +527,10 @@ $('loadBk').onclick=()=>{try{const d=JSON.parse($('bkIn').value);if(!d||typeof d
   brand=S.order.includes(brand)?brand:S.order[0];fillBrands();save();render();toast('Import selesai: '+nP+' konten'+(vac.length?', '+vAdd+' lowongan baru':''))};
 })();
 let clearArm=0;
-$('delBrand').onclick=()=>{const n=brand;if(S.order.length<=1){toast('Ini akun terakhir. Tambah akun lain dulu sebelum menghapusnya.');return}
+function deleteBrand(n){if(!n||!S.brands[n])return;if(S.order.length<=1){toast('Ini akun terakhir. Tambah akun lain dulu sebelum menghapusnya.');return}
  const cnt=(S.brands[n]||[]).length;if(!confirm('Hapus akun "'+n+'" beserta '+cnt+' kontennya, target, dan data Live-nya?\n\nTidak bisa dibatalkan. Report dan receipt yang memakai nama akun ini tidak ikut terhapus.'))return;
- S.order=S.order.filter(b=>b!==n);delete S.brands[n];delete S.goals[n];if(S.live)delete S.live[n];brand=S.order[0];fillBrands();save();render();toast('Akun "'+n+'" dihapus')};
+ S.order=S.order.filter(b=>b!==n);delete S.brands[n];delete S.goals[n];if(S.live)delete S.live[n];if(brand===n)brand=S.order[0];fillBrands();save();render();try{renderBrandNames()}catch(e){}toast('Akun "'+n+'" dihapus')}
+$('delBrand').onclick=()=>deleteBrand(brand);
 $('clearSample').onclick=()=>{const b=$('clearSample');if(Date.now()-clearArm>4000){clearArm=Date.now();b.textContent='Klik lagi untuk menghapus '+posts().length+' konten';setTimeout(()=>{b.textContent='Hapus semua konten akun ini'},4000);return}
  lastDel=null;S.brands[brand]=[];S.sample=false;clearArm=0;b.textContent='Hapus semua konten akun ini';save();render();toast('Semua konten akun ini dihapus')};
 /* drag kanban */
@@ -770,7 +771,8 @@ let lastRV='';
 function renderSettings(fresh){renderBrandNames();renderPwa();renderAvatarSet();if(!me||!fresh)return;$('setName').value=(profile&&profile.name)||(me.user_metadata&&me.user_metadata.name)||'';$('setEmailCur').textContent=me.email;
  ['msgName','msgEmail','msgPass'].forEach(i=>smsg(i,''))}
 function renderBrandNames(){const box=$('brList');if(!box)return;const en=LANG==='en';
- box.innerHTML=S.order.map((b,i)=>`<form class="brrow" data-bri="${i}" style="display:flex;gap:8px;align-items:center"><input value="${esc(b)}" maxlength="40" required aria-label="${en?'Account name':'Nama akun'}" style="flex:1" data-nt><button class="btn sm">${en?'Rename':'Simpan'}</button></form>`).join('')}
+ box.innerHTML=S.order.map((b,i)=>`<form class="brrow" data-bri="${i}" style="display:flex;gap:8px;align-items:center"><input value="${esc(b)}" maxlength="40" required aria-label="${en?'Account name':'Nama akun'}" style="flex:1" data-nt><button class="btn sm">${en?'Rename':'Simpan'}</button>${S.order.length>1?`<button type="button" class="btn ghost sm" data-brdel="${i}" style="color:var(--blue)">${en?'Delete':'Hapus'}</button>`:''}</form>`).join('')}
+$('brList').addEventListener('click',e=>{const d=e.target.closest('[data-brdel]');if(d)deleteBrand(S.order[+d.dataset.brdel])});
 $('brList').addEventListener('submit',async e=>{e.preventDefault();const f=e.target.closest('[data-bri]');if(!f)return;const old=S.order[+f.dataset.bri];const n=f.querySelector('input').value.trim().slice(0,40);const en=LANG==='en';
  if(!old||!n||n===old)return;if(S.brands[n]){smsg('msgBr',en?'That name is already used.':'Nama itu sudah dipakai.','err');return}
  S.order=S.order.map(b=>b===old?n:b);S.brands[n]=S.brands[old]||[];delete S.brands[old];S.goals[n]=S.goals[old]||[];delete S.goals[old];
