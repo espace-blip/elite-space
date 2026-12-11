@@ -527,6 +527,9 @@ $('loadBk').onclick=()=>{try{const d=JSON.parse($('bkIn').value);if(!d||typeof d
   brand=S.order.includes(brand)?brand:S.order[0];fillBrands();save();render();toast('Import selesai: '+nP+' konten'+(vac.length?', '+vAdd+' lowongan baru':''))};
 })();
 let clearArm=0;
+$('delBrand').onclick=()=>{const n=brand;if(S.order.length<=1){toast('Ini akun terakhir. Tambah akun lain dulu sebelum menghapusnya.');return}
+ const cnt=(S.brands[n]||[]).length;if(!confirm('Hapus akun "'+n+'" beserta '+cnt+' kontennya, target, dan data Live-nya?\n\nTidak bisa dibatalkan. Report dan receipt yang memakai nama akun ini tidak ikut terhapus.'))return;
+ S.order=S.order.filter(b=>b!==n);delete S.brands[n];delete S.goals[n];if(S.live)delete S.live[n];brand=S.order[0];fillBrands();save();render();toast('Akun "'+n+'" dihapus')};
 $('clearSample').onclick=()=>{const b=$('clearSample');if(Date.now()-clearArm>4000){clearArm=Date.now();b.textContent='Klik lagi untuk menghapus '+posts().length+' konten';setTimeout(()=>{b.textContent='Hapus semua konten akun ini'},4000);return}
  lastDel=null;S.brands[brand]=[];S.sample=false;clearArm=0;b.textContent='Hapus semua konten akun ini';save();render();toast('Semua konten akun ini dihapus')};
 /* drag kanban */
