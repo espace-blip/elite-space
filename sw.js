@@ -1,7 +1,7 @@
 // Elite Space service worker: makes the site installable and opens the last loaded version when offline.
 // Pages and scripts are always fetched fresh first (network-first), so updates uploaded to GitHub show up right away.
-const CACHE = 'elite-v40';
-const SHELL = ['/', '/index.html', '/app.js', '/landing.js', '/config.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
+const CACHE = 'elite-v41';
+const SHELL = ['/', '/index.html', '/app.js', '/landing.js', '/motion.js', '/motion.css', '/config.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
