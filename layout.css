@@ -1,0 +1,102 @@
+/* Elite Space · layout fixes (HP, tablet, desktop).
+   Hanya posisi, lebar, jarak dan susunan. Warna, font dan dekorasi tidak diubah. */
+
+/* Tablet: sidebar lebih ramping supaya isi halaman punya ruang */
+@media (min-width:768px) and (max-width:1100px){
+ :root{--sw:212px}
+ .side{padding-left:10px!important;padding-right:10px!important}
+}
+
+/* Beranda: kolom mengisi lebar penuh (sebelumnya menyusut sesuai isi) */
+#v-dashboard:not([hidden]){align-items:stretch!important}
+#v-dashboard>*{min-width:0}
+
+/* Beranda > Hari ini: baris tidak saling menimpa di layar sempit */
+.drow{flex-wrap:wrap}
+.drow .tx{flex:1 1 160px}
+.drow .ac{margin-left:auto}
+@media (max-width:600px){
+ .drow .tm small{white-space:normal}
+ .drow .ac{margin-left:0}
+}
+
+/* Pengaturan > Profil: foto tidak menimpa teks */
+.avset>.avbig{flex:none}
+.avset>div:not(.avbig){flex:1;min-width:0}
+
+/* Lowongan: kolom cari melebar, tidak menggantung di kanan saat turun baris */
+.vhead>div:first-child{flex:1 1 260px;min-width:0}
+.vhead .sp{flex:1 1 380px;justify-content:flex-end;min-width:0}
+.vhead .sp input[type=search]{flex:1 1 220px;min-width:0}
+
+/* Beranda (tablet & HP): panel kiri/kanan selebar layar, tidak menyusut */
+@media (max-width:1100px){
+ #v-dashboard .dcols{align-items:stretch!important}
+}
+.drow .tm{min-width:70px}
+@media (min-width:601px){.drow .tm{width:auto;max-width:130px}}
+
+/* Pintasan: kartu rata, tidak ada satu kartu yatim di baris bawah */
+#dShort .dshs{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+@media (min-width:601px){
+ #dShort .dshs:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dShort .dshs:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #dShort .dshs:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#dShort .dsh{min-width:0;justify-content:center}
+
+/* Report Ads, Receipt, Paid Promote, Report IG/TikTok/Story: saat editor tertutup,
+   daftar memakai lebar penuh (sebelumnya kolom 250px dan sisanya kosong) */
+@media (min-width:901px){
+ .igl:has(>:nth-child(2)[hidden]){grid-template-columns:minmax(0,1fr)}
+ .igl:has(>:nth-child(2)[hidden])>.panel:first-child>.btn.sm{width:auto!important;padding-left:22px;padding-right:22px}
+ .igl:has(>:nth-child(2)[hidden]) :is(#axList,#rcList,#ppList,#igList){grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+}
+
+/* Prinsip dari panduan desain: judul tidak menyisakan satu kata di baris terakhir,
+   angka rata lebar, teks panjang (link, nama, email) tidak keluar dari kotaknya */
+#app .main h1,#app .main h2,#app .main h3,.panel h3{text-wrap:balance}
+.kpi b,.vstats b,#v-live b,#v-performa b{font-variant-numeric:tabular-nums}
+.panel,.chatlist,.dsh,.drow .tx,.moups>*{overflow-wrap:break-word}
+
+/* HP kecil (320–380px) */
+.mtop .logo span{white-space:nowrap}
+.mtop .mview{min-width:0}
+.igt .ph{padding:24px 8px 26px}
+@media (max-width:380px){
+ .drow .ac{padding-left:0!important}
+ .drow .ac .btn{min-width:0;padding:0 6px}
+ .igt .ph{font-size:11.5px}
+}
+
+/* Tablet dengan sidebar: ruang konten sempit, pakai susunan yang sama seperti HP */
+@media (min-width:701px) and (max-width:960px){
+ .vstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vrow{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 2px}
+ .vrow .vr1{grid-column:1}
+ .vrow .vr2{grid-column:1;grid-row:2}
+ .vrow .vr3{grid-column:2;grid-row:1/3;align-self:center}
+ .vchev{display:none}
+}
+
+/* Grafik batang: label cukup lebar supaya kata tidak terpotong di tengah */
+.bars div{grid-template-columns:116px minmax(0,1fr) 32px}
+.bars span{overflow-wrap:normal;min-width:0}
+
+/* Kalender: kotak hari ini ikut susunan kotak tanggal lain
+   (sebelumnya ketimpa gaya daftar "Hari ini", angka tanggal hilang dan jadwal keluar kotak) */
+.day.today{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;padding:6px}
+
+/* Tabel Daftar konten di tablet: kolom tidak dipaksa sempit, tabel bisa digeser ke samping di dalam kotaknya */
+@media (min-width:601px) and (max-width:1100px){
+ #v-konten .scroll>table{min-width:720px}
+}
+
+/* Goal health: 3 target tampil sejajar, tidak 2 + 1 */
+@media (min-width:601px){
+ #goals:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* angka persen dan bar sejajar walau judul target beda panjang */
+#goals>.kpi{display:flex;flex-direction:column}
+#goals>.kpi>div:first-child{flex:1 0 auto;align-items:flex-start!important}
+#goals>.kpi>div:first-child>.pf{flex:none}
