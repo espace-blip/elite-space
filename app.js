@@ -3182,7 +3182,7 @@ function applyRole(){if(!profile)return;const nosm=!smRole();document.body.class
  document.querySelectorAll('.side .ngrp').forEach(g=>{const ch=[...g.querySelectorAll('[data-v]')];g.hidden=ch.length>0&&ch.every(b=>b.hidden)});
  document.querySelectorAll('#bnav [data-go]').forEach(b=>{const g=document.querySelector('.side .ngrp[data-g="'+b.dataset.go+'"]');b.hidden=!!(g&&g.hidden)})}
 /* Peran dan bidang (Hospitality/Manufacture) dipilih dengan tombol, bukan dropdown */
-const DIV_L={hospitality:'Hospitality',manufacture:'Manufacture'};const DIV_R=['recruiter','admin_recruiter'];
+const DIV_L={hospitality:'Hospitality',manufacture:'Manufacture'};const DIV_R=['recruiter','admin_recruiter','social_media'];
 function divSeg(u){if(!DIV_R.includes(u.role||'recruiter'))return '<span class="note">–</span>';return `<div class="rseg" role="group" aria-label="Bidang ${esc(u.name||u.email)}">${Object.keys(DIV_L).map(k=>`<button type="button" class="chip sm${u.division===k?' on':''}" data-dset="${k}" data-uid="${esc(u.id)}" aria-pressed="${u.division===k}">${DIV_L[k]}</button>`).join('')}</div>${u.division?'':`<small class="note rsegh">${LANG==='en'?'Not set yet':'Belum dipilih'}</small>`}`}
 $('admBody').addEventListener('click',async e=>{const b=e.target.closest('[data-dset]');if(!b||b.getAttribute('aria-pressed')==='true')return;const en=LANG==='en';
  b.closest('.rseg').querySelectorAll('button').forEach(x=>x.disabled=true);
