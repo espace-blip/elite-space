@@ -3851,13 +3851,13 @@ async function scrRecToggle(){const c=CALL;if(!c||!c.scr)return;if(c.rec){scrRec
  const rv=document.createElement('video');rv.muted=true;rv.playsInline=true;rv.srcObject=peer.stream;rv.play().catch(()=>{});
  const sv=document.createElement('video');sv.muted=true;sv.playsInline=true;sv.srcObject=c.screen||c.local;sv.play().catch(()=>{});
  const cover=(v,x,y,w,h)=>{const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;const k=Math.min(w/vw,h/vh),dw=vw*k,dh=vh*k;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(v,x+(w-dw)/2,y+(h-dh)/2,dw,dh);g.restore()};
- const lg=new Image();lg.src='elite-logo.png';
+ const lg=new Image();lg.src='elite-logo-eir.png';
  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
  const draw=()=>{g.fillStyle='#120B0C';g.fillRect(0,0,1280,720);cover(rv,0,0,1280,720);if(sv.videoWidth){g.save();g.translate(1280-24-240,720-24-180);cover(sv,0,0,240,180);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2;g.strokeRect(0,0,240,180);g.restore()}
-  /* bar atas: nama kandidat kiri, logo kanan; tinggi, jarak tepi, dan sudut sama supaya simetris */
-  const M=24,H=44,R=12;g.save();g.font='600 17px sans-serif';const lab=String(c.title).slice(0,28)+'  ·  '+new Date().toLocaleString(LOC(),{dateStyle:'short',timeStyle:'short'});const tw=Math.ceil(g.measureText(lab).width);
-  g.fillStyle='rgba(0,0,0,.55)';rr(M,M,tw+32,H,R);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(lab,M+16,M+H/2+1);g.restore();
-  if(lg.complete&&lg.naturalWidth){const lh=24,lw=Math.round(lh*lg.naturalWidth/lg.naturalHeight),px=16,bw=lw+px*2,bx=1280-M-bw,by=M;g.save();g.fillStyle='rgba(255,255,255,.96)';rr(bx,by,bw,H,R);g.fill();g.imageSmoothingQuality='high';g.drawImage(lg,bx+px,by+Math.round((H-lh)/2),lw,lh);g.restore()}};
+  /* bar atas: nama kandidat kiri, logo resmi Elite International Recruitment (PNG apa adanya) kanan; jarak tepi sama, nama sejajar tengah dengan logo */
+  const M=24,H=44,R=12,LH=56,ny=M+(LH-H)/2;g.save();g.font='600 17px sans-serif';const lab=String(c.title).slice(0,28)+'  ·  '+new Date().toLocaleString(LOC(),{dateStyle:'short',timeStyle:'short'});const tw=Math.ceil(g.measureText(lab).width);
+  g.fillStyle='rgba(0,0,0,.55)';rr(M,ny,tw+32,H,R);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(lab,M+16,ny+H/2+1);g.restore();
+  if(lg.complete&&lg.naturalWidth){const lw=Math.round(LH*lg.naturalWidth/lg.naturalHeight);g.save();g.imageSmoothingQuality='high';g.drawImage(lg,1280-M-lw,M,lw,LH);g.restore()}};
  draw();const dt=setInterval(draw,40);
  const ac=new (window.AudioContext||window.webkitAudioContext)();const dest=ac.createMediaStreamDestination();const hooked=new Set();
  const hook=()=>{const add=st=>{if(!st||hooked.has(st.id))return;const a=st.getAudioTracks();if(!a.length)return;hooked.add(st.id);try{ac.createMediaStreamSource(new MediaStream(a)).connect(dest)}catch(e){}};add(c.local);[...c.pcs.values()].forEach(P=>add(P.stream))};hook();const ht=setInterval(hook,3000);

@@ -25,7 +25,7 @@ function waitLoop(d){waiting=true;$('ttl').textContent='Tunggu sebentar, recruit
   if(d.status==='denied'){clearInterval(poll);waitEnd();$('ttl').textContent='Kamu dikeluarkan dari ruang tunggu';$('sub').textContent='Recruiter belum bisa menerima kamu. Hubungi recruiter lewat WhatsApp.';stopMedia()}
   if(d.status==='closed'){clearInterval(poll);waitEnd();$('ttl').textContent='Sesi sudah ditutup';$('sub').textContent='';stopMedia()}
   if(d.status==='waiting'&&d.reason==='notstarted')$('sub').textContent='Recruiter belum membuka ruangan. Halaman ini akan masuk otomatis.'};
- step(d);poll=setInterval(async()=>{const r=await sb.rpc('screening_poll',{p_code:code});if(!r.error)step(r.data);if(waiting)pullChat()},2500);pullChat()}
+ poll=setInterval(async()=>{if(!waiting){clearInterval(poll);return}const r=await sb.rpc('screening_poll',{p_code:code});if(!r.error&&waiting)step(r.data);if(waiting)pullChat()},2500);step(d);pullChat()}
 function waitEnd(){waiting=false;$('pv').classList.remove('on');$('wchat').classList.remove('on');$('chat').hidden=true}
 /* chat dengan recruiter: di ruang tunggu lewat server, di dalam ruangan langsung lewat panggilan */
 async function pullChat(){const r=await sb.rpc('screening_chat',{p_code:code,p_after:after});if(r.error||!Array.isArray(r.data))return;for(const m of r.data){after=Math.max(after,m.id);if(m.mine)continue;addMsg(m.host?'Recruiter':m.name,m.body,Date.parse(m.at),false)}}
@@ -42,18 +42,20 @@ $('cf').onsubmit=async e=>{e.preventDefault();const t=$('ci').value.trim();if(!t
 drawChat();
 function stopMedia(){if(local)local.getTracks().forEach(t=>t.stop())}
 async function ice(){let list=[{urls:['stun:stun.cloudflare.com:3478']}];try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(URLK.replace(/\/$/,'')+'/functions/v1/turn-cred',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:KEY},body:'{}'});const j=await r.json();if(Array.isArray(j.iceServers)&&j.iceServers.length)list=j.iceServers}catch(e){}return list}
-async function enter(id){room=id;$('c1').hidden=true;$('room').hidden=false;$('sv').srcObject=local;$('sv').hidden=!(cam&&local.getVideoTracks().length);
+async function enter(id){if(room)return;clearInterval(poll);room=id;$('c1').hidden=true;$('room').hidden=false;$('pvv').srcObject=null;$('sv').srcObject=local;$('sv').hidden=!(cam&&local.getVideoTracks().length);$('sv').play().catch(()=>{});$('wait').textContent='Menghubungkan ke recruiter…';$('wait').hidden=false;
  chan=sb.channel('call:'+id,{config:{private:true,broadcast:{self:false},presence:{key:me}}});
  chan.on('broadcast',{event:'sig'},({payload:p})=>{if(!p||p.to&&p.to!==me)return;sig(p)});chan.on('presence',{event:'sync'},presence);
  chan.subscribe(async st=>{if(st==='SUBSCRIBED')await chan.track({at:Date.now(),name:$('nm').value.trim()})});
  rpoll=setInterval(async()=>{const r=await sb.rpc('screening_poll',{p_code:code});if(r.data&&r.data.status==='closed')leave('Sesi sudah selesai.');if(r.data&&r.data.status==='denied')leave('Recruiter mengeluarkan kamu dari sesi.')},5000)}
 const send=p=>chan&&chan.send({type:'broadcast',event:'sig',payload:{...p,from:me}});
+function wait(t){const w=$('wait');if(t){w.textContent=t;w.hidden=false}else w.hidden=true}
+const live=()=>[...pcs.values()].some(P=>P.pc.connectionState==='connected');
 function presence(){const st=chan.presenceState();const ids=Object.keys(st).filter(k=>k!==me);for(const u of ids)if(!pcs.has(u))peer(u,me<u);for(const u of [...pcs.keys()])if(!ids.includes(u)){try{pcs.get(u).pc.close()}catch(e){}pcs.delete(u)}
- if(pcs.size===0&&t0){$('wait').hidden=false;$('wait').textContent='Recruiter keluar dari ruangan…'}}
+ if(pcs.size===0&&t0)wait('Recruiter keluar dari ruangan…')}
 async function peer(u,offerer){const pc=new RTCPeerConnection({iceServers:await ice(),bundlePolicy:'max-bundle'});const P={pc,u,queue:[],remote:false,stream:new MediaStream()};pcs.set(u,P);
  pc.onicecandidate=e=>{if(e.candidate)send({t:'ice',to:u,c:e.candidate.toJSON()})};
- pc.ontrack=e=>{if(!P.stream.getTracks().includes(e.track))P.stream.addTrack(e.track);$('rv').srcObject=P.stream;$('rv').play().catch(()=>{})};
- pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'){$('wait').hidden=true;if(!t0){t0=Date.now();tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000)}send({t:'state',to:u,cam:cam&&!!local.getVideoTracks().length,mic})}}
+ pc.ontrack=e=>{if(!P.stream.getTracks().includes(e.track))P.stream.addTrack(e.track);$('rv').srcObject=P.stream;$('rv').play().catch(()=>{});e.track.onunmute=()=>{if(live())wait()}};
+ pc.onconnectionstatechange=()=>{const cs=pc.connectionState;if((cs==='disconnected'||cs==='failed')&&pcs.get(u)===P&&!live())wait('Sambungan ke recruiter terputus, menyambung lagi…');if(cs==='connected'){wait();if(!t0){t0=Date.now();tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000)}send({t:'state',to:u,cam:cam&&!!local.getVideoTracks().length,mic})}}
  if(offerer){const a=local.getAudioTracks()[0],v=local.getVideoTracks()[0];pc.addTransceiver(a||'audio',{direction:'sendrecv',streams:[local]});pc.addTransceiver(v||'video',{direction:'sendrecv',streams:[local]});const o=await pc.createOffer();await pc.setLocalDescription(o);send({t:'offer',to:u,sdp:{type:pc.localDescription.type,sdp:pc.localDescription.sdp}})}}
 async function sig(p){const t=p.t;if(t==='msg'){addMsg('Recruiter',p.text,p.at,false);return}if(t==='kick'){leave('Recruiter mengeluarkan kamu dari sesi.');return}if(t==='rec'){$('rtt').innerHTML=p.on?'Sesi screening <span class="rec"><i></i>Sedang direkam</span>':'Sesi screening';return}if(t==='state')return;let P=pcs.get(p.from);
  if(t==='offer'){if(!P){await peer(p.from,false);P=pcs.get(p.from)}if(!P)return;try{await P.pc.setRemoteDescription(p.sdp);P.remote=true;const a=local.getAudioTracks()[0],v=local.getVideoTracks()[0];
