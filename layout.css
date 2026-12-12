@@ -100,3 +100,27 @@
 #goals>.kpi{display:flex;flex-direction:column}
 #goals>.kpi>div:first-child{flex:1 0 auto;align-items:flex-start!important}
 #goals>.kpi>div:first-child>.pf{flex:none}
+
+/* Pengguna: bidang dipilih dengan tombol, filter peran dan bidang di atas daftar */
+#admBody .rseg{display:flex;flex-wrap:wrap;gap:6px}
+#admBody .rseg .chip{min-height:32px;padding:0 11px;font-size:13px;white-space:nowrap}
+#admBody .rseg .chip:disabled{opacity:.5;cursor:default}
+#admBody td[data-l="Bidang"]{min-width:0}
+#admBody .rsegh{display:block;margin-top:5px}
+#admDiv{padding-inline-start:10px;border-inline-start:2px solid var(--line)}
+#admBody td[data-l="Peran"] .rolesel{width:100%;min-width:170px;max-width:210px}
+@media (min-width:1101px){#admBody .rseg{flex-wrap:nowrap}#admBody td[data-l="Bidang"]{white-space:nowrap}}
+/* Tablet dan HP: tabel pengguna jadi kartu, tidak perlu geser ke samping */
+@media (max-width:1100px){
+ .utab thead{display:none}
+ .utab tr{display:grid;padding-block:12px}
+ .utab td{display:flow-root;border:0;padding:4px 0;padding-inline-start:7em;text-align:start;min-width:0!important;max-width:none!important}
+ .utab td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px;line-height:32px}
+ .utab tr+tr{border-top:1px solid var(--line)}
+}
+@media (max-width:600px){
+ #admRole,#admDiv{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ #admRole .chip,#admDiv .chip{flex:none}
+ .utab td[data-l="Bidang"]{padding-inline-start:14px}
+ .utab td[data-l="Bidang"]::before{float:none;display:block;width:auto;margin:0 0 4px;line-height:1.4}
+}

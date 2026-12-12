@@ -70,4 +70,12 @@ html.es-navhide .bfab{transform:translateY(calc(100% + 96px))!important}
 .dempty2 .ic{animation:esBob 2.8s ease-in-out .5s 2}
 @keyframes esEmpty{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes esBob{50%{transform:translateY(-4px)}}
+
+/* 12 Daftar Pengguna: pil filter yang pindah, angka bergulir */
+.es-mo{animation:none!important}
+.es-pill{position:absolute;z-index:0;pointer-events:none;box-sizing:border-box;border:1.5px solid;will-change:transform}
+.es-pt{background:transparent!important;border-color:transparent!important;box-shadow:none!important;position:relative;z-index:1}
+.es-rn{display:inline-flex;height:1.2em;line-height:1.2em;overflow:hidden;vertical-align:-.05em;font-variant-numeric:tabular-nums}
+.es-rn>i{display:flex;flex-direction:column;font-style:normal}
+.es-rn>i>span{height:1.2em;line-height:1.2em}
 }

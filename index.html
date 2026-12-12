@@ -1509,11 +1509,11 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
 .boot small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.boot .bxline b{animation:none}}
 </style>
-<link rel="stylesheet" href="motion.css?v=202612121630">
-<link rel="stylesheet" href="layout.css?v=202612121700">
+<link rel="stylesheet" href="motion.css?v=202612121800">
+<link rel="stylesheet" href="layout.css?v=202612121730">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-<script src="motion.js?v=202612121630"></script>
+<script src="motion.js?v=202612121800"></script>
 </head>
 <body>
 <div id="boot" class="boot" role="status" aria-live="polite"><div class="bxglow" aria-hidden="true"></div><div class="bxgrid" aria-hidden="true"></div><div class="bxline" aria-hidden="true"><i></i><b></b></div><small id="bootTxt">Memuat Elite Space…</small></div>
@@ -1944,8 +1944,10 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
    <div class="panel" id="rolePerm" style="margin-bottom:18px"></div>
    <div class="panel payadm" id="payAdm" style="display:none!important" hidden data-nt></div>
    <div class="panel"><div class="mhead" style="margin-bottom:10px"><h3 style="margin:0">Pengguna</h3><span class="note sp" id="admMsg"></span></div>
-    <div class="chips" id="admFilter" role="group" aria-label="Filter status" style="margin-bottom:12px" data-nt></div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Nama</th><th>Daftar</th><th>Status</th><th>Disetujui</th><th>Peran</th><th>Aksi</th></tr></thead><tbody id="admBody"></tbody></table></div></div>
+    <div class="chips" id="admFilter" role="group" aria-label="Filter status" style="margin-bottom:8px" data-nt></div>
+    <div class="chips" id="admRole" role="group" aria-label="Filter peran" style="margin-bottom:8px" data-nt></div>
+    <div class="chips" id="admDiv" role="group" aria-label="Filter bidang" style="margin-bottom:8px" hidden data-nt></div>
+    <div class="scroll"><table class="stack utab"><thead><tr><th>Nama</th><th>Daftar</th><th>Status</th><th>Disetujui</th><th>Peran</th><th>Bidang</th><th>Aksi</th></tr></thead><tbody id="admBody"></tbody></table></div></div>
   </section>
  </main>
  <nav class="bnav" id="bnav" aria-label="Menu utama"><button type="button" data-go="home"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span></button><button type="button" data-go="jadwal"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Jadwal</span></button><button type="button" data-go="konten"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Konten</span></button><button type="button" data-go="insight"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insight</span></button><button type="button" data-go="scr" class="bscr"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l5-3v10l-5-3z"/></svg><span>Screening</span></button><button type="button" data-go="tim"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Tim</span><b id="chatNb" class="nbadge" hidden data-nt></b></button></nav><button type="button" class="bfab" id="bfab" aria-label="Buat konten"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -2001,7 +2003,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
 <div class="callov" id="callOv" role="dialog" aria-modal="true" aria-label="Panggilan" hidden data-nt></div>
-<script src="app.js?v=202612121630"></script>
+<script src="app.js?v=202612121730"></script>
 <script src="landing.js?v=202612121630"></script>
 
 <div class="ntpops" id="ntPops" aria-live="polite"></div>

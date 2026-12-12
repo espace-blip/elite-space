@@ -299,23 +299,29 @@ function showLogin(){gated=false;setMember(false);setTimeout(()=>{try{mtRender()
 if(sb)sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_IN'&&gated&&me&&ses&&ses.user&&ses.user.id===me.id)return;if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;try{sessionStorage.setItem('tt-recovery','1')}catch(e){}showRecovery();return}if(RECOVERY&&ev==='SIGNED_IN')return;if((ev==='SIGNED_IN'&&!noGate)||ev==='SIGNED_OUT')setTimeout(gate,0)});
 
 /* Admin: approve or reject accounts */
-let ADM={list:[],f:'all'};
+let ADM={list:[],f:'all',r:'all',d:'all'};
 async function loadUsers(){if(!profile||!profile.is_admin)return;$('admMsg').textContent='Memuat…';
  const {data,error}=await sb.rpc('admin_users');
  if(error){$('admMsg').textContent='Gagal memuat pengguna.';return}ADM.list=data||[];renderUsers()}
-function renderUsers(){const en=LANG==='en',data=ADM.list;const pend=data.filter(u=>u.status==='pending').length;$('admMsg').textContent=pend?(en?`${pend} account(s) waiting for approval`:pend+' akun menunggu persetujuan'):(en?'No one is waiting':'Tidak ada yang menunggu');
+function renderUsers(){const en=LANG==='en',data=ADM.list;const MS=window.esList?esList.before({list:$('admBody'),groups:['admFilter','admRole','admDiv'],wraps:['admDiv']}):null;const pend=data.filter(u=>u.status==='pending').length;$('admMsg').textContent=pend?(en?`${pend} account(s) waiting for approval`:pend+' akun menunggu persetujuan'):(en?'No one is waiting':'Tidak ada yang menunggu');
  const lab={pending:[en?'Pending':'Menunggu','#e8a317'],approved:[en?'Approved':'Disetujui','#16a34a'],rejected:[en?'Rejected':'Ditolak','#9C6F0F']};
  const cnt=k=>k==='all'?data.length:data.filter(u=>u.status===k).length;
- $('admFilter').innerHTML=[['all',en?'All':'Semua'],['pending',lab.pending[0]],['approved',lab.approved[0]],['rejected',lab.rejected[0]]].map(([k,l])=>`<button type="button" class="chip${ADM.f===k?' on':''}" data-af="${k}" aria-pressed="${ADM.f===k}">${l} · ${cnt(k)}</button>`).join('');
- const L=data.filter(u=>ADM.f==='all'||u.status===ADM.f);
+ $('admFilter').innerHTML=[['all',en?'All':'Semua'],['pending',lab.pending[0]],['approved',lab.approved[0]],['rejected',lab.rejected[0]]].map(([k,l])=>`<button type="button" class="chip${ADM.f===k?' on':''}" data-af="${k}" aria-pressed="${ADM.f===k}">${l} · <span class="rn">${cnt(k)}</span></button>`).join('');
+ const L1=data.filter(u=>ADM.f==='all'||u.status===ADM.f),rl=u=>u.is_admin?'admin':(u.role||'recruiter');
+ $('admRole').innerHTML=[['all',en?'All roles':'Semua peran'],...Object.entries(ROLE_L)].map(([k,l])=>`<button type="button" class="chip sm${ADM.r===k?' on':''}" data-ar="${k}" aria-pressed="${ADM.r===k}">${l} · <span class="rn">${k==='all'?L1.length:L1.filter(u=>rl(u)===k).length}</span></button>`).join('');
+ const L2=L1.filter(u=>ADM.r==='all'||rl(u)===ADM.r),hasD=DIV_R.includes(ADM.r);if(!hasD)ADM.d='all';$('admDiv').hidden=!hasD;
+ $('admDiv').innerHTML=hasD?[['all',en?'All fields':'Semua bidang'],...Object.entries(DIV_L),['none',en?'Not set':'Belum dipilih']].map(([k,l])=>`<button type="button" class="chip sm${ADM.d===k?' on':''}" data-ad="${k}" aria-pressed="${ADM.d===k}">${l} · <span class="rn">${k==='all'?L2.length:L2.filter(u=>(u.division||'none')===k).length}</span></button>`).join(''):'';
+ const L=L2.filter(u=>ADM.d==='all'||(u.division||'none')===ADM.d);
  const dt=t=>new Date(t).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'});
  $('admBody').innerHTML=L.length?L.map(u=>{const l=lab[u.status]||lab.pending;const self=u.id===me.id;const cyc=u.plan_cycle==='yearly'?(en?'yearly':'tahunan'):(en?'monthly':'bulanan');
-  return `<tr><td data-l="Nama"><span style="display:inline-flex;align-items:center;gap:8px">${avHTML(u.name||u.email,u.avatar_url,28)}<span style="display:grid"><strong>${esc(u.name||'-')}${u.is_admin?' <span class="tag">Admin</span>':''}</strong><small class="note" style="overflow-wrap:anywhere">${esc(u.email)}</small></span></span></td><td data-l="Daftar" style="white-space:nowrap">${esc(dt(u.created_at))}</td><td data-l="Status"><span class="st" style="background:${l[1]}22;color:${l[1]}">${l[0]}</span></td>
+  return `<tr data-uk="${esc(u.id)}"><td data-l="Nama"><span style="display:inline-flex;align-items:center;gap:8px">${avHTML(u.name||u.email,u.avatar_url,28)}<span style="display:grid"><strong>${esc(u.name||'-')}${u.is_admin?' <span class="tag">Admin</span>':''}</strong><small class="note" style="overflow-wrap:anywhere">${esc(u.email)}</small></span></span></td><td data-l="Daftar" style="white-space:nowrap">${esc(dt(u.created_at))}</td><td data-l="Status"><span class="st" style="background:${l[1]}22;color:${l[1]}">${l[0]}</span></td>
   <td data-l="Disetujui" style="white-space:nowrap">${u.status==='approved'?(u.approved_at?`${esc(dt(u.approved_at))}${u.approved_by_name?`<br><small class="note">${en?'by':'oleh'} ${esc(u.approved_by_name)}</small>`:''}`:'<span class="note">–</span>'):'<span class="note">–</span>'}</td>
-  <td data-l="Peran">${self?`<span class="tag">${esc(ROLE_L[u.role]||"Admin")}</span>`:`<select class="rolesel" data-role="${esc(u.id)}" aria-label="Peran">${Object.keys(ROLE_L).map(k=>`<option value="${k}"${(u.role||"recruiter")===k?" selected":""}>${ROLE_L[k]}</option>`).join("")}</select>`}</td>
+  <td data-l="Peran">${self?`<span class="tag">${esc(ROLE_L[u.role]||"Admin")}</span>`:`<select class="rolesel" data-role="${esc(u.id)}" aria-label="Peran">${Object.keys(ROLE_L).map(k=>`<option value="${k}"${(u.role||"recruiter")===k?" selected":""}>${ROLE_L[k]}</option>`).join("")}</select>`}</td><td data-l="Bidang">${self?'<span class="note">–</span>':divSeg(u)}</td>
   <td data-l="Aksi">${self?`<span class="note">${en?'You':'Anda'}</span>`:`<div class="dact" style="justify-content:flex-start">${u.status!=='approved'?`<button class="btn sm" data-set="approved" data-uid="${esc(u.id)}">${en?'Approve':'Setujui'}</button>`:''}${u.status!=='rejected'?`<button class="btn ghost sm" data-set="rejected" data-uid="${esc(u.id)}">${u.status==='approved'?(en?'Revoke access':'Cabut akses'):(en?'Reject':'Tolak')}</button>`:''}${u.is_admin?'':`<button class="btn ghost sm dng" data-udel="${esc(u.id)}">${en?'Delete account':'Hapus akun'}</button>`}</div>`}</td></tr>`}).join('')
-  :`<tr><td class="note" colspan="6">${en?'No users in this filter.':'Tidak ada pengguna di filter ini.'}</td></tr>`}
+  :`<tr><td class="note" colspan="7">${en?'No users in this filter.':'Tidak ada pengguna di filter ini.'}</td></tr>`;if(MS)esList.after(MS)}
 $('admFilter').onclick=e=>{const b=e.target.closest('[data-af]');if(!b)return;ADM.f=b.dataset.af;renderUsers()};
+$('admRole').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b)return;ADM.r=b.dataset.ar;ADM.d='all';renderUsers()};
+$('admDiv').onclick=e=>{const b=e.target.closest('[data-ad]');if(!b)return;ADM.d=b.dataset.ad;renderUsers()};
 $('admBody').onclick=async e=>{const en=LANG==='en';const d=e.target.closest('[data-udel]');
  if(d){const u=ADM.list.find(x=>x.id===d.dataset.udel);if(!u)return;d.disabled=true;
   let imp={transfer:[],remove:[]};try{const r=await sb.rpc('admin_user_impact',{p_user:u.id});if(r.data)imp=r.data}catch(x){}
@@ -3175,8 +3181,16 @@ function applyRole(){if(!profile)return;const nosm=!smRole();document.body.class
  document.querySelectorAll('.side [data-v]').forEach(b=>{if(b.id==='navAdmin')return;b.hidden=!roleOK(b.dataset.v)});
  document.querySelectorAll('.side .ngrp').forEach(g=>{const ch=[...g.querySelectorAll('[data-v]')];g.hidden=ch.length>0&&ch.every(b=>b.hidden)});
  document.querySelectorAll('#bnav [data-go]').forEach(b=>{const g=document.querySelector('.side .ngrp[data-g="'+b.dataset.go+'"]');b.hidden=!!(g&&g.hidden)})}
-document.addEventListener('change',async e=>{const s=e.target.closest('select[data-role]');if(!s)return;const en=LANG==='en';s.disabled=true;
- const {error}=await sb.rpc('admin_set_role',{p_user:s.dataset.role,p_role:s.value});
+/* Peran dan bidang (Hospitality/Manufacture) dipilih dengan tombol, bukan dropdown */
+const DIV_L={hospitality:'Hospitality',manufacture:'Manufacture'};const DIV_R=['recruiter','admin_recruiter'];
+function divSeg(u){if(!DIV_R.includes(u.role||'recruiter'))return '<span class="note">–</span>';return `<div class="rseg" role="group" aria-label="Bidang ${esc(u.name||u.email)}">${Object.keys(DIV_L).map(k=>`<button type="button" class="chip sm${u.division===k?' on':''}" data-dset="${k}" data-uid="${esc(u.id)}" aria-pressed="${u.division===k}">${DIV_L[k]}</button>`).join('')}</div>${u.division?'':`<small class="note rsegh">${LANG==='en'?'Not set yet':'Belum dipilih'}</small>`}`}
+$('admBody').addEventListener('click',async e=>{const b=e.target.closest('[data-dset]');if(!b||b.getAttribute('aria-pressed')==='true')return;const en=LANG==='en';
+ b.closest('.rseg').querySelectorAll('button').forEach(x=>x.disabled=true);
+ const {error}=await sb.rpc('admin_set_division',{p_user:b.dataset.uid,p_division:b.dataset.dset});
+ toast(error?(en?'Could not change the field':'Gagal mengubah bidang'):(en?'Field updated':'Bidang diperbarui'));loadUsers()});
+document.addEventListener('change',async e=>{const s=e.target.closest('select[data-role]');if(!s)return;const en=LANG==='en';const u=ADM.list.find(x=>x.id===s.dataset.role);
+ if(s.value==='admin'&&!confirm(en?`Make ${u?u.name||u.email:'this user'} an Admin? Admins can open every menu, approve and delete accounts.`:`Jadikan ${u?u.name||u.email:'pengguna ini'} Admin? Admin bisa buka semua menu, menyetujui dan menghapus akun.`)){s.value=u&&u.role||'recruiter';return}
+ s.disabled=true;const {error}=await sb.rpc('admin_set_role',{p_user:s.dataset.role,p_role:s.value});
  toast(error?(en?'Could not change the role':'Gagal mengubah peran'):(en?'Role updated':'Peran diperbarui'));loadUsers()});
 /* ---------- routing ---------- */
 VIEWS.push('pengguna');
