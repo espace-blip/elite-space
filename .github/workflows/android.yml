@@ -25,6 +25,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Pasang ImageMagick (untuk ikon)
+        working-directory: .
+        run: sudo apt-get update -y && sudo apt-get install -y imagemagick
+
       - name: Pasang dependensi dan buat proyek Android
         run: |
           npm install
