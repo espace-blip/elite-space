@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="id"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net blob: 'wasm-unsafe-eval'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sesi Screening · Elite International Recruitment</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1F1012">
 <link rel="icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -17,6 +20,18 @@ button.pri{width:100%;height:50px;border:0;border-radius:999px;background:linear
 #sv{position:absolute;right:12px;bottom:12px;width:min(32vw,150px);aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:#000;border:2px solid rgba(255,255,255,.25);transform:scaleX(-1)}
 #bar{display:flex;gap:14px;justify-content:center;padding:6px 0 max(6px,env(safe-area-inset-bottom))}#bar button{width:58px;height:58px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:grid;place-items:center}#bar button.off{background:#fff;color:#2E0A0B}#bar button.end{background:#C99A2E}
 .rec{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:#ffb4b6}.rec i{width:8px;height:8px;border-radius:50%;background:#ff4d53;animation:bl 1.2s infinite}
+#pv{display:none;margin:16px 0 4px;position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/10}#pv.on{display:block}#pv video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}#pv span{position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:700;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:999px}
+button.sec{width:100%;height:46px;margin-top:10px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:700 15px inherit;cursor:pointer;display:none;align-items:center;justify-content:center;gap:8px;position:relative}button.sec.on{display:flex}
+.nb{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#C99A2E;color:#fff;font:800 11px/20px inherit;font-style:normal}.nb[hidden]{display:none}
+#bar button{position:relative}
+#chat{position:fixed;z-index:20;right:0;top:0;bottom:0;width:min(380px,100%);display:flex;flex-direction:column;background:#2A1416;border-left:1px solid rgba(255,255,255,.12);box-shadow:-10px 0 40px rgba(0,0,0,.4)}#chat[hidden]{display:none}
+@media(max-width:640px){#chat{top:auto;left:0;width:auto;height:65%;border-left:0;border-top:1px solid rgba(255,255,255,.14);border-radius:20px 20px 0 0}}
+#chat header{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 12px 18px;border-bottom:1px solid rgba(255,255,255,.1)}#chat header b{font-size:15px}#chat header button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:18px}
+#cl{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}.ce{margin:auto 10px;text-align:center;font-size:13px;color:rgba(255,255,255,.6)}
+.cm{max-width:85%;align-self:flex-start;background:rgba(255,255,255,.12);border-radius:16px 16px 16px 4px;padding:8px 12px}.cm.me{align-self:flex-end;background:#B31F24;border-radius:16px 16px 4px 16px}
+.cm small{display:block;font-size:11.5px;font-weight:700;color:#FF9DA0;margin-bottom:2px}.cm p{margin:0;font-size:14px;line-height:1.4;word-wrap:break-word;color:#fff}.cm time{display:block;text-align:right;font-size:10.5px;opacity:.6;margin-top:2px}
+#cf{display:flex;gap:8px;padding:10px 10px max(10px,env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.1)}#cf input{flex:1;min-width:0;height:44px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:0 16px;color:#fff;font:500 15px inherit;outline:0}#cf button{width:44px;height:44px;border-radius:50%;border:0;background:#B31F24;color:#fff;cursor:pointer;display:grid;place-items:center}
+.bub{position:fixed;z-index:15;left:50%;top:60px;transform:translateX(-50%);max-width:min(420px,90vw);background:rgba(46,10,11,.95);border:1px solid rgba(255,255,255,.16);padding:9px 14px;border-radius:14px;font-size:13.5px;transition:opacity .35s}.bub b{display:block;font-size:12px;color:#FF9DA0}.bub.out{opacity:0}
 </style></head><body>
 <div class="card" id="c1">
  <div class="brand">ELITE INTERNATIONAL RECRUITMENT</div>
@@ -26,67 +41,16 @@ button.pri{width:100%;height:50px;border:0;border-radius:999px;background:linear
   <label class="cons"><input type="checkbox" id="cs"><span>Saya setuju sesi ini dapat <b>direkam</b> oleh Elite International Recruitment untuk keperluan seleksi, dan data saya diproses sesuai kebijakan privasi.</span></label>
   <button class="pri" id="go" disabled>Minta masuk</button>
  </div>
+ <div id="pv"><video id="pvv" autoplay playsinline muted></video><span>Pratinjau kamera kamu</span></div>
+ <button class="sec" id="wchat" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat dengan recruiter<i class="nb" id="wnb" hidden></i></button>
  <p class="msg" id="msg"></p>
 </div>
+<aside id="chat" hidden><header><b>Chat dengan recruiter</b><button type="button" id="cx" aria-label="Tutup chat">✕</button></header><div id="cl"></div><form id="cf"><input id="ci" maxlength="500" autocomplete="off" placeholder="Tulis pesan…"><button type="submit" aria-label="Kirim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form></aside>
 <div id="room" hidden>
  <div id="rt"><b id="rtt">Sesi screening</b><span id="tm">0:00</span></div>
  <div id="stage"><video id="rv" autoplay playsinline></video><div id="wait">Menghubungkan ke recruiter…</div><video id="sv" autoplay playsinline muted></video></div>
- <div id="bar"><button id="bm" aria-label="Mikrofon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg></button><button id="bc" aria-label="Kamera"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg></button><button id="be" class="end" aria-label="Keluar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 15.5c5-4.7 13-4.7 18 0l-2.3 2.3a1 1 0 0 1-1.3.1l-2.2-1.6a1 1 0 0 1-.4-.9l.2-1.9a11 11 0 0 0-6 0l.2 1.9a1 1 0 0 1-.4.9l-2.2 1.6a1 1 0 0 1-1.3-.1z"/></svg></button></div>
+ <div id="bar"><button id="bm" aria-label="Mikrofon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg></button><button id="bc" aria-label="Kamera"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg></button><button id="bch" aria-label="Chat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><i class="nb" id="rnb" hidden></i></button><button id="be" class="end" aria-label="Keluar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 15.5c5-4.7 13-4.7 18 0l-2.3 2.3a1 1 0 0 1-1.3.1l-2.2-1.6a1 1 0 0 1-.4-.9l.2-1.9a11 11 0 0 0-6 0l.2 1.9a1 1 0 0 1-.4.9l-2.2 1.6a1 1 0 0 1-1.3-.1z"/></svg></button></div>
 </div>
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script>
-(()=>{const $=i=>document.getElementById(i);const CFG=window.PLANNER_CONFIG||{};
-const URLK=CFG.SUPABASE_URL||window.SUPABASE_URL,KEY=CFG.SUPABASE_ANON_KEY||window.SUPABASE_ANON_KEY;
-const code=(decodeURIComponent((location.hash||'').replace(/^#\/?/,'')).trim()||new URLSearchParams(location.search).get('c')||'').toLowerCase();
-const msg=t=>{$('msg').textContent=t||''};const sb=window.supabase.createClient(URLK,KEY,{auth:{persistSession:true,storageKey:'es-guest'}});
-let me=null,room=null,local=null,chan=null,pcs=new Map(),mic=true,cam=true,t0=0,tmr=null,poll=null;
-const fail=(t,s)=>{$('ttl').textContent=t;$('sub').textContent=s||'';$('form').hidden=true};
-async function init(){if(!code)return fail('Link tidak valid','Minta link baru ke recruiter.');
- if(!URLK||!KEY)return fail('Konfigurasi belum diisi');
- let {data:{session}}=await sb.auth.getSession();if(!session){const r=await sb.auth.signInAnonymously();if(r.error)return fail('Tidak bisa masuk','Coba lagi sebentar lagi. ('+(r.error.message||'')+')');session=r.data.session}
- me=session.user.id;const {data,error}=await sb.rpc('screening_info',{p_code:code});
- if(error||!data)return fail('Link tidak valid','Minta link baru ke recruiter.');
- if(!data.ok)return fail(data.reason==='closed'?'Sesi sudah ditutup':'Link tidak ditemukan','Hubungi recruiter Elite untuk link yang baru.');
- $('ttl').textContent='Sesi screening, '+data.candidate;$('sub').textContent=data.scheduled_at?'Jadwal: '+new Date(data.scheduled_at).toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'}):'Isi namamu lalu minta masuk. Recruiter akan menerima kamu.';
- $('nm').value=data.candidate||'';$('form').hidden=false;chk()}
-const chk=()=>{$('go').disabled=!($('nm').value.trim()&&$('cs').checked)};$('nm').oninput=chk;$('cs').onchange=chk;
-$('go').onclick=async()=>{$('go').disabled=true;msg('');
- try{local=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}})}
- catch(e){try{local=await navigator.mediaDevices.getUserMedia({audio:true});cam=false}catch(e2){msg('Izinkan akses mikrofon dan kamera di browser, lalu coba lagi.');$('go').disabled=false;return}}
- const {data,error}=await sb.rpc('screening_join',{p_code:code,p_name:$('nm').value.trim(),p_consent:true});
- if(error){msg('Gagal meminta masuk. Coba lagi.');$('go').disabled=false;return}
- $('form').hidden=true;waitLoop(data)};
-function waitLoop(d){$('ttl').textContent='Menunggu recruiter menerima kamu';$('sub').innerHTML='Jangan tutup halaman ini <span class="dots">…</span>';
- const step=async d=>{if(!d)return;if(d.status==='admitted'){clearInterval(poll);return enter(d.call_id)}
-  if(d.status==='denied'){clearInterval(poll);$('ttl').textContent='Permintaan ditolak';$('sub').textContent='Recruiter belum bisa menerima kamu. Hubungi recruiter lewat WhatsApp.';stopMedia()}
-  if(d.status==='closed'){clearInterval(poll);$('ttl').textContent='Sesi sudah ditutup';$('sub').textContent='';stopMedia()}
-  if(d.status==='waiting'&&d.reason==='notstarted')$('sub').textContent='Recruiter belum membuka ruangan. Halaman ini akan masuk otomatis.'};
- step(d);poll=setInterval(async()=>{const r=await sb.rpc('screening_poll',{p_code:code});if(!r.error)step(r.data)},2500)}
-function stopMedia(){if(local)local.getTracks().forEach(t=>t.stop())}
-async function ice(){let list=[{urls:['stun:stun.cloudflare.com:3478']}];try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(URLK.replace(/\/$/,'')+'/functions/v1/turn-cred',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:KEY},body:'{}'});const j=await r.json();if(Array.isArray(j.iceServers)&&j.iceServers.length)list=j.iceServers}catch(e){}return list}
-async function enter(id){room=id;$('c1').hidden=true;$('room').hidden=false;$('sv').srcObject=local;$('sv').hidden=!(cam&&local.getVideoTracks().length);
- chan=sb.channel('call:'+id,{config:{private:true,broadcast:{self:false},presence:{key:me}}});
- chan.on('broadcast',{event:'sig'},({payload:p})=>{if(!p||p.to&&p.to!==me)return;sig(p)});chan.on('presence',{event:'sync'},presence);
- chan.subscribe(async st=>{if(st==='SUBSCRIBED')await chan.track({at:Date.now(),name:$('nm').value.trim()})});
- setInterval(async()=>{const r=await sb.rpc('screening_poll',{p_code:code});if(r.data&&r.data.status==='closed')leave('Sesi sudah selesai.')},5000)}
-const send=p=>chan&&chan.send({type:'broadcast',event:'sig',payload:{...p,from:me}});
-function presence(){const st=chan.presenceState();const ids=Object.keys(st).filter(k=>k!==me);for(const u of ids)if(!pcs.has(u))peer(u,me<u);for(const u of [...pcs.keys()])if(!ids.includes(u)){try{pcs.get(u).pc.close()}catch(e){}pcs.delete(u)}
- if(pcs.size===0&&t0){$('wait').hidden=false;$('wait').textContent='Recruiter keluar dari ruangan…'}}
-async function peer(u,offerer){const pc=new RTCPeerConnection({iceServers:await ice(),bundlePolicy:'max-bundle'});const P={pc,u,queue:[],remote:false,stream:new MediaStream()};pcs.set(u,P);
- pc.onicecandidate=e=>{if(e.candidate)send({t:'ice',to:u,c:e.candidate.toJSON()})};
- pc.ontrack=e=>{if(!P.stream.getTracks().includes(e.track))P.stream.addTrack(e.track);$('rv').srcObject=P.stream;$('rv').play().catch(()=>{})};
- pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'){$('wait').hidden=true;if(!t0){t0=Date.now();tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000)}send({t:'state',to:u,cam:cam&&!!local.getVideoTracks().length,mic})}}
- if(offerer){const a=local.getAudioTracks()[0],v=local.getVideoTracks()[0];pc.addTransceiver(a||'audio',{direction:'sendrecv',streams:[local]});pc.addTransceiver(v||'video',{direction:'sendrecv',streams:[local]});const o=await pc.createOffer();await pc.setLocalDescription(o);send({t:'offer',to:u,sdp:{type:pc.localDescription.type,sdp:pc.localDescription.sdp}})}}
-async function sig(p){const t=p.t;if(t==='rec'){$('rtt').innerHTML=p.on?'Sesi screening <span class="rec"><i></i>Sedang direkam</span>':'Sesi screening';return}if(t==='state')return;let P=pcs.get(p.from);
- if(t==='offer'){if(!P){await peer(p.from,false);P=pcs.get(p.from)}if(!P)return;try{await P.pc.setRemoteDescription(p.sdp);P.remote=true;const a=local.getAudioTracks()[0],v=local.getVideoTracks()[0];
-  for(const tr of P.pc.getTransceivers()){const k=tr.receiver.track&&tr.receiver.track.kind;if(!tr.sender.track&&(k==='audio'||k==='video')){await tr.sender.replaceTrack(k==='audio'?a||null:v||null);tr.direction='sendrecv'}}
-  const ans=await P.pc.createAnswer();await P.pc.setLocalDescription(ans);send({t:'answer',to:p.from,sdp:{type:P.pc.localDescription.type,sdp:P.pc.localDescription.sdp}});for(const c of P.queue.splice(0))try{await P.pc.addIceCandidate(c)}catch(e){}}catch(e){console.warn(e)}return}
- if(!P)return;if(t==='answer'){try{await P.pc.setRemoteDescription(p.sdp);P.remote=true;for(const c of P.queue.splice(0))try{await P.pc.addIceCandidate(c)}catch(e){}}catch(e){}return}
- if(t==='ice'){if(!P.remote){P.queue.push(p.c);return}try{await P.pc.addIceCandidate(p.c)}catch(e){}}}
-$('bm').onclick=()=>{mic=!mic;local.getAudioTracks().forEach(t=>t.enabled=mic);$('bm').classList.toggle('off',!mic);send({t:'state',cam:cam,mic})};
-$('bc').onclick=()=>{const v=local.getVideoTracks()[0];if(!v)return;cam=!cam;v.enabled=cam;$('bc').classList.toggle('off',!cam);$('sv').hidden=!cam;send({t:'state',cam,mic})};
-function leave(t){clearInterval(tmr);try{chan&&chan.untrack()}catch(e){}for(const P of pcs.values())try{P.pc.close()}catch(e){}stopMedia();try{sb.removeAllChannels()}catch(e){}$('room').hidden=true;$('c1').hidden=false;$('form').hidden=true;$('ttl').textContent=t||'Kamu sudah keluar';$('sub').textContent='Terima kasih. Kamu boleh menutup halaman ini.'}
-$('be').onclick=()=>leave();addEventListener('beforeunload',()=>{try{chan&&chan.untrack()}catch(e){}});
-init()})();
-</script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="join.js?v=202612121500"></script></body></html>

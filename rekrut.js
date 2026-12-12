@@ -1,0 +1,89 @@
+(function(){
+const CFG=window.PLANNER_CONFIG||{};const FN=(CFG.SUPABASE_URL||'').replace(/\/$/,'')+'/functions/v1/recruiter';
+const token=(location.hash||'').replace(/^#/,'').trim();const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let KIT=null,RES={},RUN=false,CODE=null;
+async function call(action,extra,raw){const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.SUPABASE_ANON_KEY||''},body:JSON.stringify({action,token,...(extra||{})})});if(raw)return r;const j=await r.json().catch(()=>({}));if(!r.ok)throw {error:j.error||'http',status:r.status};return j}
+const ERR={code_invalid:'Kode tidak valid. Cek lagi atau minta kode ke admin.',code_revoked:'Kode ini sudah dinonaktifkan admin.',code_used:'Kode ini sudah dipakai untuk nomor/email lain. Minta kode baru ke admin.',bad_phone:'Format nomor belum benar.',bad_email:'Format email belum benar.',bad_name:'Nama wajib diisi dengan format Mr./Ms. Nama.',too_many:'Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi.',not_linked:'Canva admin sedang tidak tersambung. Hubungi admin.',forbidden:'Canva menolak membuat poster. Hubungi admin.',rate_limited:'Canva sedang sibuk, mencoba lagi…',timeout:'Canva terlalu lama. Coba lagi.',expired:'Link gambar sudah kedaluwarsa. Buat ulang posternya.',not_found:'Link ini tidak aktif atau sudah dihapus. Minta link baru ke admin.'};
+const em=e=>ERR[e&&e.error]||'Gagal membuat poster. Coba lagi.';
+/* Nomor diketik bebas, lalu disamakan dengan format contoh dari admin */
+function phoneFmt(raw){const ex=KIT.phone_example||'';let d=String(raw||'').replace(/\D/g,'');if(!d)return '';
+ const cc=(ex.match(/^\+(\d{1,3})/)||[])[1]||'';
+ if(cc){if(d.startsWith('0'))d=cc+d.slice(1);else if(!d.startsWith(cc))d=cc+d}
+ const rest=cc?d.slice(cc.length):d;const tail=cc?ex.replace(/^\+\d{1,3}\s*/,''):ex;const groups=(tail.match(/\d+/g)||[]).map(x=>x.length);const seps=(tail.match(/\D+/g)||[]);
+ let out='',i=0;if(groups.length>1){for(let g=0;g<groups.length&&i<rest.length;g++){const last=g===groups.length-1;const n=last?rest.length-i:groups[g];out+=rest.slice(i,i+n);i+=n;if(!last&&i<rest.length)out+=(seps[g]||'-')}if(i<rest.length)out+=rest.slice(i)}else out=rest;
+ return (cc?'+'+cc+(/^\+\d{1,3}\s/.test(ex)?' ':''):'')+out}
+const nmEx=()=>{const m=String(KIT.name_example||'Mr. Fikar').match(/^(Mr|Ms|Mrs)\.?\s*(.*)$/i);return m?{s:m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()+'.',n:m[2]}:{s:'Mr.',n:KIT.name_example||''}};
+const fullEx=()=>`${KIT.phone_example||'+62 812-8792-3764'} (${KIT.name_example||'Mr. Fikar'})`;
+/* Satu kolom: "+62 812-8792-3764 (Mr. Fikar)" → nomor + nama */
+function splitPh(v){v=String(v||'');const k=v.search(/[A-Za-zÀ-ÿ]/);let num=k<0?v:v.slice(0,k);let raw=k<0?'':v.slice(k);{const mp=num.match(/\(\s*$/);if(mp&&raw){raw='('+raw;num=num.slice(0,mp.index)}}const ph=phoneFmt(num.replace(/\(\s*$/,''));
+ if(!KIT.need_name){let t=raw.replace(/[<>{}]/g,'').replace(/\s+/g,' ').trim();const mm=t.replace(/[()]/g,' ').trim().match(/^(mr|ms|mrs)\.?\s+(.+)$/i);if(mm)t='('+mm[1][0].toUpperCase()+mm[1].slice(1).toLowerCase()+'. '+mm[2].trim().toLowerCase().replace(/(^|[\s'-])\S/g,c=>c.toUpperCase())+')';return t?{ph,nm:t.slice(0,40)}:{ph}}
+ raw=raw.replace(/[()<>{}]/g,' ').replace(/\s+/g,' ').trim();if(!raw)return {ph,err:`Nama wajib ditulis, contoh: ${fullEx()}`};
+ const m=raw.match(/^(mr|ms|mrs)\.?\s*(.*)$/i);if(!m)return {ph,err:'Tulis Mr. atau Ms. sebelum nama, contoh: '+fullEx()};
+ const n=m[2].trim();if(n.replace(/[^A-Za-zÀ-ÿ]/g,'').length<2)return {ph,err:'Nama minimal 2 huruf'};
+ return {ph,nm:m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()+'. '+n.toLowerCase().replace(/(^|[\s'-])\S/g,c=>c.toUpperCase()).slice(0,30)}}
+const phoneOk=p=>/^\+?[0-9][0-9 ().-]{6,22}$/.test(p)&&p.replace(/\D/g,'').length>=9;
+const emailOk=e=>/^[^\s@]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(e);
+function brandHead(){const k=KIT||{};const n=(k.brand_name||'').trim();if(k.brand_logo&&/^data:image\//.test(k.brand_logo))$('hdLogo').src=k.brand_logo;if(n){$('hdName').textContent=n;document.title='Poster recruiter · '+n}$('hd').style.visibility='visible'}
+function render(){const k=KIT;brandHead();let sv={};try{sv=JSON.parse(localStorage.getItem('rk-'+token)||'{}')}catch(e){}
+ $('app').innerHTML=`<div class="panel"><h1>${esc(k.name||'Poster recruiter')}</h1><p class="note" style="margin:0">${k.items.length} poster. Isi nomor${k.need_name?' (dengan nama)':''} dan email kamu, lalu klik <b>Buat semua poster</b>. Hasilnya bisa langsung diunduh.</p>${k.note?`<p style="margin:10px 0 0;white-space:pre-line">${esc(k.note)}</p>`:''}</div>
+ <div class="panel" id="codeBox"><h2>1. Kode akses</h2><p class="note" style="margin:0 0 10px">Masukkan kode dari admin. Satu kode hanya untuk satu nomor & email.</p><div class="row" style="margin-top:0"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" style="max-width:220px;text-transform:uppercase;letter-spacing:.12em;font-family:ui-monospace,Menlo,monospace" value="${esc(sv.code||'')}"><button class="btn" id="chk">Cek kode</button><span id="cm" class="note"></span></div></div>
+ <div class="panel locked" id="dataBox"><h2>2. Data kamu</h2><div class="grid2">
+  <label>Nomor WhatsApp${k.need_name?' + nama':' (boleh ditambah teks)'}<input id="ph" autocomplete="off" placeholder="${esc(k.need_name?fullEx():(k.phone_example||'+62 811-1234-5678'))}" value="${esc(sv.ph||'')}"><span class="ex">Format harus seperti: <b>${esc(k.need_name?fullEx():(k.phone_example||'+62 811-1234-5678'))}</b>${k.need_name?' — nama wajib, tulis Mr. atau Ms.':''}</span><span class="prev" id="phP"></span></label>
+  <label>Email<input id="em" type="email" inputmode="email" autocomplete="email" placeholder="${esc(k.email_example||'nama@perusahaan.com')}" value="${esc(sv.em||'')}"><span class="ex">Email biasa, contoh: <b>${esc(k.email_example||'nama@perusahaan.com')}</b></span><span class="prev" id="emP"></span></label></div>
+  <div class="row"><button class="btn" id="go">Buat semua poster</button><span class="note" id="gm"></span><span class="sp"></span><button class="btn ghost" id="zip" hidden>Unduh semua (ZIP)</button></div><div class="bar" id="bar" hidden><b></b></div></div>
+ <div class="cards" id="cards">${k.items.map(it=>card(it)).join('')}</div>`;
+ const upd=()=>{const P=splitPh($('ph').value),p=P.ph,e=$('em').value.trim().toLowerCase();const shown=p&&P.nm?(k.need_name?`${p} (${P.nm})`:`${p} ${P.nm}`):p;
+ $('phP').innerHTML=p?(phoneOk(p)?(k.need_name&&P.err?`<span class="err">${esc(P.err)}</span>`:`<span class="ok">Di poster tertulis: <b>${esc(shown)}</b></span>`):`<span class="err">Nomor terlalu pendek</span>`):'';$('emP').innerHTML=e?(emailOk(e)?`<span class="ok">Di poster tertulis: <b>${esc(e)}</b></span>`:`<span class="err">Format email belum benar</span>`):''};
+ $('ph').oninput=upd;$('em').oninput=upd;upd();$('go').onclick=run;$('chk').onclick=checkCode;$('code').onkeydown=e=>{if(e.key==='Enter')checkCode()};$('code').oninput=()=>{if(CODE){CODE=null;lock()}};if(sv.code)checkCode();$('zip').onclick=zipAll;
+ $('cards').onclick=e=>{const d=e.target.closest('[data-dl]');if(d)dlOne(d.dataset.dl,d);const dp=e.target.closest('[data-dlp]');if(dp)dlPage(dp.dataset.dlp,+dp.dataset.i);const r=e.target.closest('[data-re]');if(r)genOne(KIT.items.find(x=>x.id===r.dataset.re)).then(after)}}
+function lock(){const ok=!!CODE;$('dataBox').classList.toggle('locked',!ok);$('go').disabled=!ok||RUN;['ph','em'].forEach(id=>{$(id).readOnly=!!(CODE&&CODE.used)})}
+async function checkCode(){const raw=$('code').value.trim();const cm=$('cm');if(!raw){cm.innerHTML='<span class="err">Isi kode dulu.</span>';return}cm.textContent='Mengecek…';$('chk').disabled=true;
+ try{const j=await call('check',{code:raw});CODE={raw,...j};try{const o=JSON.parse(localStorage.getItem('rk-'+token)||'{}');o.code=raw;localStorage.setItem('rk-'+token,JSON.stringify(o))}catch(e){}
+  if(j.used){$('ph').value=j.phone+(j.name?(KIT.need_name?` (${j.name})`:` ${j.name}`):'');$('em').value=j.email;$('ph').dispatchEvent(new Event('input'));cm.innerHTML=`<span class="ok">✓ Kode valid.</span> Kode ini sudah dipakai untuk <b>${esc($('ph').value)}</b> · <b>${esc(j.email)}</b>, jadi hanya bisa membuat ulang poster untuk data itu.`}
+  else cm.innerHTML='<span class="ok">✓ Kode valid. Lanjut isi data di bawah.</span>'}
+ catch(e){CODE=null;cm.innerHTML=`<span class="err">${esc(em(e))}</span>`}$('chk').disabled=false;lock()}
+function card(it){const r=RES[it.id]||{};const img=r.urls&&r.urls[0];
+ if(r.st==='done'&&r.urls.length>1)return `<div class="card multi" id="c-${esc(it.id)}"><div class="b"><b title="${esc(it.title)}">${esc(it.title||'Poster')}</b><span class="st done">Selesai · ${r.urls.length} poster</span><button class="btn" data-dl="${esc(it.id)}">Unduh semua (${r.urls.length}) · ZIP</button></div><div class="pages">${r.urls.map((u,i)=>`<div class="pg"><img src="${esc(u)}" alt="" loading="lazy"><button class="btn ghost" data-dlp="${esc(it.id)}" data-i="${i}">Unduh #${i+1}</button></div>`).join('')}</div></div>`;
+ return `<div class="card" id="c-${esc(it.id)}"><div class="im"${!img&&it.thumb?` style="background-image:url('${esc(it.thumb)}')"`:''}>${img?`<img src="${esc(img)}" alt="">`:''}${r.st==='run'?'<div class="spin">Membuat…</div>':''}</div>
+ <div class="b"><b title="${esc(it.title)}">${esc(it.title||'Poster')}</b><span class="st ${r.st==='done'?'done':r.st==='fail'?'fail':''}">${r.st==='done'?(r.urls.length>1?`Selesai · ${r.urls.length} halaman`:'Selesai'):r.st==='fail'?esc(r.msg||'Gagal'):r.st==='run'?'Sedang dibuat… (bisa sampai 1–2 menit untuk banyak halaman)':r.st==='wait'?'Menunggu giliran…':'Belum dibuat'}</span>
+ ${r.st==='done'?`<button class="btn" data-dl="${esc(it.id)}">Unduh PNG</button>`:r.st==='fail'?`<button class="btn ghost" data-re="${esc(it.id)}">Coba lagi</button>`:''}</div></div>`}
+function paint(id){const it=KIT.items.find(x=>x.id===id);const el=$('c-'+id);if(it&&el)el.outerHTML=card(it);prog()}
+function prog(){const n=KIT.items.length,d=KIT.items.filter(x=>RES[x.id]&&(RES[x.id].st==='done'||RES[x.id].st==='fail')).length,ok=KIT.items.filter(x=>RES[x.id]&&RES[x.id].st==='done').length;const b=$('bar');b.hidden=!RUN&&!d;b.querySelector('b').style.width=(n?d/n*100:0)+'%';$('gm').textContent=RUN?`${d} dari ${n} poster…`:d?`${ok} dari ${n} poster siap`:'';$('zip').hidden=!ok}
+let CUR={};
+async function genOne(it){if(!it)return;RES[it.id]={st:'run'};paint(it.id);
+ for(let a=0;a<4;a++){try{const j=await call('gen',{item:it.id,phone:CUR.ph,email:CUR.em,name:CUR.nm,code:CODE.raw});RES[it.id]={st:'done',urls:j.urls||[]};break}
+  catch(e){if((e.error==='rate_limited'||e.status===429&&e.error!=='too_many')&&a<3){RES[it.id]={st:'run'};await new Promise(r=>setTimeout(r,12000*(a+1)));continue}RES[it.id]={st:'fail',msg:em(e)};if(e.error==='bad_phone'||e.error==='bad_email'||e.error==='bad_name'||/^code_/.test(e.error||'')||e.error==='not_found'||e.error==='too_many')CUR.stop=e;break}}
+ paint(it.id)}
+async function run(){if(RUN)return;if(!CODE){$('code').focus();$('cm').innerHTML='<span class="err">Masukkan kode akses dulu.</span>';return}const SP=splitPh($('ph').value),ph=SP.ph,emv=$('em').value.trim().toLowerCase();
+ if(!phoneOk(ph)){$('ph').focus();$('gm').innerHTML='<span class="err">Isi nomor dulu sesuai format.</span>';return}const nmv=SP.nm||'';if(KIT.need_name&&!nmv){$('ph').focus();$('gm').innerHTML=`<span class="err">${esc(SP.err||'Nama wajib ditulis di belakang nomor.')}</span>`;return}
+ if(!emailOk(emv)){$('em').focus();$('gm').innerHTML='<span class="err">Isi email dulu sesuai format.</span>';return}
+ try{localStorage.setItem('rk-'+token,JSON.stringify({ph:$('ph').value,em:emv,code:CODE?CODE.raw:''}))}catch(e){}
+ CUR={ph,em:emv,nm:nmv};RUN=true;$('go').disabled=true;KIT.items.forEach(it=>{RES[it.id]={st:'wait'};paint(it.id)});
+ const Q=[...KIT.items];const worker=async()=>{while(Q.length&&!CUR.stop){await genOne(Q.shift())}};await Promise.all([worker(),worker(),worker()]);
+ if(CUR.stop){Q.forEach(it=>{RES[it.id]={st:'fail',msg:em(CUR.stop)};paint(it.id)})}after()}
+function after(){RUN=false;$('go').disabled=!CODE;if(CODE&&!CODE.used&&KIT.items.some(x=>RES[x.id]&&RES[x.id].st==='done'))CODE.used=true,lock();$('go').textContent='Buat ulang';prog()}
+const fname=(it,i,n)=>`${(KIT.name||'Poster').replace(/[\\/:*?"<>|]+/g,' ').trim()} - ${(it.title||'Poster').replace(/[\\/:*?"<>|]+/g,' ').trim()}${n>1?' - '+String(i+1).padStart(2,'0'):''}.png`;
+async function blobOf(u){const r=await call('fetch',{url:u},true);if(!r.ok)throw {error:r.status===410?'expired':'http'};return r.blob()}
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function dlPage(id,i){const it=KIT.items.find(x=>x.id===id),r=RES[id];if(!r||!r.urls[i])return;try{save(await blobOf(r.urls[i]),fname(it,i,r.urls.length))}catch(e){window.open(r.urls[i],'_blank')}}
+async function dlOne(id,btn){const it=KIT.items.find(x=>x.id===id),r=RES[id];if(!r||!r.urls)return;
+ if(r.urls.length===1)return dlPage(id,0);
+ /* banyak halaman: satukan jadi satu ZIP supaya tidak diblokir browser (banyak unduhan sekaligus) */
+ const b=btn||document.querySelector(`[data-dl="${id}"]`);const t=b?b.textContent:'';
+ try{const F=[];for(let i=0;i<r.urls.length;i++){if(b)b.textContent=`Menyiapkan ${i+1}/${r.urls.length}…`;F.push({name:fname(it,i,r.urls.length),data:new Uint8Array(await (await blobOf(r.urls[i])).arrayBuffer())})}save(zip(F),fname(it,0,1).replace(/\.png$/,'.zip'))}
+ catch(e){alert(em(e)+' Poster akan dibuka di tab baru, simpan dari sana.');window.open(r.urls[0],'_blank')}if(b)b.textContent=t}
+/* ZIP sederhana (tanpa kompresi; PNG sudah terkompresi) */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zip(files){const enc=new TextEncoder();const parts=[],cen=[];let off=0;const d=new Date();const dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+ for(const f of files){const nm=enc.encode(f.name),data=f.data,c=crc32(data);const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,c,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nm.length,true);
+  parts.push(h.buffer,nm,data);const ce=new DataView(new ArrayBuffer(46));ce.setUint32(0,0x02014b50,true);ce.setUint16(4,20,true);ce.setUint16(6,20,true);ce.setUint16(8,0x0800,true);ce.setUint16(12,tm,true);ce.setUint16(14,dt,true);ce.setUint32(16,c,true);ce.setUint32(20,data.length,true);ce.setUint32(24,data.length,true);ce.setUint16(28,nm.length,true);ce.setUint32(42,off,true);cen.push(ce.buffer,nm);off+=30+nm.length+data.length}
+ const cs=cen.reduce((a,x)=>a+(x.byteLength||x.length),0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
+async function zipAll(){const b=$('zip');b.disabled=true;const t=b.textContent;const F=[];const used=new Set();
+ try{const L=KIT.items.filter(x=>RES[x.id]&&RES[x.id].st==='done');let n=0;for(const it of L){const r=RES[it.id];for(let i=0;i<r.urls.length;i++){b.textContent=`Menyiapkan ${++n}…`;let name=fname(it,i,r.urls.length);while(used.has(name))name=name.replace(/\.png$/,' (2).png');used.add(name);F.push({name,data:new Uint8Array(await (await blobOf(r.urls[i])).arrayBuffer())})}}
+  save(zip(F),`${(KIT.name||'Poster').replace(/[\\/:*?"<>|]+/g,' ').trim()} - ${CUR.ph||''}.zip`)}catch(e){alert(em(e))}b.disabled=false;b.textContent=t}
+(async()=>{if(!token){$('hd').style.visibility='visible';$('app').innerHTML='<div class="panel msg">Link tidak lengkap. Minta link yang benar ke admin.</div>';return}
+ try{KIT=await call('kit');if(!KIT.items||!KIT.items.length){$('app').innerHTML='<div class="panel msg">Belum ada poster di link ini.</div>';return}render()}
+ catch(e){$('hd').style.visibility='visible';$('app').innerHTML=`<div class="panel msg">${esc(em(e))}</div>`}})();
+})();
