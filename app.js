@@ -3226,7 +3226,7 @@ async function kbLoad(force){if(!sb||KB.busy)return;KB.busy=true;KB.err='';kbRen
  if(s){try{const j=await kbCall({action:'data',doc:s.doc_id,tab:s.tab,force:!!force});KB.data[s.id]=j;KB.at=Date.now()}catch(e){KB.err=kbErr(e&&e.error);delete KB.data[s.id]}}
 KB.busy=false;kbRender();kbDlgRender()}
 function kbSrcRender(){const b=$('kbSrc');if(!b)return;const vis=kbVis(),A=KB.add||(KB.loaded&&!vis.length?{url:''}:null);
- const row=vis.length?`<div class="vsrcon"><span class="vdoc" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg></span><div class="vsrct"><div class="kbsrcs">${vis.map(s=>`<button type="button" class="chip${s.id===KB.cur?' on':''}" data-kbs="${esc(s.id)}" aria-pressed="${s.id===KB.cur}" title="${esc(s.label)}">${esc(s.label)}</button>`).join('')}</div><span class="note">${KB.busy?kT('Menyinkron…','Syncing…'):kbAgo(KB.at)}</span></div><button type="button" class="btn ghost sm" data-kbadd>+ ${kT('Tambah link','Add link')}</button><button type="button" class="btn ghost sm" data-kbdel>${kT('Hapus link ini','Remove this link')}</button></div>`:'';
+ const row=vis.length?`<div class="vsrcon"><span class="vdoc" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg></span><div class="vsrct">${KB.ren&&kbCur()?`<form id="kbRenF" class="vsrcf" style="flex:0 1 420px"><input id="kbRenI" maxlength="80" required aria-label="${kT('Nama project','Project name')}" value="${esc(kbCur().label)}"><button class="btn sm" type="submit">${kT('Simpan','Save')}</button><button type="button" class="btn ghost sm" data-kbrx>${kT('Batal','Cancel')}</button></form>`:`<div class="kbsrcs">${vis.map(s=>`<button type="button" class="chip${s.id===KB.cur?' on':''}" data-kbs="${esc(s.id)}" aria-pressed="${s.id===KB.cur}" title="${esc(s.label)}">${esc(s.label)}</button>`).join('')}</div>`}<span class="note">${KB.busy?kT('Menyinkron…','Syncing…'):kbAgo(KB.at)}</span></div><button type="button" class="btn ghost sm" data-kbadd>+ ${kT('Tambah link','Add link')}</button><button type="button" class="btn ghost sm" data-kbren>${kT('Ganti nama','Rename')}</button><button type="button" class="btn ghost sm" data-kbdel>${kT('Hapus link ini','Remove this link')}</button></div>`:'';
  let form='';
  if(A){const T=kbCat()==='contract'?'Full Contract':'Seasonal';
   form=`<div class="vsrcin" style="${vis.length?'margin-top:10px':''}"><div><b>${kT('Sinkron otomatis dari Google Sheets','Auto-sync from Google Sheets')} · ${T}</b><span class="note">${kT('Tempel link Google Sheets tracker-mu (dibagikan "Siapa saja yang memiliki link"). Link hanya tersimpan di akunmu.','Paste your tracker’s Google Sheets link (shared as "Anyone with the link"). It is saved to your account only.')}</span></div><form id="kbForm" class="vsrcf" style="flex-wrap:wrap"><input id="kbUrl" type="url" required autocomplete="off" aria-label="${kT('Link Google Sheets','Google Sheets link')}" placeholder="https://docs.google.com/spreadsheets/d/…" value="${esc(A.url||'')}">`+
@@ -3281,7 +3281,9 @@ document.addEventListener('click',e=>{let b;
  if((b=e.target.closest('[data-kbdt]'))){KB.dlg=b.dataset.kbdt;kbDlgRender();return}
  const d=$('kbDlg');if(d&&(e.target===d||e.target.closest('[data-kbx]'))){closeD(d)}});
 document.addEventListener('click',async e=>{if(typeof view==='undefined'||view!=='kebutuhan'&&view!=='kontrak')return;let b;
- if((b=e.target.closest('[data-kbs]'))){if(KB.cur!==b.dataset.kbs){KB.cur=b.dataset.kbs;KB.hotel='all';KB.err='';if(KB.data[KB.cur])kbRender();else kbLoad(false)}return}
+ if(e.target.closest('[data-kbren]')){KB.ren=true;kbRender();const i=$('kbRenI');if(i){i.focus();i.select()}return}
+ if(e.target.closest('[data-kbrx]')){KB.ren=false;kbRender();return}
+ if((b=e.target.closest('[data-kbs]'))){if(KB.cur!==b.dataset.kbs){KB.ren=false;KB.cur=b.dataset.kbs;KB.hotel='all';KB.err='';if(KB.data[KB.cur])kbRender();else kbLoad(false)}return}
  if((b=e.target.closest('[data-kbh]'))){KB.hotel=b.dataset.kbh;kbRender();return}
  if((b=e.target.closest('[data-kbmode]'))){KB.need=b.dataset.kbmode==='true';kbRender();return}
  if(e.target.closest('#kbRef')){kbLoad(true);return}
@@ -3290,7 +3292,10 @@ document.addEventListener('click',async e=>{if(typeof view==='undefined'||view!=
  if(e.target.closest('[data-kbdel]')){const s=kbCur();if(!s||!confirm(kT('Hapus link "'+s.label+'" dari akunmu? Sheets aslinya tidak berubah.','Remove the link "'+s.label+'" from your account? The original sheet is not changed.')))return;
   const {error}=await sb.from('demand_sources').delete().eq('id',s.id);if(error){toast(kT('Gagal menghapus','Could not remove'));return}
   KB.srcs=KB.srcs.filter(x=>x.id!==s.id);delete KB.data[s.id];KB.cur=null;kbPick();toast(kT('Link dihapus','Link removed'));if(KB.cur&&!KB.data[KB.cur])kbLoad(false);else kbRender()}});
-document.addEventListener('submit',async e=>{if(e.target.id!=='kbForm')return;e.preventDefault();const A=KB.add||{url:''};if(A.busy)return;KB.add=A;
+document.addEventListener('submit',async e=>{if(e.target.id==='kbRenF'){e.preventDefault();const s=kbCur(),n=$('kbRenI').value.trim().slice(0,80);if(!s||!n)return;if(n===s.label){KB.ren=false;kbRender();return}
+  const {error}=await sb.from('demand_sources').update({label:n}).eq('id',s.id);if(error){toast(kT('Gagal mengganti nama','Could not rename'));return}
+  s.label=n;KB.ren=false;toast(kT('Nama diganti','Renamed'));kbRender();return}
+ if(e.target.id!=='kbForm')return;e.preventDefault();const A=KB.add||{url:''};if(A.busy)return;KB.add=A;
  const url=$('kbUrl').value.trim(),doc=kbDoc(url);A.url=url;A.err='';
  if(!doc){A.err=kbErr('bad_doc');kbRender();return}
  A.busy=true;kbRender();
