@@ -139,4 +139,14 @@ ready(function(){var t=document.getElementById('toast');if(!t)return;
   if(now-lastAt>2500||now-lastBurst<2500||!lastBtn)return;lastBurst=now;var x=lastX,y=lastYp;
   if(document.contains(lastBtn)){var r=lastBtn.getBoundingClientRect();if(r.width){x=r.left+r.width/2;y=r.top+r.height/2}}
   if(!x&&!y)return;if(window.fxBurst)window.fxBurst(x,y)}).observe(t,{attributes:true,attributeFilter:['class'],childList:true})});
+
+/* ---------- Layar loading: garis tipis yang terisi, selesai saat app siap ---------- */
+var bxOn=0;function bxGo(){if(bxOn)return;var I=document.querySelector('#boot .bxline i');
+ if(!I){if(document.readyState==='loading')requestAnimationFrame(bxGo);return}bxOn=1;
+ var p=.06,last=0;function isDone(){return document.body&&document.body.classList.contains('ready')}
+ function tick(t){var dt=Math.min(64,t-(last||t));last=t;var d=isDone();
+  p+=d?(1-p)*.22:(.92-p)*.0108*(dt/16)*(1-p);if(d&&p>.995)p=1;
+  I.style.transform='scaleX('+p.toFixed(4)+')';if(p<1)requestAnimationFrame(tick)}
+ requestAnimationFrame(tick)}
+bxGo();ready(bxGo);
 })();
