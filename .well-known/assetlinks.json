@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "id.elitespace.app",
+    "sha256_cert_fingerprints": ["2F:6B:7C:3A:D8:28:92:46:75:8F:5C:4E:7E:D0:55:58:75:FA:44:93:97:78:18:CB:15:F2:1C:6F:51:99:C1:4C"]
+  }
+}]
