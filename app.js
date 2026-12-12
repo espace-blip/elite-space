@@ -3229,9 +3229,9 @@ function kbSrcRender(){const b=$('kbSrc');if(!b)return;const vis=kbVis(),A=KB.ad
  const row=vis.length?`<div class="vsrcon"><span class="vdoc" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg></span><div class="vsrct"><div class="kbsrcs">${vis.map(s=>`<button type="button" class="chip${s.id===KB.cur?' on':''}" data-kbs="${esc(s.id)}" aria-pressed="${s.id===KB.cur}" title="${esc(s.label)}">${esc(s.label)}</button>`).join('')}</div><span class="note">${KB.busy?kT('Menyinkron…','Syncing…'):kbAgo(KB.at)}</span></div><button type="button" class="btn ghost sm" data-kbadd>+ ${kT('Tambah link','Add link')}</button><button type="button" class="btn ghost sm" data-kbdel>${kT('Hapus link ini','Remove this link')}</button></div>`:'';
  let form='';
  if(A){const T=kbCat()==='contract'?'Full Contract':'Seasonal';
-  form=`<div class="vsrcin" style="${vis.length?'margin-top:10px':''}"><div><b>${kT('Sinkron otomatis dari Google Sheets','Auto-sync from Google Sheets')} · ${T}</b><span class="note">${kT('Tempel link Google Sheets tracker-mu (dibagikan "Siapa saja yang memiliki link"). Link hanya tersimpan di akunmu.','Paste your tracker’s Google Sheets link (shared as "Anyone with the link"). It is saved to your account only.')}</span></div><form id="kbForm" class="vsrcf" style="flex-wrap:wrap"><input id="kbUrl" type="url" required autocomplete="off" aria-label="${kT('Link Google Sheets','Google Sheets link')}" placeholder="https://docs.google.com/spreadsheets/d/…" value="${esc(A.url||'')}"${A.tabs?' readonly':''}>`+
-  (A.tabs?`<select id="kbTab" aria-label="${kT('Pilih tab','Choose tab')}">${A.tabs.map(t=>`<option${t===A.tab?' selected':''}>${esc(t)}</option>`).join('')}</select><input id="kbLab" maxlength="80" required aria-label="${kT('Nama','Name')}" placeholder="${kT('Nama','Name')}" value="${esc(A.label||'')}"><button class="btn" type="submit"${A.busy?' disabled':''}>${kT('Simpan','Save')}</button>`:`<button class="btn" type="submit"${A.busy?' disabled':''}>${A.busy?kT('Mengecek…','Checking…'):kT('Sambungkan','Connect')}</button>`)+
-  (vis.length||A.tabs?`<button type="button" class="btn ghost" data-kbcancel>${kT('Batal','Cancel')}</button>`:'')+(A.err?`<p class="verr" role="alert" style="flex-basis:100%;margin:0">${esc(A.err)}</p>`:'')+`</form></div>`}
+  form=`<div class="vsrcin" style="${vis.length?'margin-top:10px':''}"><div><b>${kT('Sinkron otomatis dari Google Sheets','Auto-sync from Google Sheets')} · ${T}</b><span class="note">${kT('Tempel link Google Sheets tracker-mu (dibagikan "Siapa saja yang memiliki link"). Link hanya tersimpan di akunmu.','Paste your tracker’s Google Sheets link (shared as "Anyone with the link"). It is saved to your account only.')}</span></div><form id="kbForm" class="vsrcf" style="flex-wrap:wrap"><input id="kbUrl" type="url" required autocomplete="off" aria-label="${kT('Link Google Sheets','Google Sheets link')}" placeholder="https://docs.google.com/spreadsheets/d/…" value="${esc(A.url||'')}">`+
+  `<button class="btn" type="submit"${A.busy?' disabled':''}>${A.busy?kT('Menyambungkan…','Connecting…'):kT('Sambungkan','Connect')}</button>`+
+  (vis.length?`<button type="button" class="btn ghost" data-kbcancel>${kT('Batal','Cancel')}</button>`:'')+(A.err?`<p class="verr" role="alert" style="flex-basis:100%;margin:0">${esc(A.err)}</p>`:'')+`</form></div>`}
  b.innerHTML=row+form}
 function kbPill(c,cl){return `<span class="kbpl ${cl}" title="${esc([c.pic,c.st].filter(Boolean).join(' · '))}"><i aria-hidden="true"></i>${esc(c.name)}${c.pic?`<small>${esc(c.pic)}</small>`:''}</span>`}
 function kbRender(){const box=$('kbList');if(!box)return;
@@ -3272,17 +3272,19 @@ document.addEventListener('click',async e=>{if(typeof view==='undefined'||view!=
   const {error}=await sb.from('demand_sources').delete().eq('id',s.id);if(error){toast(kT('Gagal menghapus','Could not remove'));return}
   KB.srcs=KB.srcs.filter(x=>x.id!==s.id);delete KB.data[s.id];KB.cur=null;kbPick();toast(kT('Link dihapus','Link removed'));if(KB.cur&&!KB.data[KB.cur])kbLoad(false);else kbRender()}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='kbForm')return;e.preventDefault();const A=KB.add||{url:''};if(A.busy)return;KB.add=A;
- if(!A.tabs){const url=$('kbUrl').value.trim(),doc=kbDoc(url);A.url=url;A.err='';
-  if(!doc){A.err=kbErr('bad_doc');kbRender();return}
-  A.busy=true;kbRender();
-  try{const j=await kbCall({action:'tabs',doc});A.doc=doc;A.tabs=j.tabs;A.title=j.title||'';A.tab=j.tabs.find(t=>/tracker/i.test(t))||j.tabs[0];A.label=(A.title||A.tab).slice(0,80)}catch(x){A.err=kbErr(x&&x.error)}
-  A.busy=false;kbRender();return}
- const tab=$('kbTab').value,label=$('kbLab').value.trim().slice(0,80);if(!label)return;
- if(KB.srcs.some(s=>s.doc_id===A.doc&&s.tab===tab)){A.err=kT('Link dan tab ini sudah ada di daftarmu.','This link and tab are already in your list.');kbRender();return}
- A.busy=true;const {data:{session}}=await sb.auth.getSession();
- const {data,error}=await sb.from('demand_sources').insert({user_id:session.user.id,doc_id:A.doc,tab,label,url:A.url.slice(0,500),category:kbCat()}).select().single();
- if(error){A.busy=false;A.err=error.code==='23505'?kT('Link dan tab ini sudah ada di daftarmu.','This link and tab are already in your list.'):kT('Gagal menyimpan link.','Could not save the link.');kbRender();return}
- KB.srcs.push(data);KB.cur=data.id;KB.add=null;KB.hotel='all';toast(kT('Link disimpan','Link saved'));kbLoad(true)});
+ const url=$('kbUrl').value.trim(),doc=kbDoc(url);A.url=url;A.err='';
+ if(!doc){A.err=kbErr('bad_doc');kbRender();return}
+ A.busy=true;kbRender();
+ let tab,label;
+ try{const j=await kbCall({action:'tabs',doc});const ok=j.ok&&j.ok.length?j.ok:[];
+  if(!ok.length){A.busy=false;A.err=kbErr('empty');kbRender();return}
+  tab=ok.find(t=>/tracker/i.test(t))||ok[0];label=((j.title||'').trim()||tab).slice(0,80)}
+ catch(x){A.busy=false;A.err=kbErr(x&&x.error);kbRender();return}
+ if(KB.srcs.some(s=>s.doc_id===doc&&s.tab===tab)){A.busy=false;A.err=kT('Link ini sudah ada di daftarmu.','This link is already in your list.');kbRender();return}
+ const {data:{session}}=await sb.auth.getSession();
+ const {data,error}=await sb.from('demand_sources').insert({user_id:session.user.id,doc_id:doc,tab,label,url:url.slice(0,500),category:kbCat()}).select().single();
+ if(error){A.busy=false;A.err=error.code==='23505'?kT('Link ini sudah ada di daftarmu.','This link is already in your list.'):kT('Gagal menyimpan link.','Could not save the link.');kbRender();return}
+ KB.srcs.push(data);KB.cur=data.id;KB.add=null;KB.hotel='all';KB.err='';toast(kT('Link tersambung','Link connected'));kbLoad(true)});
 document.addEventListener('input',e=>{if(e.target.id==='kbQ'){KB.q=e.target.value;kbRender()}});
 setInterval(()=>{if(typeof view!=='undefined'&&(view==='kebutuhan'||view==='kontrak')&&!document.hidden)kbLoad(false)},5*60e3);
 VIEWS.push('pengguna');
