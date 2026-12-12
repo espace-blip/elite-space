@@ -27,6 +27,10 @@ x = x.replace("</manifest>", add + "</manifest>") if add else x
 meta = '<meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="elite_default" />'
 if "default_notification_channel_id" not in x:
     x = x.replace("</application>", f"        {meta}\n    </application>")
+if "default_notification_icon" not in x:
+    x = x.replace("</application>",
+        '        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_icon" />\n'
+        '        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/es_red" />\n    </application>')
 open(mf, "w", encoding="utf-8").write(x)
 
 # 3) Nomor versi naik otomatis di setiap build
@@ -47,4 +51,15 @@ for k, px in sizes.items():
     os.makedirs(d, exist_ok=True)
     for n in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
         subprocess.check_call(["convert", "icon.png", "-resize", f"{px}x{px}", f"{d}/{n}"])
+
+# 5) Ikon kecil notifikasi: huruf "es" putih di atas latar transparan (Android mewarnai dengan es_red)
+os.makedirs(f"{res}/values", exist_ok=True)
+open(f"{res}/values/es_colors.xml", "w", encoding="utf-8").write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="es_red">#B31F24</color>\n</resources>\n')
+for k, px in {"mdpi": 24, "hdpi": 36, "xhdpi": 48, "xxhdpi": 72, "xxxhdpi": 96}.items():
+    d = f"{res}/drawable-{k}"
+    os.makedirs(d, exist_ok=True)
+    inner = round(px * 0.86)
+    subprocess.check_call(["convert", "icon.png", "-colorspace", "Gray", "-threshold", "72%", "-resize", f"{inner}x{inner}", "-background", "black", "-gravity", "center", "-extent", f"{px}x{px}", "mask_tmp.png"])
+    subprocess.check_call(["convert", "-size", f"{px}x{px}", "xc:white", "mask_tmp.png", "-alpha", "off", "-compose", "CopyOpacity", "-composite", f"PNG32:{d}/ic_stat_icon.png"])
+os.remove("mask_tmp.png")
 print("patch selesai, versionCode", run)
