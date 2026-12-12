@@ -16,20 +16,20 @@ section{border-top:1px solid var(--line);margin-top:28px;padding-top:4px}
 <h1>Kebijakan Privasi</h1><p class="note">Diperbarui 26 November 2026 · elitespace.id</p>
 <p>Elite Space planner adalah aplikasi perencana konten media sosial. Halaman ini menjelaskan data apa yang kami simpan dan bagaimana data Google Anda dipakai.</p>
 <h2>Data akun</h2>
-<p>Saat mendaftar, kami menyimpan nama, email, dan status persetujuan akun Anda. Isi planner (judul konten, caption, jadwal, target, ide, template, data live, dan angka report) disimpan di database Supabase dalam sebuah <b>workspace</b>. Isi workspace hanya bisa diakses oleh anggota workspace tersebut yang akunnya sudah disetujui admin. Pemilik workspace menentukan siapa yang diundang.</p>
+<p>Saat mendaftar, kami menyimpan nama, email, dan status persetujuan akun Anda. Isi planner (judul konten, caption, jadwal, target, ide, templat, data live, dan angka laporan) disimpan di database Supabase dalam sebuah <b>ruang kerja</b>. Isi ruang kerja hanya bisa diakses oleh anggota ruang kerja tersebut yang akunnya sudah disetujui admin. Pemilik ruang kerja menentukan siapa yang diundang.</p>
 <h2>Data Google</h2>
 <p>Jika Anda memilih menghubungkan Google, aplikasi meminta dua izin:</p>
 <ul>
 <li><b>Google Calendar (calendar.events)</b>: untuk membuat, memperbarui, dan menghapus acara jadwal konten yang Anda buat di planner, serta menampilkan acara kalender Anda di tampilan kalender planner.</li>
-<li><b>Google Drive (drive.file)</b>: untuk menyimpan dan membaca file cadangan planner, serta menyimpan file yang Anda upload sendiri lewat aplikasi (video, gambar carousel, dan screenshot report) ke folder "Elite Space planner – Uploads" di Drive Anda. Aplikasi hanya bisa mengakses file yang dibuatnya sendiri dan tidak bisa melihat file lain di Drive Anda.</li>
+<li><b>Google Drive (drive.file)</b>: untuk menyimpan dan membaca file cadangan planner, serta menyimpan file yang Anda unggah sendiri lewat aplikasi (video, gambar carousel, dan screenshot laporan) ke folder "Elite Space planner – Uploads" di Drive Anda. Aplikasi hanya bisa mengakses file yang dibuatnya sendiri dan tidak bisa melihat file lain di Drive Anda.</li>
 </ul>
-<p>File yang Anda upload diatur agar <b>siapa pun yang memiliki link dapat melihat</b>, supaya anggota workspace bisa membuka dan mengunduhnya. Link tersebut hanya ditampilkan di dalam workspace. Anda bisa mengubah pengaturan berbagi atau menghapus file kapan saja langsung dari Google Drive.</p>
+<p>File yang Anda unggah diatur agar <b>siapa pun yang memiliki link dapat melihat</b>, supaya anggota ruang kerja bisa membuka dan mengunduhnya. Link tersebut hanya ditampilkan di dalam ruang kerja. Anda bisa mengubah pengaturan berbagi atau menghapus file kapan saja langsung dari Google Drive.</p>
 <p>Untuk menjaga sambungan tetap aktif, kami menyimpan token akses Google (refresh token) secara terenkripsi di server kami. Token ini hanya dipakai untuk menjalankan fitur di atas atas permintaan Anda, tidak dibagikan ke pihak lain, tidak dijual, dan tidak dipakai untuk iklan atau melatih model AI.</p>
 <p>Penggunaan informasi yang diterima dari Google API mematuhi <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, termasuk ketentuan Limited Use.</p>
-<h2>Link approval</h2>
-<p>Anggota workspace bisa membuat link approval untuk atasan atau klien. Siapa pun yang memegang link tersebut bisa melihat konten pada periode yang dipilih (judul, caption, jadwal, dan file) lalu memberi tanggapan, tanpa perlu login. Nama dan catatan yang diisi peninjau disimpan bersama konten. Link berlaku sesuai masa yang dipilih dan bisa dinonaktifkan kapan saja.</p>
-<h2>Screenshot untuk report</h2>
-<p>Saat Anda meng-upload screenshot Insights untuk report Instagram atau TikTok, atau screenshot insight per postingan, angka dibaca langsung di browser Anda memakai pustaka pembaca teks (Tesseract.js) yang dimuat dari jsDelivr. Isi screenshot tidak dikirim ke server kami untuk dibaca. Screenshot hanya disimpan jika Google Anda terhubung, yaitu di Google Drive Anda sendiri.</p>
+<h2>Link persetujuan</h2>
+<p>Anggota ruang kerja bisa membuat link persetujuan untuk atasan atau klien. Siapa pun yang memegang link tersebut bisa melihat konten pada periode yang dipilih (judul, caption, jadwal, dan file) lalu memberi tanggapan, tanpa perlu login. Nama dan catatan yang diisi peninjau disimpan bersama konten. Link berlaku sesuai masa yang dipilih dan bisa dinonaktifkan kapan saja.</p>
+<h2>Screenshot untuk laporan</h2>
+<p>Saat Anda mengunggah screenshot statistik untuk laporan Instagram atau TikTok, atau screenshot statistik per postingan, angka dibaca langsung di browser Anda memakai pustaka pembaca teks (Tesseract.js) yang dimuat dari jsDelivr. Isi screenshot tidak dikirim ke server kami untuk dibaca. Screenshot hanya disimpan jika Google Anda terhubung, yaitu di Google Drive Anda sendiri.</p>
 <h2>Menghapus data</h2>
 <p>Anda bisa memutus sambungan Google kapan saja lewat menu <b>Data &amp; Integrasi → Putuskan</b>; token akan dicabut dan dihapus dari server. Anda juga bisa mencabut akses di <a href="https://myaccount.google.com/permissions">pengaturan akun Google</a>. Untuk menghapus akun dan seluruh data planner, hubungi admin.</p>
 <section><h2>Kontak</h2><p>Pertanyaan tentang privasi: <a href="mailto:espace@teirecruitment.com">espace@teirecruitment.com</a></p></section>
