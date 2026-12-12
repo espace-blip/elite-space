@@ -3204,21 +3204,34 @@ document.addEventListener('change',async e=>{const s=e.target.closest('select[da
  s.disabled=true;const {error}=await sb.rpc('admin_set_role',{p_user:s.dataset.role,p_role:s.value});
  toast(error?(en?'Could not change the role':'Gagal mengubah peran'):(en?'Role updated':'Peran diperbarui'));loadUsers()});
 /* ---------- routing ---------- */
-/* ---------- Kebutuhan hotel: dibaca dari Google Sheets (tab Tracker) lewat fungsi "demand" ---------- */
+/* ---------- Kebutuhan hotel: tiap orang menempel link Google Sheets sendiri (bisa lebih dari satu), dibaca lewat fungsi "demand" ---------- */
 VIEWS.push('kebutuhan');
-const KB={data:null,busy:false,err:'',hotel:'all',need:true,q:'',open:new Set(),at:0};
+const KB={srcs:[],cur:null,data:{},busy:false,err:'',hotel:'all',need:true,q:'',open:new Set(),at:0,loaded:false,add:null};
 const kT=(a,b)=>LANG==='en'?b:a;
 const kbTot=p=>({o:p.offer.length,w:p.wait.length,x:p.other.length,n:p.open,t:p.offer.length+p.wait.length+p.other.length+p.open});
+const kbCur=()=>KB.srcs.find(s=>s.id===KB.cur);
+const kbDoc=u=>{const m=String(u||'').match(/spreadsheets\/d\/([A-Za-z0-9_-]{20,80})/);return m?m[1]:''};
 function kbAgo(ts){if(!ts)return '';const m=Math.round((Date.now()-ts)/60000);return m<1?kT('Baru saja disinkron','Just synced'):kT('Disinkron '+m+' menit lalu','Synced '+m+' min ago')}
-async function kbLoad(force){if(KB.busy||!sb)return;KB.busy=true;KB.err='';kbRender();
- try{const {data:{session}}=await sb.auth.getSession();if(!session)throw {error:'unauthorized'};
-  const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/demand',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:CFG.SUPABASE_ANON_KEY},body:JSON.stringify({force:!!force})});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw j;KB.data=j;KB.at=Date.now()}
- catch(e){const c=e&&e.error;KB.err=c==='not_public'?kT('Google Sheets belum dibagikan sebagai "Siapa saja yang memiliki link". Buka Sheets, tekan Bagikan, lalu ubah akses umum ke Pelihat.','The Google Sheet is not shared as "Anyone with the link". Open Sheets, press Share, and set general access to Viewer.'):c==='forbidden'?kT('Akunmu belum punya akses ke halaman ini.','Your account does not have access to this page.'):c==='empty'?kT('Tab Tracker terbaca tapi isinya tidak dikenali. Pastikan ada judul hotel (misal PETRA MARE) lalu baris bernomor di bawahnya.','The Tracker tab was read but its layout was not recognised. Each hotel needs a heading (e.g. PETRA MARE) followed by numbered rows.'):c==='rate_limited'?kT('Terlalu sering menyinkron, coba lagi sebentar.','Too many refreshes, try again shortly.'):kT('Gagal memuat data dari Google Sheets. Coba sinkron lagi.','Could not load data from Google Sheets. Try again.')}
+function kbErr(c){return c==='not_public'?kT('Google Sheets belum dibagikan sebagai "Siapa saja yang memiliki link". Buka Sheets, tekan Bagikan, lalu ubah akses umum ke Pelihat.','The Google Sheet is not shared as "Anyone with the link". Open Sheets, press Share, and set general access to Viewer.'):c==='forbidden'?kT('Akunmu belum punya akses ke halaman ini.','Your account does not have access to this page.'):c==='empty'?kT('Tab ini terbaca tapi isinya tidak dikenali. Setiap hotel perlu judul sendiri (misal PETRA MARE), diikuti baris bernomor dengan kolom NAME, POSITION, PIC, STATUS.','This tab was read but its layout was not recognised. Each hotel needs its own heading (e.g. PETRA MARE) followed by numbered rows with NAME, POSITION, PIC, STATUS columns.'):c==='no_tab'?kT('Tab di Sheets ini sudah tidak ada atau diganti namanya. Hapus link ini lalu tambahkan lagi.','That tab no longer exists or was renamed. Remove this link and add it again.'):c==='bad_doc'||c==='not_found'?kT('Link tidak dikenali. Tempel link Google Sheets yang lengkap.','Link not recognised. Paste the full Google Sheets link.'):c==='rate_limited'?kT('Terlalu sering menyinkron, coba lagi sebentar.','Too many refreshes, try again shortly.'):kT('Gagal memuat data dari Google Sheets. Coba lagi.','Could not load data from Google Sheets. Try again.')}
+async function kbCall(body){const {data:{session}}=await sb.auth.getSession();if(!session)throw {error:'unauthorized'};
+ const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/demand',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:CFG.SUPABASE_ANON_KEY},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw j;return j}
+async function kbSrcLoad(){if(!sb)return;try{const {data:{session}}=await sb.auth.getSession();const uid=session&&session.user.id;const {data,error}=await sb.from('demand_sources').select('*').eq('user_id',uid).order('created_at');if(error)throw error;KB.srcs=data||[];if(!KB.srcs.some(s=>s.id===KB.cur))KB.cur=KB.srcs[0]?KB.srcs[0].id:null;KB.loaded=true}catch(e){KB.err=kT('Gagal memuat daftar link.','Could not load your links.')}}
+async function kbLoad(force){if(!sb||KB.busy)return;KB.busy=true;KB.err='';kbRender();
+ if(!KB.loaded)await kbSrcLoad();
+ const s=kbCur();
+ if(s){try{const j=await kbCall({action:'data',doc:s.doc_id,tab:s.tab,force:!!force});KB.data[s.id]=j;KB.at=Date.now()}catch(e){KB.err=kbErr(e&&e.error);delete KB.data[s.id]}}
  KB.busy=false;kbRender()}
+function kbSrcRender(){const b=$('kbSrc');if(!b)return;
+ b.innerHTML=KB.srcs.map(s=>`<button type="button" class="chip${s.id===KB.cur?' on':''}" data-kbs="${esc(s.id)}" aria-pressed="${s.id===KB.cur}" title="${esc(s.label)}">${esc(s.label)}</button>`).join('')+`<button type="button" class="btn ghost sm" data-kbadd>+ ${kT('Tambah link','Add link')}</button>`+(KB.cur?`<button type="button" class="btn ghost sm" data-kbdel aria-label="${kT('Hapus link ini','Remove this link')}">${kT('Hapus link ini','Remove this link')}</button>`:'');
+ const a=$('kbAdd'),A=KB.add;a.hidden=!A;if(!A)return;
+ a.innerHTML=`<h3 style="font-size:16px;margin:0 0 4px">${kT('Tambah link Google Sheets','Add a Google Sheets link')}</h3><p class="note" style="margin:0 0 10px">${kT('Sheets harus dibagikan sebagai "Siapa saja yang memiliki link" (Pelihat). Link hanya tersimpan di akunmu.','The sheet must be shared as "Anyone with the link" (Viewer). The link is saved to your account only.')}</p><form id="kbForm"><div class="row"><label>${kT('Link Google Sheets','Google Sheets link')}<input id="kbUrl" type="url" required autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/…" value="${esc(A.url||'')}"${A.tabs?' readonly':''}></label>${A.tabs?'':`<button class="btn sm" type="submit"${A.busy?' disabled':''}>${A.busy?kT('Mengecek…','Checking…'):kT('Cek link','Check link')}</button>`}<button type="button" class="btn ghost sm" data-kbcancel>${kT('Batal','Cancel')}</button></div>`+
+  (A.tabs?`<div class="row"><label>${kT('Pilih tab','Choose tab')}<select id="kbTab">${A.tabs.map(t=>`<option${t===A.tab?' selected':''}>${esc(t)}</option>`).join('')}</select></label><label>${kT('Nama (supaya mudah dikenali)','Name (so you can recognise it)')}<input id="kbLab" maxlength="80" required value="${esc(A.label||'')}"></label><button class="btn sm" type="submit">${kT('Simpan','Save')}</button></div>`:'')+(A.err?`<div class="kberr" role="alert" style="margin:0">${esc(A.err)}</div>`:'')+`</form>`}
 function kbRender(){const box=$('kbList');if(!box)return;
- $('kbRef').disabled=KB.busy;$('kbRef').textContent=KB.busy?kT('Menyinkron…','Syncing…'):kT('Sinkron','Sync');$('kbAt').textContent=KB.busy?'':kbAgo(KB.at);
- const D=KB.data;
+ kbSrcRender();const s=kbCur(),D=s&&KB.data[s.id];
+ $('kbRef').hidden=!s;$('kbRef').disabled=KB.busy;$('kbRef').textContent=KB.busy?kT('Menyinkron…','Syncing…'):kT('Sinkron','Sync');$('kbAt').textContent=KB.busy||!s?'':kbAgo(KB.at);
+ $('kbMain').hidden=!D;
+ if(!s){$('kbSum').innerHTML='';$('kbHot').innerHTML='';box.innerHTML=KB.err?`<div class="kberr" role="alert">${esc(KB.err)}</div>`:KB.loaded?`<div class="panel kbemp"><b>${kT('Belum ada link','No links yet')}</b><p class="note" style="margin:6px 0 0">${kT('Tekan "+ Tambah link", lalu tempel link Google Sheets tracker-mu.','Press "+ Add link", then paste your tracker’s Google Sheets link.')}</p></div>`:`<div class="panel kbemp note">${kT('Memuat…','Loading…')}</div>`;return}
  if(!D){$('kbSum').innerHTML='';$('kbHot').innerHTML='';box.innerHTML=KB.err?`<div class="kberr" role="alert">${esc(KB.err)}</div>`:`<div class="panel kbemp note">${kT('Memuat kebutuhan…','Loading needs…')}</div>`;return}
  const hs=D.hotels;if(KB.hotel!=='all'&&!hs.some(h=>h.name===KB.hotel))KB.hotel='all';
  $('kbSum').innerHTML=hs.map(h=>{const s=h.positions.reduce((a,p)=>{const t=kbTot(p);for(const k in t)a[k]=(a[k]||0)+t[k];return a},{});const pc=v=>s.t?(v/s.t*100).toFixed(1):0;
@@ -3239,6 +3252,25 @@ function kbRender(){const box=$('kbList');if(!box)return;
     Array.from({length:p.open},()=>`<div class="kbcd o"><i aria-hidden="true"></i><b>${kT('Slot kosong, belum ada kandidat','Open slot, no candidate yet')}</b></div>`).join('')+
     p.wait.map(c=>cand(c,'w')).join('')+p.other.map(c=>cand(c,'x')).join('')+p.offer.map(c=>cand(c,'')).join('')+p.cancel.map(c=>cand(c,'c x')).join('')+`</div></details>`}).join('')+`</section>`}).join('');
  box.innerHTML=(KB.err?`<div class="kberr" role="alert">${esc(KB.err)}</div>`:'')+(any?html:`<div class="panel kbemp"><b>${KB.need&&!q?kT('Semua posisi sudah terisi 🎉','Every position is filled 🎉'):kT('Tidak ada yang cocok','No matches')}</b>${KB.need?`<p class="note" style="margin:6px 0 0">${kT('Matikan "Hanya yang masih butuh" untuk melihat semuanya.','Turn off "Only what is still needed" to see everything.')}</p>`:''}</div>`)}
+document.addEventListener('click',async e=>{if(typeof view==='undefined'||view!=='kebutuhan')return;let b;
+ if((b=e.target.closest('[data-kbs]'))){if(KB.cur!==b.dataset.kbs){KB.cur=b.dataset.kbs;KB.hotel='all';KB.err='';if(KB.data[KB.cur])kbRender();else kbLoad(false)}return}
+ if(e.target.closest('[data-kbadd]')){KB.add={url:''};kbRender();const u=$('kbUrl');if(u)u.focus();return}
+ if(e.target.closest('[data-kbcancel]')){KB.add=null;kbRender();return}
+ if(e.target.closest('[data-kbdel]')){const s=kbCur();if(!s||!confirm(kT('Hapus link "'+s.label+'" dari akunmu? Sheets aslinya tidak berubah.','Remove the link "'+s.label+'" from your account? The original sheet is not changed.')))return;
+  const {error}=await sb.from('demand_sources').delete().eq('id',s.id);if(error){toast(kT('Gagal menghapus','Could not remove'));return}
+  KB.srcs=KB.srcs.filter(x=>x.id!==s.id);delete KB.data[s.id];KB.cur=KB.srcs[0]?KB.srcs[0].id:null;toast(kT('Link dihapus','Link removed'));if(KB.cur&&!KB.data[KB.cur])kbLoad(false);else kbRender()}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='kbForm')return;e.preventDefault();const A=KB.add;if(!A||A.busy)return;
+ if(!A.tabs){const url=$('kbUrl').value.trim(),doc=kbDoc(url);A.url=url;A.err='';
+  if(!doc){A.err=kbErr('bad_doc');kbRender();return}
+  A.busy=true;kbRender();
+  try{const j=await kbCall({action:'tabs',doc});A.doc=doc;A.tabs=j.tabs;A.title=j.title||'';A.tab=j.tabs.find(t=>/tracker/i.test(t))||j.tabs[0];A.label=(A.title||A.tab).slice(0,80)}catch(x){A.err=kbErr(x&&x.error)}
+  A.busy=false;kbRender();return}
+ const tab=$('kbTab').value,label=$('kbLab').value.trim().slice(0,80);if(!label)return;
+ if(KB.srcs.some(s=>s.doc_id===A.doc&&s.tab===tab)){A.err=kT('Link dan tab ini sudah ada di daftarmu.','This link and tab are already in your list.');kbRender();return}
+ A.busy=true;const {data:{session}}=await sb.auth.getSession();
+ const {data,error}=await sb.from('demand_sources').insert({user_id:session.user.id,doc_id:A.doc,tab,label,url:A.url.slice(0,500)}).select().single();
+ if(error){A.busy=false;A.err=error.code==='23505'?kT('Link dan tab ini sudah ada di daftarmu.','This link and tab are already in your list.'):kT('Gagal menyimpan link.','Could not save the link.');kbRender();return}
+ KB.srcs.push(data);KB.cur=data.id;KB.add=null;KB.hotel='all';toast(kT('Link disimpan','Link saved'));kbLoad(true)});
 document.addEventListener('click',e=>{if(typeof view==='undefined'||view!=='kebutuhan')return;let b;
  if((b=e.target.closest('[data-kbh]'))){KB.hotel=KB.hotel===b.dataset.kbh&&b.classList.contains('kbk')?'all':b.dataset.kbh;kbRender();return}
  if(e.target.closest('#kbRef'))kbLoad(true)});

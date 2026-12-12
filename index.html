@@ -844,6 +844,9 @@ dialog.vdlg{width:min(760px,96vw)}.vdlg .dlg{gap:16px}
 .kbcd b{font-weight:700}.kbcd span{color:var(--mute);font-size:13px;margin-left:auto;text-align:right}.kbcd.o b{color:var(--blue)}.kbcd.c{opacity:.55}
 .kbemp{text-align:center;padding:30px 16px}.kberr{border:1px solid color-mix(in srgb,var(--blue) 40%,transparent);background:var(--blue2);border-radius:14px;padding:16px;margin-top:14px}
 @media(max-width:640px){.kbp>summary{grid-template-columns:1fr auto}.kbp>summary .kbbr{grid-column:1/-1;order:3}.kbbar input[type=search]{max-width:none;margin-left:0}}
+.kbsrc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 0}.kbsrc .chip{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kbadd{margin-top:14px}.kbadd form{display:grid;gap:10px}.kbadd .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.kbadd label{display:grid;gap:4px;font-weight:600;font-size:13.5px;flex:1;min-width:200px}
+.kbbar .kbsw input{width:20px;height:20px;accent-color:var(--blue);flex:none}.kbsw span{white-space:nowrap}
 /* lowongan v2: daftar ringkas */
 .vch .vchm{flex:1;min-width:0}
 .vtop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 4px;font-size:13.5px}.vtop>span{color:var(--mute);font-weight:700;margin-right:4px}
@@ -1533,6 +1536,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
 @keyframes bxsw{to{left:100%}}
 .boot small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.boot .bxline b{animation:none}}
+
 /*ld-fallback*/@supports not (color:light-dark(#000,#fff)){:root{--bg:#ffffff;--bg2:#FAF5F5;--card:#ffffff;--ink:#1E1415;--mute:#6B5E60;--line:#EADFE0;--blue2:#FDEEEE;--tagbg:#FDEEEE;--tag:#B31F24}:root[data-theme=dark]{--bg:#170F10;--bg2:#120B0C;--card:#221718;--ink:#F6EEEE;--mute:#B3A2A4;--line:#3A2A2C;--blue2:#3A1618;--tagbg:#3A1618;--tag:#F2A9AB}.side button.on{color:var(--blue)}:root[data-theme=dark] .side button.on{color:#F8C9CB}.chip.on{color:var(--blue)}:root[data-theme=dark] .chip.on{color:#F8C9CB}.bpi.un{background:#FFF3F3}:root[data-theme=dark] .bpi.un{background:#3F1718}.cm.ment .cb{background:#fff7e0}:root[data-theme=dark] .cm.ment .cb{background:#3a2f10}.mbmail{background:#FFF8F8}:root[data-theme=dark] .mbmail{background:#331415}.side .ngrp.nact>.ngh.nmain{color:var(--blue)}:root[data-theme=dark] .side .ngrp.nact>.ngh.nmain{color:#F8C9CB}.side .ngb button.on{color:var(--blue)}:root[data-theme=dark] .side .ngb button.on{color:#F8C9CB}.vcard li .q{color:var(--blue)}:root[data-theme=dark] .vcard li .q{color:#F8C9CB}.vtag{color:var(--blue)}:root[data-theme=dark] .vtag{color:#F8C9CB}.verr{color:#8a5a00}:root[data-theme=dark] .verr{color:#ffd27a}.vpill.vgd{color:#B31F24}:root[data-theme=dark] .vpill.vgd{color:#a8c7fa}.vtop b i{color:var(--blue)}:root[data-theme=dark] .vtop b i{color:#F8C9CB}.vstep{color:var(--blue)}:root[data-theme=dark] .vstep{color:#F8C9CB}.dasg{color:var(--blue)}:root[data-theme=dark] .dasg{color:#F8C9CB}.pfd-ic{color:var(--blue)}:root[data-theme=dark] .pfd-ic{color:#F8C9CB}:root{--bg:#FAF5F5;--bg2:#F8F1F1;--card:#FFFFFF;--ink:#1F1012;--mute:#865B5C;--line:#F3E7E7;--blue2:#FFEEEF;--tagbg:#FFEEEF;--tag:#B31F24}:root[data-theme=dark]{--bg:#1F1012;--bg2:rgba(255,255,255,.05);--card:#451113;--ink:#FFFFFF;--mute:#DAAEAF;--line:rgba(255,255,255,.1);--blue2:rgba(179,31,36,.24);--tagbg:rgba(179,31,36,.24);--tag:#FFC7C9}#app .main::before{background:radial-gradient(420px 220px at 30% 10%,rgba(179,31,36,.20),transparent 70%),radial-gradient(380px 200px at 58% 0%,rgba(201,154,46,.14),transparent 70%),radial-gradient(360px 200px at 82% 6%,rgba(255,77,83,.12),transparent 70%)}:root[data-theme=dark] #app .main::before{background:radial-gradient(420px 220px at 30% 10%,rgba(179,31,36,.55),transparent 70%),radial-gradient(380px 200px at 58% 0%,rgba(201,154,46,.32),transparent 70%),radial-gradient(360px 200px at 82% 6%,rgba(255,77,83,.32),transparent 70%)}.kpi,.panel{box-shadow:0 18px 40px -30px rgba(31,16,18,.28)}:root[data-theme=dark] .kpi,:root[data-theme=dark] .panel{box-shadow:none}.btn.ghost{border:1px solid #ECDCDD}:root[data-theme=dark] .btn.ghost{border:1px solid rgba(255,255,255,.22)}.side{background:#FFFFFF}:root[data-theme=dark] .side{background:rgba(34,6,7,.72)}.side .ngrp.nact>.ngh.nmain{color:#B31F24;box-shadow:inset 0 0 0 1px rgba(179,31,36,.16)}:root[data-theme=dark] .side .ngrp.nact>.ngh.nmain{color:#fff;box-shadow:inset 0 0 0 1px rgba(255,122,126,.35)}.side .ngb button.on{color:#B31F24}:root[data-theme=dark] .side .ngb button.on{color:#fff}:root{--bg:#F7F6F4;--bg2:#EFEDEA;--card:#FFFFFF;--ink:#251E1F;--mute:#6B6264;--line:#E5E1DE;--blue2:#F7EBEB;--tagbg:#F7EBEB;--tag:#A71F25}:root[data-theme=dark]{--bg:#141011;--bg2:#1B1617;--card:#1F1A1B;--ink:#EEE8E9;--mute:#A99DA0;--line:#332B2D;--blue2:#2B1A1C;--tagbg:#2B1A1C;--tag:#F0B7B9}.side{background:#FFFFFF}:root[data-theme=dark] .side{background:#1A1516}:root{--bg:#FBF8F5;--bg2:#F4EDE8;--card:#FFFFFF;--ink:#241A1B;--mute:#76676A;--line:#EDE3DF;--blue2:#FCEDEC;--tagbg:#FCEDEC;--tag:#A5242B}:root[data-theme=dark]{--bg:#151011;--bg2:#1C1516;--card:#211819;--ink:#F3EBEC;--mute:#AE9EA1;--line:#36292B;--blue2:#31191B;--tagbg:#31191B;--tag:#F2B3B6}.side{background:#fff}:root[data-theme=dark] .side{background:#1A1213}.side button.on,.side .ngh.on{background:#FCEDEC!important}:root[data-theme=dark] .side button.on,:root[data-theme=dark] .side .ngh.on{background:#31191B!important}}/*/ld-fallback*/
 </style>
 <link rel="stylesheet" href="motion.css?v=202612121800">
@@ -1939,10 +1943,14 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
    <div class="panel" style="margin-top:18px"><h3>Nama akun / brand</h3><p class="note" style="margin-top:0">Nama yang muncul di pilihan akun di sidebar (di bawah workspace). Mengganti nama tidak menghapus konten, Report Live, report, maupun link approval di dalamnya. Tombol Hapus menghapus akun beserta kontennya. Berlaku untuk semua anggota workspace.</p><div id="brList" style="display:grid;gap:10px;max-width:560px"></div><p class="lmsg" id="msgBr" role="status"></p></div>
   </section>
   <section id="v-kebutuhan" hidden>
-   <div class="panel kbhead"><div><h3>Kebutuhan Greece Seasonal</h3><p class="note" style="margin:4px 0 0">Posisi yang masih dicari per hotel. Datanya dibaca dari Google Sheets (tab Tracker), jadi edit tetap di Sheets.</p></div>
-    <div class="kbsync"><span class="note" id="kbAt" aria-live="polite"></span><button type="button" class="btn ghost sm" id="kbRef">Sinkron</button></div></div>
-   <div class="kbsum" id="kbSum" data-nt></div>
-   <div class="kbbar"><div class="chips" id="kbHot" role="group" aria-label="Pilih hotel" data-nt></div><label class="kbsw"><input type="checkbox" id="kbNeed" checked><span>Hanya yang masih butuh</span></label><input type="search" id="kbQ" placeholder="Cari posisi atau nama" aria-label="Cari posisi atau nama"></div>
+   <div class="panel kbhead"><div><h3>Kebutuhan hotel</h3><p class="note" style="margin:4px 0 0">Tempel link Google Sheets-mu sendiri untuk melihat posisi yang masih dicari. Datanya dibaca dari Sheets, jadi edit tetap di Sheets.</p></div>
+    <div class="kbsync"><span class="note" id="kbAt" aria-live="polite"></span><button type="button" class="btn ghost sm" id="kbRef" hidden>Sinkron</button></div></div>
+   <div class="kbsrc" id="kbSrc" data-nt></div>
+   <div class="panel kbadd" id="kbAdd" hidden data-nt></div>
+   <div id="kbMain" hidden>
+    <div class="kbsum" id="kbSum" data-nt></div>
+    <div class="kbbar"><div class="chips" id="kbHot" role="group" aria-label="Pilih hotel" data-nt></div><label class="kbsw"><input type="checkbox" id="kbNeed" checked><span>Hanya yang masih butuh</span></label><input type="search" id="kbQ" placeholder="Cari posisi atau nama" aria-label="Cari posisi atau nama"></div>
+   </div>
    <div id="kbList" data-nt></div>
   </section>
   <section id="v-screening" hidden>
@@ -2036,7 +2044,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
 <div class="callov" id="callOv" role="dialog" aria-modal="true" aria-label="Panggilan" hidden data-nt></div>
-<script src="app.js?v=202612122230"></script>
+<script src="app.js?v=202612122310"></script>
 <script src="landing.js?v=202612121630"></script>
 
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
