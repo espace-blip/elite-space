@@ -1,0 +1,15 @@
+{
+  "appId": "id.elitespace.app",
+  "appName": "Elite Space",
+  "webDir": "www",
+  "server": {
+    "url": "https://elitespace.id",
+    "androidScheme": "https",
+    "cleartext": false,
+    "allowNavigation": ["elitespace.id", "*.elitespace.id", "*.supabase.co", "accounts.google.com", "*.google.com", "*.googleapis.com"]
+  },
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "312836747348",
+    "project_id": "elitespace-id-2026",
+    "storage_bucket": "elitespace-id-2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:312836747348:android:38f78230c1c37d4c3a7dc1",
+        "android_client_info": {
+          "package_name": "id.elitespace.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAuxX20PEqzrjqHzXf0BniC4fSSLZX00u0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

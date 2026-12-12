@@ -1,0 +1,66 @@
+name: Build APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "app-android/**"
+      - ".github/workflows/android.yml"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app-android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Pasang dependensi dan buat proyek Android
+        run: |
+          npm install
+          npx cap add android
+          python3 patch_android.py
+          npx cap sync android
+
+      - name: Build APK
+        env:
+          HAS_KEYSTORE: ${{ secrets.KEYSTORE_B64 != '' }}
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ "$HAS_KEYSTORE" = "true" ]; then ./gradlew assembleRelease; else ./gradlew assembleDebug; fi
+
+      - name: Tanda tangani APK (kalau keystore tersedia)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p out
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > release.jks
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            "$BT/apksigner" sign --ks release.jks --ks-pass env:KEYSTORE_PASSWORD --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
+              --out out/Elite-Space.apk android/app/build/outputs/apk/release/app-release-unsigned.apk
+            rm -f release.jks
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk out/Elite-Space.apk
+          fi
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Elite-Space-APK
+          path: app-android/out/Elite-Space.apk
+          retention-days: 30
