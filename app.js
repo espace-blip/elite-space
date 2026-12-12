@@ -3204,17 +3204,17 @@ document.addEventListener('change',async e=>{const s=e.target.closest('select[da
  s.disabled=true;const {error}=await sb.rpc('admin_set_role',{p_user:s.dataset.role,p_role:s.value});
  toast(error?(en?'Could not change the role':'Gagal mengubah peran'):(en?'Role updated':'Peran diperbarui'));loadUsers()});
 /* ---------- routing ---------- */
-/* ---------- Kebutuhan hotel: tiap orang menempel link Google Sheets sendiri (bisa lebih dari satu), dibaca lewat fungsi "demand" ---------- */
+/* ---------- Project: kandidat per posisi di tiap hotel. Tiap orang menempel link Google Sheets sendiri (bisa lebih dari satu), dibaca lewat fungsi "demand" ---------- */
 VIEWS.push('kebutuhan','kontrak');
-const KB={srcs:[],cur:null,data:{},busy:false,err:'',hotel:'all',need:true,q:'',open:new Set(),at:0,loaded:false,add:null};
+const KB={srcs:[],cur:null,data:{},busy:false,err:'',hotel:'all',need:false,q:'',at:0,loaded:false,add:null};
 const kT=(a,b)=>LANG==='en'?b:a;
-const kbTot=p=>({o:p.offer.length,w:p.wait.length,x:p.other.length,n:p.open,t:p.offer.length+p.wait.length+p.other.length+p.open});
+const kbTot=p=>({o:p.offer.length,w:p.wait.length,x:p.other.length,n:p.open,c:p.cancel.length,t:p.offer.length+p.wait.length+p.other.length+p.open});
 const kbCat=()=>(typeof view!=='undefined'&&view==='kontrak')?'contract':'seasonal';
 const kbVis=()=>KB.srcs.filter(s=>(s.category||'seasonal')===kbCat());
 const kbCur=()=>kbVis().find(s=>s.id===KB.cur)||null;
 function kbPick(){if(!kbCur()){const v=kbVis()[0];KB.cur=v?v.id:null}}
 const kbDoc=u=>{const m=String(u||'').match(/spreadsheets\/d\/([A-Za-z0-9_-]{20,80})/);return m?m[1]:''};
-function kbAgo(ts){if(!ts)return '';const m=Math.round((Date.now()-ts)/60000);return m<1?kT('Baru saja disinkron','Just synced'):kT('Disinkron '+m+' menit lalu','Synced '+m+' min ago')}
+function kbAgo(ts){if(!ts)return '';const m=Math.round((Date.now()-ts)/60000);return m<1?kT('Baru saja disinkron dari Google Sheets','Just synced from Google Sheets'):kT('Disinkron '+m+' menit lalu dari Google Sheets','Synced '+m+' min ago from Google Sheets')}
 function kbErr(c){return c==='not_public'?kT('Google Sheets belum dibagikan sebagai "Siapa saja yang memiliki link". Buka Sheets, tekan Bagikan, lalu ubah akses umum ke Pelihat.','The Google Sheet is not shared as "Anyone with the link". Open Sheets, press Share, and set general access to Viewer.'):c==='forbidden'?kT('Akunmu belum punya akses ke halaman ini.','Your account does not have access to this page.'):c==='empty'?kT('Tab ini terbaca tapi isinya tidak dikenali. Setiap hotel perlu judul sendiri (misal PETRA MARE), diikuti baris bernomor dengan kolom NAME, POSITION, PIC, STATUS.','This tab was read but its layout was not recognised. Each hotel needs its own heading (e.g. PETRA MARE) followed by numbered rows with NAME, POSITION, PIC, STATUS columns.'):c==='no_tab'?kT('Tab di Sheets ini sudah tidak ada atau diganti namanya. Hapus link ini lalu tambahkan lagi.','That tab no longer exists or was renamed. Remove this link and add it again.'):c==='bad_doc'||c==='not_found'?kT('Link tidak dikenali. Tempel link Google Sheets yang lengkap.','Link not recognised. Paste the full Google Sheets link.'):c==='rate_limited'?kT('Terlalu sering menyinkron, coba lagi sebentar.','Too many refreshes, try again shortly.'):kT('Gagal memuat data dari Google Sheets. Coba lagi.','Could not load data from Google Sheets. Try again.')}
 async function kbCall(body){const {data:{session}}=await sb.auth.getSession();if(!session)throw {error:'unauthorized'};
  const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/demand',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:CFG.SUPABASE_ANON_KEY},body:JSON.stringify(body)});
@@ -3222,48 +3222,56 @@ async function kbCall(body){const {data:{session}}=await sb.auth.getSession();if
 async function kbSrcLoad(){if(!sb)return;try{const {data:{session}}=await sb.auth.getSession();const uid=session&&session.user.id;const {data,error}=await sb.from('demand_sources').select('*').eq('user_id',uid).order('created_at');if(error)throw error;KB.srcs=data||[];KB.loaded=true}catch(e){KB.err=kT('Gagal memuat daftar link.','Could not load your links.')}}
 async function kbLoad(force){if(!sb||KB.busy)return;KB.busy=true;KB.err='';kbRender();
  if(!KB.loaded)await kbSrcLoad();
- kbPick();
- const s=kbCur();
+ kbPick();const s=kbCur();
  if(s){try{const j=await kbCall({action:'data',doc:s.doc_id,tab:s.tab,force:!!force});KB.data[s.id]=j;KB.at=Date.now()}catch(e){KB.err=kbErr(e&&e.error);delete KB.data[s.id]}}
  KB.busy=false;kbRender()}
-function kbSrcRender(){const b=$('kbSrc');if(!b)return;
- b.innerHTML=kbVis().map(s=>`<button type="button" class="chip${s.id===KB.cur?' on':''}" data-kbs="${esc(s.id)}" aria-pressed="${s.id===KB.cur}" title="${esc(s.label)}">${esc(s.label)}</button>`).join('')+`<button type="button" class="btn ghost sm" data-kbadd>+ ${kT('Tambah link','Add link')}</button>`+(KB.cur?`<button type="button" class="btn ghost sm" data-kbdel aria-label="${kT('Hapus link ini','Remove this link')}">${kT('Hapus link ini','Remove this link')}</button>`:'');
- const a=$('kbAdd'),A=KB.add;a.hidden=!A;if(!A)return;
- a.innerHTML=`<h3 style="font-size:16px;margin:0 0 4px">${kT('Tambah link Google Sheets','Add a Google Sheets link')}</h3><p class="note" style="margin:0 0 10px">${kT('Sheets harus dibagikan sebagai "Siapa saja yang memiliki link" (Pelihat). Link hanya tersimpan di akunmu.','The sheet must be shared as "Anyone with the link" (Viewer). The link is saved to your account only.')}</p><form id="kbForm"><div class="row"><label>${kT('Link Google Sheets','Google Sheets link')}<input id="kbUrl" type="url" required autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/…" value="${esc(A.url||'')}"${A.tabs?' readonly':''}></label>${A.tabs?'':`<button class="btn sm" type="submit"${A.busy?' disabled':''}>${A.busy?kT('Mengecek…','Checking…'):kT('Cek link','Check link')}</button>`}<button type="button" class="btn ghost sm" data-kbcancel>${kT('Batal','Cancel')}</button></div>`+
-  (A.tabs?`<div class="row"><label>${kT('Pilih tab','Choose tab')}<select id="kbTab">${A.tabs.map(t=>`<option${t===A.tab?' selected':''}>${esc(t)}</option>`).join('')}</select></label><label>${kT('Nama (supaya mudah dikenali)','Name (so you can recognise it)')}<input id="kbLab" maxlength="80" required value="${esc(A.label||'')}"></label><button class="btn sm" type="submit">${kT('Simpan','Save')}</button></div>`:'')+(A.err?`<div class="kberr" role="alert" style="margin:0">${esc(A.err)}</div>`:'')+`</form>`}
+function kbSrcRender(){const b=$('kbSrc');if(!b)return;const vis=kbVis(),A=KB.add||(KB.loaded&&!vis.length?{url:''}:null);
+ const row=vis.length?`<div class="vsrcon"><span class="vdoc" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg></span><div class="vsrct"><div class="kbsrcs">${vis.map(s=>`<button type="button" class="chip${s.id===KB.cur?' on':''}" data-kbs="${esc(s.id)}" aria-pressed="${s.id===KB.cur}" title="${esc(s.label)}">${esc(s.label)}</button>`).join('')}</div><span class="note">${KB.busy?kT('Menyinkron…','Syncing…'):kbAgo(KB.at)}</span></div><button type="button" class="btn ghost sm" data-kbadd>+ ${kT('Tambah link','Add link')}</button><button type="button" class="btn ghost sm" data-kbdel>${kT('Hapus link ini','Remove this link')}</button></div>`:'';
+ let form='';
+ if(A){const T=kbCat()==='contract'?'Full Contract':'Seasonal';
+  form=`<div class="vsrcin" style="${vis.length?'margin-top:10px':''}"><div><b>${kT('Sinkron otomatis dari Google Sheets','Auto-sync from Google Sheets')} · ${T}</b><span class="note">${kT('Tempel link Google Sheets tracker-mu (dibagikan "Siapa saja yang memiliki link"). Link hanya tersimpan di akunmu.','Paste your tracker’s Google Sheets link (shared as "Anyone with the link"). It is saved to your account only.')}</span></div><form id="kbForm" class="vsrcf" style="flex-wrap:wrap"><input id="kbUrl" type="url" required autocomplete="off" aria-label="${kT('Link Google Sheets','Google Sheets link')}" placeholder="https://docs.google.com/spreadsheets/d/…" value="${esc(A.url||'')}"${A.tabs?' readonly':''}>`+
+  (A.tabs?`<select id="kbTab" aria-label="${kT('Pilih tab','Choose tab')}">${A.tabs.map(t=>`<option${t===A.tab?' selected':''}>${esc(t)}</option>`).join('')}</select><input id="kbLab" maxlength="80" required aria-label="${kT('Nama','Name')}" placeholder="${kT('Nama','Name')}" value="${esc(A.label||'')}"><button class="btn" type="submit"${A.busy?' disabled':''}>${kT('Simpan','Save')}</button>`:`<button class="btn" type="submit"${A.busy?' disabled':''}>${A.busy?kT('Mengecek…','Checking…'):kT('Sambungkan','Connect')}</button>`)+
+  (vis.length||A.tabs?`<button type="button" class="btn ghost" data-kbcancel>${kT('Batal','Cancel')}</button>`:'')+(A.err?`<p class="verr" role="alert" style="flex-basis:100%;margin:0">${esc(A.err)}</p>`:'')+`</form></div>`}
+ b.innerHTML=row+form}
+function kbPill(c,cl){return `<span class="kbpl ${cl}" title="${esc([c.pic,c.st].filter(Boolean).join(' · '))}"><i aria-hidden="true"></i>${esc(c.name)}${c.pic?`<small>${esc(c.pic)}</small>`:''}</span>`}
 function kbRender(){const box=$('kbList');if(!box)return;
- kbPick();kbSrcRender();$('kbTitle').textContent='Project · '+(kbCat()==='contract'?'Full Contract':'Seasonal');const s=kbCur(),D=s&&KB.data[s.id];
- $('kbRef').hidden=!s;$('kbRef').disabled=KB.busy;$('kbRef').textContent=KB.busy?kT('Menyinkron…','Syncing…'):kT('Sinkron','Sync');$('kbAt').textContent=KB.busy||!s?'':kbAgo(KB.at);
- $('kbMain').hidden=!D;
- if(!s){$('kbSum').innerHTML='';$('kbHot').innerHTML='';box.innerHTML=KB.err?`<div class="kberr" role="alert">${esc(KB.err)}</div>`:KB.loaded?`<div class="panel kbemp"><b>${kT('Belum ada link','No links yet')}</b><p class="note" style="margin:6px 0 0">${kT('Tekan "+ Tambah link", lalu tempel link Google Sheets tracker-mu.','Press "+ Add link", then paste your tracker’s Google Sheets link.')}</p></div>`:`<div class="panel kbemp note">${kT('Memuat…','Loading…')}</div>`;return}
- if(!D){$('kbSum').innerHTML='';$('kbHot').innerHTML='';box.innerHTML=KB.err?`<div class="kberr" role="alert">${esc(KB.err)}</div>`:`<div class="panel kbemp note">${kT('Memuat kebutuhan…','Loading needs…')}</div>`;return}
+ kbPick();kbSrcRender();$('kbTitle').textContent='Project · '+(kbCat()==='contract'?'Full Contract':'Seasonal');
+ const s=kbCur(),D=s&&KB.data[s.id];
+ $('kbRef').hidden=!s;$('kbRef').disabled=KB.busy;$('kbRef').textContent=KB.busy?kT('Menyinkron…','Syncing…'):kT('Sinkron','Sync');
+ const none=h=>{$('kbSum').innerHTML='';$('kbHot').innerHTML='';$('kbMode').innerHTML='';box.innerHTML=h};
+ if(!s){none(KB.err?`<div class="kberr" role="alert">${esc(KB.err)}</div>`:'');return}
+ if(!D){none(KB.err?`<div class="kberr" role="alert">${esc(KB.err)}</div>`:`<div class="panel vempty note">${kT('Memuat kandidat…','Loading candidates…')}</div>`);return}
  const hs=D.hotels;if(KB.hotel!=='all'&&!hs.some(h=>h.name===KB.hotel))KB.hotel='all';
- $('kbSum').innerHTML=hs.map(h=>{const s=h.positions.reduce((a,p)=>{const t=kbTot(p);for(const k in t)a[k]=(a[k]||0)+t[k];return a},{});const pc=v=>s.t?(v/s.t*100).toFixed(1):0;
-  return `<button type="button" class="kbk${KB.hotel===h.name?' on':''}" data-kbh="${esc(h.name)}" aria-pressed="${KB.hotel===h.name}"><b>${esc(h.name)}</b><div class="big">${s.o}<small>/${s.t}</small></div><div class="kbbr" aria-hidden="true"><i class="o" style="width:${pc(s.o)}%"></i><i class="w" style="width:${pc(s.w+s.x)}%"></i><i class="n" style="width:${pc(s.n)}%"></i></div><span class="sm2">${s.n?`<em>${kT('Butuh '+s.n+' lagi','Need '+s.n+' more')}</em>`:kT('Lengkap','Complete')}${s.w?' · '+kT(s.w+' menunggu offer',s.w+' awaiting offer'):''}</span></button>`}).join('');
- $('kbHot').innerHTML=[['all',kT('Semua hotel','All hotels')],...hs.map(h=>[h.name,h.name])].map(([v,l])=>`<button type="button" class="chip${KB.hotel===v?' on':''}" data-kbh="${esc(v)}" aria-pressed="${KB.hotel===v}">${esc(l)}</button>`).join('');
+ const sum=ps=>ps.reduce((a,p)=>{const t=kbTot(p);for(const k in t)a[k]=(a[k]||0)+t[k];return a},{o:0,w:0,x:0,n:0,c:0,t:0});
+ const all=sum(hs.flatMap(h=>h.positions)),cand=all.o+all.w+all.x;
+ $('kbSum').innerHTML=[[kT('Kandidat terdaftar','Candidates'),cand],[kT('Sudah dapat offer','Received offer'),all.o],[kT('Menunggu offer','Waiting for offer'),all.w+all.x],[kT('Slot masih kosong','Open slots'),all.n]].map(k=>`<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b></div>`).join('');
+ $('kbMode').innerHTML=[[false,kT('Semua','All')+' · '+hs.reduce((a,h)=>a+h.positions.length,0)],[true,kT('Masih butuh','Needed')+' · '+hs.reduce((a,h)=>a+h.positions.filter(p=>p.open>0).length,0)]].map(([v,l])=>`<button type="button" class="chip${KB.need===v?' on':''}" data-kbmode="${v}" aria-pressed="${KB.need===v}">${l}</button>`).join('');
+ $('kbHot').innerHTML=[['all',kT('Semua hotel','All hotels'),hs.length],...hs.map(h=>[h.name,h.name,sum(h.positions).n])].map(([v,l,n])=>`<button type="button"${KB.hotel===v?' class="on"':''} data-kbh="${esc(v)}" aria-pressed="${KB.hotel===v}">${esc(l)} <small>${v==='all'?n:(n?kT('butuh '+n,'need '+n):'✓')}</small></button>`).join('');
  const q=KB.q.trim().toLowerCase();let any=false;
  const html=hs.filter(h=>KB.hotel==='all'||h.name===KB.hotel).map(h=>{
   let ps=h.positions.map(p=>({p,t:kbTot(p)}));
-  if(q)ps=ps.filter(({p})=>p.pos.toLowerCase().includes(q)||[...p.offer,...p.wait,...p.other,...p.cancel].some(c=>c.name.toLowerCase().includes(q)));
-  if(KB.need)ps=ps.filter(({t})=>t.n>0||t.w>0);
+  if(q&&!h.name.toLowerCase().includes(q))ps=ps.filter(({p})=>p.pos.toLowerCase().includes(q)||[...p.offer,...p.wait,...p.other,...p.cancel].some(c=>c.name.toLowerCase().includes(q)));
+  if(KB.need)ps=ps.filter(({t})=>t.n>0);
   ps.sort((a,b)=>(b.t.n>0)-(a.t.n>0)||b.t.n-a.t.n||a.p.pos.localeCompare(b.p.pos));
-  if(!ps.length)return '';any=true;const need=ps.reduce((a,x)=>a+x.t.n,0);
-  return `<section class="kbh"><h3>${esc(h.name)}<span>${need?kT(need+' slot masih kosong',need+' open slots'):kT('Semua slot terisi','All slots filled')}</span></h3>`+ps.map(({p,t})=>{
-   const key=h.name+'|'+p.pos,pc=v=>t.t?(v/t.t*100).toFixed(1):0;
-   const chip=t.n?`<span class="kbc need">${kT('Butuh '+t.n,'Need '+t.n)}</span>`:t.w?`<span class="kbc wait">${kT(t.w+' menunggu',t.w+' waiting')}</span>`:`<span class="kbc full">${kT('Lengkap','Complete')}</span>`;
-   const cand=(c,cl)=>`<div class="kbcd ${cl}"><i aria-hidden="true"></i><b>${esc(c.name)}</b><span>${[c.pic,c.st].filter(Boolean).map(esc).join(' · ')}</span></div>`;
-   return `<details class="kbp${t.n?'':' done'}" data-k="${esc(key)}"${KB.open.has(key)?' open':''}><summary><div class="pn">${esc(p.pos)}<small>${kT(t.o+' dari '+t.t+' terisi',t.o+' of '+t.t+' filled')}</small></div><div class="kbbr" aria-hidden="true"><i class="o" style="width:${pc(t.o)}%"></i><i class="w" style="width:${pc(t.w+t.x)}%"></i><i class="n" style="width:${pc(t.n)}%"></i></div>${chip}</summary><div class="kbcs">`+
-    Array.from({length:p.open},()=>`<div class="kbcd o"><i aria-hidden="true"></i><b>${kT('Slot kosong, belum ada kandidat','Open slot, no candidate yet')}</b></div>`).join('')+
-    p.wait.map(c=>cand(c,'w')).join('')+p.other.map(c=>cand(c,'x')).join('')+p.offer.map(c=>cand(c,'')).join('')+p.cancel.map(c=>cand(c,'c x')).join('')+`</div></details>`}).join('')+`</section>`}).join('');
- box.innerHTML=(KB.err?`<div class="kberr" role="alert">${esc(KB.err)}</div>`:'')+(any?html:`<div class="panel kbemp"><b>${KB.need&&!q?kT('Semua posisi sudah terisi 🎉','Every position is filled 🎉'):kT('Tidak ada yang cocok','No matches')}</b>${KB.need?`<p class="note" style="margin:6px 0 0">${kT('Matikan "Hanya yang masih butuh" untuk melihat semuanya.','Turn off "Only what is still needed" to see everything.')}</p>`:''}</div>`)}
+  if(!ps.length)return '';any=true;
+  const hs2=sum(h.positions),top=h.positions.filter(p=>p.open>0).sort((a,b)=>b.open-a.open);
+  return `<section class="panel vcountry"><div class="vch"><span class="fl" aria-hidden="true">🏨</span><div class="vchm"><h3>${esc(h.name)}</h3><p class="note">${h.positions.length} ${kT('posisi','positions')} · ${hs2.o} ${kT('sudah offer','with offer')} ${kT('dari','of')} ${hs2.t} ${kT('slot','slots')}${hs2.n?' · '+kT('butuh '+hs2.n+' lagi','need '+hs2.n+' more'):' · '+kT('lengkap','complete')}</p></div></div>`+
+   (top.length?`<p class="vtop"><span>${kT('Paling dibutuhkan','Most needed')}</span>${top.slice(0,4).map(p=>`<b>${esc(p.pos)} <i>${p.open}</i></b>`).join('')}${top.length>4?`<em>+${top.length-4} ${kT('posisi lain','more')}</em>`:''}</p>`:'')+
+   `<div class="vrows">`+ps.map(({p,t})=>`<div class="kbrow${t.n?'':' done'}"><span class="vr1"><b>${esc(p.pos)}</b><small>${kT(t.o+' dari '+t.t+' terisi',t.o+' of '+t.t+' filled')}</small></span><div class="kbcands">`+
+    p.offer.map(c=>kbPill(c,'')).join('')+p.wait.map(c=>kbPill(c,'w')).join('')+p.other.map(c=>kbPill(c,'x')).join('')+(p.open?`<span class="kbpl o"><i aria-hidden="true"></i>${kT('Kosong','Open')}${p.open>1?' ×'+p.open:''}</span>`:'')+p.cancel.map(c=>kbPill(c,'c')).join('')+
+    `</div><span class="vr3">${t.n?`<span class="vtag">${kT('Butuh '+t.n,'Need '+t.n)}</span>`:`<span class="vtag kbok">${kT('Lengkap','Complete')}</span>`}</span></div>`).join('')+`</div></section>`}).join('');
+ box.innerHTML=(KB.err?`<div class="kberr" role="alert">${esc(KB.err)}</div>`:'')+(any?html:`<div class="panel vempty"><b>${KB.need&&!q?kT('Semua posisi sudah terisi 🎉','Every position is filled 🎉'):kT('Tidak ada yang cocok','No matches')}</b>${KB.need?`<p class="note" style="margin:6px 0 0">${kT('Pilih "Semua" untuk melihat semuanya.','Choose "All" to see everything.')}</p>`:''}</div>`)}
 document.addEventListener('click',async e=>{if(typeof view==='undefined'||view!=='kebutuhan'&&view!=='kontrak')return;let b;
  if((b=e.target.closest('[data-kbs]'))){if(KB.cur!==b.dataset.kbs){KB.cur=b.dataset.kbs;KB.hotel='all';KB.err='';if(KB.data[KB.cur])kbRender();else kbLoad(false)}return}
+ if((b=e.target.closest('[data-kbh]'))){KB.hotel=b.dataset.kbh;kbRender();return}
+ if((b=e.target.closest('[data-kbmode]'))){KB.need=b.dataset.kbmode==='true';kbRender();return}
+ if(e.target.closest('#kbRef')){kbLoad(true);return}
  if(e.target.closest('[data-kbadd]')){KB.add={url:''};kbRender();const u=$('kbUrl');if(u)u.focus();return}
  if(e.target.closest('[data-kbcancel]')){KB.add=null;kbRender();return}
  if(e.target.closest('[data-kbdel]')){const s=kbCur();if(!s||!confirm(kT('Hapus link "'+s.label+'" dari akunmu? Sheets aslinya tidak berubah.','Remove the link "'+s.label+'" from your account? The original sheet is not changed.')))return;
   const {error}=await sb.from('demand_sources').delete().eq('id',s.id);if(error){toast(kT('Gagal menghapus','Could not remove'));return}
   KB.srcs=KB.srcs.filter(x=>x.id!==s.id);delete KB.data[s.id];KB.cur=null;kbPick();toast(kT('Link dihapus','Link removed'));if(KB.cur&&!KB.data[KB.cur])kbLoad(false);else kbRender()}});
-document.addEventListener('submit',async e=>{if(e.target.id!=='kbForm')return;e.preventDefault();const A=KB.add;if(!A||A.busy)return;
+document.addEventListener('submit',async e=>{if(e.target.id!=='kbForm')return;e.preventDefault();const A=KB.add||{url:''};if(A.busy)return;KB.add=A;
  if(!A.tabs){const url=$('kbUrl').value.trim(),doc=kbDoc(url);A.url=url;A.err='';
   if(!doc){A.err=kbErr('bad_doc');kbRender();return}
   A.busy=true;kbRender();
@@ -3275,12 +3283,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='kbForm')return;e.
  const {data,error}=await sb.from('demand_sources').insert({user_id:session.user.id,doc_id:A.doc,tab,label,url:A.url.slice(0,500),category:kbCat()}).select().single();
  if(error){A.busy=false;A.err=error.code==='23505'?kT('Link dan tab ini sudah ada di daftarmu.','This link and tab are already in your list.'):kT('Gagal menyimpan link.','Could not save the link.');kbRender();return}
  KB.srcs.push(data);KB.cur=data.id;KB.add=null;KB.hotel='all';toast(kT('Link disimpan','Link saved'));kbLoad(true)});
-document.addEventListener('click',e=>{if(typeof view==='undefined'||view!=='kebutuhan'&&view!=='kontrak')return;let b;
- if((b=e.target.closest('[data-kbh]'))){KB.hotel=KB.hotel===b.dataset.kbh&&b.classList.contains('kbk')?'all':b.dataset.kbh;kbRender();return}
- if(e.target.closest('#kbRef'))kbLoad(true)});
-document.addEventListener('change',e=>{if(e.target.id==='kbNeed'){KB.need=e.target.checked;kbRender()}});
 document.addEventListener('input',e=>{if(e.target.id==='kbQ'){KB.q=e.target.value;kbRender()}});
-document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('kbp')){d.open?KB.open.add(d.dataset.k):KB.open.delete(d.dataset.k)}},true);
 setInterval(()=>{if(typeof view!=='undefined'&&(view==='kebutuhan'||view==='kontrak')&&!document.hidden)kbLoad(false)},5*60e3);
 VIEWS.push('pengguna');
 let lastCm='';
