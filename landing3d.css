@@ -1,0 +1,78 @@
+/* Elite Space landing: 3D scroll story (globe) + 3D tilt-in for the sections below.
+   Without JS or with reduced motion, everything shows as normal stacked content. */
+#landing.x3ok{overflow:clip}
+.x3{position:relative;isolation:isolate;margin-top:clamp(40px,6vw,80px)}
+.x3s{position:relative;padding:0 max(5vw,16px)}
+.x3bg,.x3word,.x3c,.x3pins,.x3dots,.x3i,.x3hint{display:none}
+.x3txt{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.x3ch{border-radius:28px;padding:26px 24px;background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid rgba(255,199,201,.14)}
+.x3ch.c0{grid-column:1/-1;background:none;border:0;padding:0}
+.x3ch h2{font-family:"Plus Jakarta Sans","Manrope",system-ui,sans-serif;font-weight:800;font-size:clamp(30px,4.6vw,58px);line-height:1.02;letter-spacing:-.04em;margin:14px 0 0;color:#fff;max-width:13em}
+.x3ch h2 .g{background:linear-gradient(100deg,#fff,#FFB4B7 50%,#C99A2E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.x3ch .lead{margin-top:16px;color:rgba(255,226,227,.62);max-width:52ch;line-height:1.65}
+.x3num{display:inline-block;padding:0 .12em .06em 0;font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:clamp(40px,5vw,64px);letter-spacing:-.05em;line-height:.95;background:linear-gradient(180deg,#fff 20%,#FFB4B7 60%,#E5484D);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.x3k{display:block;margin-top:10px;font-weight:800;color:#fff;font-size:18px;letter-spacing:-.01em}
+.x3ch small{display:block;margin-top:6px;color:rgba(255,226,227,.6);font-size:13.5px;line-height:1.55;max-width:40ch}
+.x3rg{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.x3rg li{padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,199,201,.16);color:#f1d3d4;font-size:12.5px;font-weight:700;transition:background .35s,border-color .35s,color .35s,transform .35s}
+.x3rg li.on{background:linear-gradient(135deg,#E5484D,#B31F24);border-color:transparent;color:#fff;transform:translateY(-2px)}
+.x3end{margin-top:14px!important;color:#fff;font-weight:700;font-size:15px;line-height:1.5;max-width:34ch}
+.x3 .xsrc{margin-top:14px}
+
+/* ---- animated mode (added by landing3d.js) ---- */
+.x3.on{height:640vh;margin-top:0}
+.x3.on .x3s{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:0}
+.x3.on .x3bg{display:block;position:absolute;inset:0;z-index:-3;pointer-events:none}
+.x3bg i{position:absolute;inset:0;opacity:0;will-change:opacity}
+.x3bg .r{background:radial-gradient(42% 48% at var(--gx,64%) var(--gy,55%),rgba(229,72,77,.30),transparent 72%)}
+.x3bg .y{background:radial-gradient(42% 48% at var(--gx,64%) var(--gy,55%),rgba(201,154,46,.26),transparent 72%)}
+.x3bg .v{background:linear-gradient(180deg,#0A0607 0%,transparent 14%,transparent 86%,#0A0607 100%);opacity:1}
+.x3.on .x3word{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none}
+.x3word span{position:absolute;left:0;top:0;font-family:"Plus Jakarta Sans","Manrope",system-ui,sans-serif;font-weight:800;font-size:200px;line-height:.8;letter-spacing:-.06em;white-space:nowrap;padding:0 .04em;background:linear-gradient(180deg,rgba(255,255,255,.95),#E5484D 55%,#5c0e12);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;will-change:transform,opacity}
+.x3word .w2{background:linear-gradient(180deg,#fff,#E6C06A 50%,#a87a1c);-webkit-background-clip:text;background-clip:text}
+.x3.on .x3c{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.x3.on .x3pins{display:block;position:absolute;inset:0;z-index:4;pointer-events:none}
+.x3pin{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap;opacity:0;will-change:transform,opacity}
+.x3pin::before{content:'';width:8px;height:8px;border-radius:50%;background:#FFB4B7;box-shadow:0 0 0 3px rgba(229,72,77,.35),0 0 14px #E5484D;flex:none}
+.x3pin span{padding:4px 9px;border-radius:999px;background:rgba(20,10,12,.9);border:1px solid rgba(255,199,201,.22);transition:background .3s,border-color .3s}
+.x3pin.l{flex-direction:row-reverse}
+.x3pin.on span{background:linear-gradient(135deg,#E5484D,#B31F24);border-color:transparent}
+.x3pin.hq::before{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 18px #fff}
+.x3.on .x3i{display:flex;position:absolute;left:0;top:0;z-index:1;align-items:center;gap:9px;padding:9px 14px 9px 9px;border-radius:16px;background:linear-gradient(160deg,rgba(40,20,23,.92),rgba(20,10,12,.92));border:1px solid rgba(255,199,201,.2);box-shadow:0 20px 40px -20px #000;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;will-change:transform,opacity}
+.x3i b{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:11px;background:linear-gradient(135deg,#E6C06A,#8a6416);color:#1c1303;flex:none}
+.x3.on .x3txt{position:absolute;z-index:5;left:max(5vw,24px);top:50%;width:min(500px,40vw);display:block;transform:translateY(-50%);perspective:900px;max-width:none;margin:0}
+.x3.on .x3ch{position:absolute;left:0;top:50%;width:100%;background:none;border:0;padding:0;border-radius:0;opacity:0;visibility:hidden;transform-origin:50% 100%;will-change:transform,opacity,filter}
+.x3.on .x3ch.c0{position:absolute}
+.x3.on .x3num{font-size:clamp(76px,10vw,156px)}
+.x3.on .x3k{font-size:clamp(20px,2vw,28px);letter-spacing:-.02em}
+.x3.on .x3ch small{font-size:clamp(14px,1.15vw,16px)}
+.x3.on .x3dots{display:flex;flex-direction:column;gap:8px;position:absolute;right:max(2.4vw,14px);top:50%;transform:translateY(-50%);z-index:5}
+.x3dots i{width:5px;height:5px;border-radius:9px;background:rgba(255,199,201,.3);transition:height .35s,background .35s}
+.x3dots i.on{height:22px;background:#E5484D}
+.x3.on .x3hint{display:flex;align-items:center;gap:10px;margin-top:26px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,226,227,.55)}
+.x3hint i{position:relative;width:22px;height:34px;border-radius:12px;border:1.5px solid rgba(255,199,201,.4);flex:none}
+.x3hint i::after{content:'';position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:3px;background:#E5484D;animation:x3wh 1.8s ease-in-out infinite}
+@keyframes x3wh{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+
+@media(max-width:899px){
+ .x3txt{grid-template-columns:1fr}
+ .x3.on{height:600vh}
+ .x3.on .x3txt{left:20px;right:20px;width:auto;top:auto;bottom:max(5svh,26px);transform:none;height:46%}
+ .x3.on .x3ch{top:auto;bottom:0;transform-origin:50% 100%}
+ .x3.on .x3ch h2{font-size:clamp(30px,8.6vw,44px)}
+ .x3.on .x3ch .lead{font-size:14.5px;line-height:1.55;margin-top:12px}
+ .x3.on .x3num{font-size:clamp(68px,22vw,110px)}
+ .x3.on .x3rg{gap:6px;margin-top:12px}
+ .x3.on .x3rg li{padding:6px 11px;font-size:12px}
+ .x3.on .x3dots{right:10px;top:34%}
+ .x3.on .x3hint{margin-top:18px}
+ .x3pin{font-size:11px}
+ .x3.on .x3i{font-size:12px;padding:7px 11px 7px 7px;border-radius:13px}
+ .x3i b{width:24px;height:24px;font-size:10px}
+}
+@media(max-width:899px) and (max-height:640px){.x3.on .x3ch .lead{display:none}}
+
+/* 3D tilt-in for cards below (JS sets rotate/translate/opacity) */
+#landing .x3d{perspective:1300px}
+#landing .x3d>.rv{opacity:1;transform:none;transition:transform .35s,border-color .35s}
+.x3.on .x3in{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
