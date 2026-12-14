@@ -3867,7 +3867,7 @@ function callPresence(){if(!CALL||!CALL.chan)return;const st=CALL.chan.presenceS
  if(!ids.length&&CALL.everyone&&CALL.state!=='ringing'&&CALL.row.conv_type!=='scr'){callHangup(false,cT('Panggilan selesai','Call ended'));return}
  if(ids.length)CALL.everyone=true;callUI()}
 async function callPeer(uid,offerer){const ice=await callIceServers();if(!CALL||CALL.pcs.has(uid))return;const pc=new RTCPeerConnection({iceServers:ice,bundlePolicy:'max-bundle'});
- const P={pc,uid,stream:new MediaStream(),queue:[],remoteSet:false,cam:CALL.row.video,mic:true};CALL.pcs.set(uid,P);
+ const P={pc,uid,stream:new MediaStream(),queue:[],remoteSet:false,cam:CALL.row.video,mic:true,at:Date.now()};CALL.pcs.set(uid,P);
  pc.onicecandidate=e=>{if(e.candidate)callSend({t:'ice',to:uid,c:e.candidate.toJSON()})};
  pc.ontrack=e=>{if(!P.stream.getTracks().includes(e.track))P.stream.addTrack(e.track);e.track.onunmute=()=>callUI();e.track.onmute=()=>callUI();callUI()};
  pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='connected'){if(CALL&&CALL.state!=='live'){CALL.state='live';CALL.t0=CALL.t0||Date.now();callTick()}if(CALL&&!CALL.ping){const cid=CALL.id;const pg=()=>sb.rpc('call_ping',{p_id:cid}).then(()=>{},()=>{});pg();CALL.ping=setInterval(pg,15000)}callSend({t:'state',to:uid,cam:CALL.cam,mic:CALL.mic})}
@@ -3882,13 +3882,16 @@ async function callSig(p){if(!CALL)return;const t=p.t;
  if(t==='state'){const P=CALL.pcs.get(p.from);if(P){P.cam=!!p.cam;P.mic=p.mic!==false;callUI()}return}
  if(CALL.state==='incoming')return;
  let P=CALL.pcs.get(p.from);
- if(t==='offer'){if(!P){await callPeer(p.from,false);P=CALL&&CALL.pcs.get(p.from)}if(!P)return;
+ /* Kandidat belum tersambung dan minta dikirimi tawaran baru: sambungan ke dia dibuat ulang. */
+ if(t==='hi'){if(callMe()<p.from&&!(P&&(P.pc.connectionState==='connected'||Date.now()-P.at<5000))){callDrop(p.from);callPeer(p.from,true)}return}
+ if(t==='offer'){if(P&&P.remoteSet&&callFp(p.sdp)!==callFp(P.pc.remoteDescription)){callDrop(p.from);P=null}if(!P){await callPeer(p.from,false);P=CALL&&CALL.pcs.get(p.from)}if(!P)return;
   try{await P.pc.setRemoteDescription(p.sdp);P.remoteSet=true;const a=CALL.local.getAudioTracks()[0],v=CALL.local.getVideoTracks()[0];
    for(const tr of P.pc.getTransceivers()){const k=tr.receiver.track&&tr.receiver.track.kind;if(!tr.sender.track&&(k==='audio'||k==='video')){await tr.sender.replaceTrack(k==='audio'?a||null:v||null);tr.direction='sendrecv';try{tr.sender.setStreams&&tr.sender.setStreams(CALL.local)}catch(e){}}}
    const ans=await P.pc.createAnswer();await P.pc.setLocalDescription(ans);callSend({t:'answer',to:p.from,sdp:{type:P.pc.localDescription.type,sdp:P.pc.localDescription.sdp}});for(const c of P.queue.splice(0))try{await P.pc.addIceCandidate(c)}catch(e){}}catch(e){console.warn(e)}return}
  if(!P)return;
  if(t==='answer'){try{await P.pc.setRemoteDescription(p.sdp);P.remoteSet=true;for(const c of P.queue.splice(0))try{await P.pc.addIceCandidate(c)}catch(e){}}catch(e){console.warn(e)}return}
  if(t==='ice'){if(!P.remoteSet){P.queue.push(p.c);return}try{await P.pc.addIceCandidate(p.c)}catch(e){}}}
+const callFp=d=>(String(d&&d.sdp||'').match(/a=fingerprint:\S+ (\S+)/)||[])[1]||'';
 function callDrop(uid){const P=CALL&&CALL.pcs.get(uid);if(!P)return;try{P.pc.close()}catch(e){}CALL.pcs.delete(uid);callUI()}
 /* ---- kontrol ---- */
 function callSenders(kind){return [...CALL.pcs.values()].map(P=>P.pc.getTransceivers().find(tr=>(tr.sender.track&&tr.sender.track.kind===kind)||(tr.receiver.track&&tr.receiver.track.kind===kind))).filter(Boolean).map(tr=>tr.sender)}
@@ -4009,7 +4012,9 @@ async function scrHostStart(id,btn){if(CALL){toast(cT('Kamu masih di panggilan l
  if(error||!data){local.getTracks().forEach(t=>t.stop());toast(cT('Ruangan gagal dibuka.','Could not open the room.'));return}
  const {data:sc}=await sb.from('screenings').select('candidate').eq('id',id).maybeSingle();
  CALL={id:data.id,row:data,title:(sc&&sc.candidate)||cT('Screening','Screening'),video:true,local,pcs:new Map(),mic:true,cam:!!local.getVideoTracks().length,mine:true,state:'connecting',t0:0,peers:{},timer:null,scr:id};
- callUI();CALL.chan=await callJoin(data,false);CALL.wt=setInterval(scrWaitPoll,2500);scrWaitPoll()}
+ callUI();CALL.chan=await callJoin(data,false);CALL.wt=setInterval(scrWaitPoll,2500);scrWaitPoll();
+ /* Ruangan tetap ditandai hidup selama recruiter menunggu, supaya tidak ditutup otomatis sebelum kandidat tersambung. */
+ if(CALL&&CALL.id===data.id&&!CALL.ping){const cid=data.id,pg=()=>sb.rpc('call_ping',{p_id:cid}).then(()=>{},()=>{});CALL.ping=setInterval(pg,15000)}}
 async function scrWaitPoll(){const c=CALL;if(!c||!c.scr)return;c.seen=c.seen||new Set();
  const {data,error}=await sb.rpc('screening_people',{p_id:c.scr});if(CALL!==c)return;
  if(!error){const L=data||[];const before=(c.wl||[]).length;c.wl=L.filter(g=>g.status==='waiting');c.al=L.filter(g=>g.status==='admitted');
