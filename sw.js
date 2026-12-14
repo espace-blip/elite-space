@@ -1,19 +1,32 @@
 // Elite Space service worker: makes the site installable and opens the last loaded version when offline.
 // Pages and scripts are always fetched fresh first (network-first), so updates uploaded to GitHub show up right away.
-const CACHE = 'elite-v72';
+const CACHE = 'elite-v73';
+// Berkas latar virtual (MediaPipe, ±15 MB) disimpan terpisah dan tidak dihapus saat versi situs naik, supaya cukup diunduh sekali
+const MPC = 'elite-mp-1';
+const MP = /^https:\/\/cdn\.jsdelivr\.net\/npm\/@mediapipe\/tasks-vision@1\.4\.0\/|\/vendor\/selfie_segmenter\.tflite$/;
 const SHELL = ['/', '/index.html', '/app.js', '/landing.js', '/motion.js', '/motion.css', '/layout.css', '/landing3d.css', '/landing3d.js','/landingfx.css','/landingfx.js', '/config.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== MPC).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (MP.test(req.url)) {
+    e.respondWith(caches.open(MPC).then(async (c) => {
+      const hit = await c.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone());
+      return res;
+    }));
+    return;
+  }
   // Library & font dari CDN: pakai salinan tersimpan dulu (cepat), lalu perbarui di belakang
   if (CDN.test(req.url)) {
     e.respondWith(caches.open(CACHE).then(async (c) => {
