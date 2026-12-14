@@ -3378,7 +3378,7 @@ document.addEventListener('submit',async e=>{if(e.target.id==='kbRenF'){e.preven
  let tab,label;
  try{const j=await kbCall({action:'tabs',doc});const ok=j.ok&&j.ok.length?j.ok:[];
   if(!ok.length){A.busy=false;A.err=kbErr('empty');kbRender();return}
-  tab=ok.find(t=>/tracker/i.test(t))||ok[0];label=((j.title||'').trim()||tab).slice(0,80)}
+  tab=ok.find(t=>/tracker/i.test(t))||(j.hotel_tabs&&j.hotel_tabs.length>1?'*':ok[0]);label=((j.title||'').trim()||tab).slice(0,80)}
  catch(x){A.busy=false;A.err=kbErr(x&&x.error);kbRender();return}
  if(KB.srcs.some(s=>s.doc_id===doc&&s.tab===tab)){A.busy=false;A.err=kT('Link ini sudah ada di daftarmu.','This link is already in your list.');kbRender();return}
  const {data:{session}}=await sb.auth.getSession();
