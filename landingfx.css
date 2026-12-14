@@ -31,8 +31,8 @@
 .xpj .sy{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:#bbf7d0}
 .xpj .sy::before{content:'';width:8px;height:8px;border-radius:2px;background:#22c55e;box-shadow:0 0 10px #22c55e}
 
-.xapp{display:grid;place-items:center;height:100%}
-.xapp .xph{position:relative;width:min(190px,92%);height:118%;margin-top:22%;border-radius:22px 22px 0 0;border:2px solid rgba(255,199,201,.22);border-bottom:0;background:linear-gradient(180deg,#1c1012,#0d0708);overflow:hidden}
+.xapp{position:relative;height:100%;overflow:hidden;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+.xapp .xph{position:absolute;left:50%;top:12px;bottom:-24px;width:min(190px,92%);transform:translateX(-50%);border-radius:22px 22px 0 0;border:2px solid rgba(255,199,201,.22);border-bottom:0;background:linear-gradient(180deg,#1c1012,#0d0708);overflow:hidden}
 .xapp .xph>i{position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgba(255,255,255,.14)}
 .xapp .xnt{position:absolute;left:8px;right:8px;top:22px;display:grid;gap:2px;padding:8px 10px 8px 34px;border-radius:12px;background:rgba(255,255,255,.1);font-size:10.5px;color:#fde9ea;animation:xfnote 5.2s cubic-bezier(.2,.7,.2,1) infinite}
 .xapp .xnt b{font-size:10px;color:rgba(255,226,227,.6);font-weight:700}
