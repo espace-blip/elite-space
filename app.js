@@ -3802,7 +3802,7 @@ gate();
    Sinyal lewat channel Realtime privat "call:<id>", ICE dari fungsi turn-cred (STUN/TURN Cloudflare).
    Grup memakai mesh: setiap peserta tersambung langsung ke peserta lain (maks. 6 orang). */
 const cT=(id,en)=>LANG==='en'?en:id;
-let CALL=null,CALL_ICE=null,CALL_RING=null;
+let CALL=null,CALL_ICE=null,CALL_RING=null;const CALL_EARLY=new Map();
 const callMe=()=>me&&me.id;
 const callName=uid=>{const c=cardOf(uid)||{};return c.name||cT('Anggota','Member')};
 async function callIceServers(){if(CALL_ICE&&Date.now()-CALL_ICE.t<6*36e5)return CALL_ICE.list;let list=[{urls:['stun:stun.cloudflare.com:3478']}];
@@ -3867,10 +3867,12 @@ function callPresence(){if(!CALL||!CALL.chan)return;const st=CALL.chan.presenceS
  if(!ids.length&&CALL.everyone&&CALL.state!=='ringing'&&CALL.row.conv_type!=='scr'){callHangup(false,cT('Panggilan selesai','Call ended'));return}
  if(ids.length)CALL.everyone=true;callUI()}
 async function callPeer(uid,offerer){const ice=await callIceServers();if(!CALL||CALL.pcs.has(uid))return;const pc=new RTCPeerConnection({iceServers:ice,bundlePolicy:'max-bundle'});
- const P={pc,uid,stream:new MediaStream(),queue:[],remoteSet:false,cam:CALL.row.video,mic:true,at:Date.now()};CALL.pcs.set(uid,P);
+ const P={pc,uid,stream:new MediaStream(),queue:CALL_EARLY.get(uid)||[],remoteSet:false,cam:CALL.row.video,mic:true,at:Date.now()};CALL_EARLY.delete(uid);CALL.pcs.set(uid,P);
+ /* Kalau belum tersambung 9 detik: pihak penawar membuat ulang sambungan, pihak lain meminta tawaran baru. */
+ P.wd=setInterval(()=>{if(!CALL||CALL.pcs.get(uid)!==P){clearInterval(P.wd);return}if(pc.connectionState==='connected'||Date.now()-P.at<9000)return;P.at=Date.now();if(offerer){callDrop(uid);callPeer(uid,true)}else callSend({t:'hi',to:uid})},3000);
  pc.onicecandidate=e=>{if(e.candidate)callSend({t:'ice',to:uid,c:e.candidate.toJSON()})};
  pc.ontrack=e=>{if(!P.stream.getTracks().includes(e.track))P.stream.addTrack(e.track);e.track.onunmute=()=>callUI();e.track.onmute=()=>callUI();callUI()};
- pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='connected'){if(CALL&&CALL.state!=='live'){CALL.state='live';CALL.t0=CALL.t0||Date.now();callTick()}if(CALL&&!CALL.ping){const cid=CALL.id;const pg=()=>sb.rpc('call_ping',{p_id:cid}).then(()=>{},()=>{});pg();CALL.ping=setInterval(pg,15000)}callSend({t:'state',to:uid,cam:CALL.cam,mic:CALL.mic})}
+ pc.onconnectionstatechange=()=>{const s=pc.connectionState;P.at=Date.now();if(s==='connected'){if(CALL&&CALL.state!=='live'){CALL.state='live';CALL.t0=CALL.t0||Date.now();callTick()}if(CALL&&!CALL.ping){const cid=CALL.id;const pg=()=>sb.rpc('call_ping',{p_id:cid}).then(()=>{},()=>{});pg();CALL.ping=setInterval(pg,15000)}callSend({t:'state',to:uid,cam:CALL.cam,mic:CALL.mic})}
   if(s==='failed'&&offerer){pc.restartIce&&pc.restartIce();callOffer(P,true)}callUI()};
  if(offerer){const a=CALL.local.getAudioTracks()[0],v=CALL.local.getVideoTracks()[0];pc.addTransceiver(a||'audio',{direction:'sendrecv',streams:[CALL.local]});pc.addTransceiver(v||'video',{direction:'sendrecv',streams:[CALL.local]});callOffer(P)}
  callUI()}
@@ -3888,8 +3890,8 @@ async function callSig(p){if(!CALL)return;const t=p.t;
   try{await P.pc.setRemoteDescription(p.sdp);P.remoteSet=true;const a=CALL.local.getAudioTracks()[0],v=CALL.local.getVideoTracks()[0];
    for(const tr of P.pc.getTransceivers()){const k=tr.receiver.track&&tr.receiver.track.kind;if(!tr.sender.track&&(k==='audio'||k==='video')){await tr.sender.replaceTrack(k==='audio'?a||null:v||null);tr.direction='sendrecv';try{tr.sender.setStreams&&tr.sender.setStreams(CALL.local)}catch(e){}}}
    const ans=await P.pc.createAnswer();await P.pc.setLocalDescription(ans);callSend({t:'answer',to:p.from,sdp:{type:P.pc.localDescription.type,sdp:P.pc.localDescription.sdp}});for(const c of P.queue.splice(0))try{await P.pc.addIceCandidate(c)}catch(e){}}catch(e){console.warn(e)}return}
- if(!P)return;
- if(t==='answer'){try{await P.pc.setRemoteDescription(p.sdp);P.remoteSet=true;for(const c of P.queue.splice(0))try{await P.pc.addIceCandidate(c)}catch(e){}}catch(e){console.warn(e)}return}
+ if(!P){if(t==='ice'){if(!CALL_EARLY.has(p.from))CALL_EARLY.set(p.from,[]);CALL_EARLY.get(p.from).push(p.c)}return}
+ if(t==='answer'){if(P.pc.signalingState!=='have-local-offer')return;try{await P.pc.setRemoteDescription(p.sdp);P.remoteSet=true;for(const c of P.queue.splice(0))try{await P.pc.addIceCandidate(c)}catch(e){}}catch(e){console.warn(e)}return}
  if(t==='ice'){if(!P.remoteSet){P.queue.push(p.c);return}try{await P.pc.addIceCandidate(p.c)}catch(e){}}}
 const callFp=d=>(String(d&&d.sdp||'').match(/a=fingerprint:\S+ (\S+)/)||[])[1]||'';
 function callDrop(uid){const P=CALL&&CALL.pcs.get(uid);if(!P)return;try{P.pc.close()}catch(e){}CALL.pcs.delete(uid);callUI()}
@@ -3910,7 +3912,7 @@ async function callHangup(missed,msg){if(!CALL)return;const c=CALL;if(c.state===
  const alone=!c.chan||Object.keys(c.chan.presenceState()).filter(k=>k!==callMe()).length===0;
  if(c.mine&&c.state==='ringing'||c.row.conv_type==='dm'||alone)sb.rpc('call_end',{p_id:c.id,p_missed:!!missed}).then(()=>{},()=>{});
  callClose(msg)}
-function callClose(msg){const c=CALL;if(!c)return;if(c.rec)try{scrRecStop(true,c)}catch(e){}CALL=null;callToneStop();clearTimeout(c.noAns);clearInterval(c.poll);clearInterval(c.timer);clearInterval(c.ping);clearInterval(c.qt);clearInterval(c.wt);
+function callClose(msg){const c=CALL;if(!c)return;CALL_EARLY.clear();if(c.rec)try{scrRecStop(true,c)}catch(e){}CALL=null;callToneStop();clearTimeout(c.noAns);clearInterval(c.poll);clearInterval(c.timer);clearInterval(c.ping);clearInterval(c.qt);clearInterval(c.wt);
  for(const P of c.pcs.values())try{P.pc.close()}catch(e){}
  if(c.local)c.local.getTracks().forEach(t=>t.stop());if(c.screen)c.screen.getTracks().forEach(t=>t.stop());
  if(c.chan){try{c.chan.untrack()}catch(e){}setTimeout(()=>{try{sb.removeChannel(c.chan)}catch(e){}},300)}
