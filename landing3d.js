@@ -13,7 +13,7 @@ var eo=function(t){return 1-Math.pow(1-t,3)};
 
 /* ---------- cards below: tilt in from 3D ---------- */
 function tiltCards(){
-  var els=[].slice.call(L.querySelectorAll('#fitur .xb>.xt,#cara .xsteps>.xp,#cara .xq>details'));if(!els.length)return;
+  var els=[].slice.call(L.querySelectorAll('#cara .xsteps>.xp,#cara .xq>details'));if(!els.length)return;
   els.forEach(function(e){e.parentNode.classList.add('x3d')});
   var last=[],queued=false;
   function run(){queued=false;var vh=innerHeight,vw=innerWidth;
