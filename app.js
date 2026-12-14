@@ -3280,6 +3280,7 @@ document.addEventListener('change',async e=>{const s=e.target.closest('select[da
 VIEWS.push('kebutuhan','kontrak');
 const KB={srcs:[],cur:null,data:{},busy:false,err:'',hotel:'all',need:false,q:'',at:0,loaded:false,add:null};
 const kT=(a,b)=>LANG==='en'?b:a;
+const kbOL=()=>kbCat()==='contract'?kT('Sudah offer / berangkat','Offer / departed'):kT('Sudah dapat offer','Received offer');
 const kbTot=p=>({o:p.offer.length,w:p.wait.length,x:p.other.length,n:p.open,c:p.cancel.length,t:p.offer.length+p.wait.length+p.other.length+p.open});
 const kbCat=()=>(typeof view!=='undefined'&&view==='kontrak')?'contract':'seasonal';
 const kbVis=()=>KB.srcs.filter(s=>(s.category||'seasonal')===kbCat());
@@ -3305,7 +3306,9 @@ function kbSrcRender(){const b=$('kbSrc');if(!b)return;const vis=kbVis(),A=KB.ad
   `<button class="btn" type="submit"${A.busy?' disabled':''}>${A.busy?kT('Menyambungkan…','Connecting…'):kT('Sambungkan','Connect')}</button>`+
   (vis.length?`<button type="button" class="btn ghost" data-kbcancel>${kT('Batal','Cancel')}</button>`:'')+(A.err?`<p class="verr" role="alert" style="flex-basis:100%;margin:0">${esc(A.err)}</p>`:'')+`</form></div>`}
  b.innerHTML=row+form}
-function kbPill(c,cl){return `<span class="kbpl ${cl}" title="${esc([c.pic,c.st].filter(Boolean).join(' · '))}"><i aria-hidden="true"></i>${esc(c.name)}${c.pic?`<small>${esc(c.pic)}</small>`:''}</span>`}
+const kbInfo=c=>(c.info||[]).map(([l,v])=>l+': '+v);
+const kbStShow=st=>st&&!/^(received job offer|offer received|waiting job offer|waiting|flew|flown|cancell?ed)$/i.test(st);
+function kbPill(c,cl){return `<span class="kbpl ${cl}" title="${esc([c.pic,c.st,...kbInfo(c)].filter(Boolean).join(' · '))}"><i aria-hidden="true"></i>${esc(c.name)}${c.pic?`<small>${esc(c.pic)}</small>`:''}${kbStShow(c.st)?`<em>${esc(c.st)}</em>`:''}</span>`}
 function kbRender(){const box=$('kbList');if(!box)return;
  kbPick();kbSrcRender();$('kbTitle').textContent='Project · '+(kbCat()==='contract'?'Full Contract':'Seasonal');
  const s=kbCur(),D=s&&KB.data[s.id];
@@ -3316,7 +3319,7 @@ function kbRender(){const box=$('kbList');if(!box)return;
  const hs=D.hotels;if(KB.hotel!=='all'&&!hs.some(h=>h.name===KB.hotel))KB.hotel='all';
  const sum=ps=>ps.reduce((a,p)=>{const t=kbTot(p);for(const k in t)a[k]=(a[k]||0)+t[k];return a},{o:0,w:0,x:0,n:0,c:0,t:0});
  const all=sum(hs.flatMap(h=>h.positions)),cand=all.o+all.w+all.x;
- $('kbSum').innerHTML=[['all',kT('Kandidat terdaftar','Candidates'),cand],['offer',kT('Sudah dapat offer','Received offer'),all.o],['wait',kT('Menunggu offer','Waiting for offer'),all.w+all.x],['open',kT('Slot masih kosong','Open slots'),all.n]].map(k=>`<button type="button" class="kpi kbkp" data-kbd="${k[0]}" aria-haspopup="dialog"><small>${k[1]}</small><b>${k[2]}</b><em>${kT('Lihat daftar','View list')} ›</em></button>`).join('');
+ $('kbSum').innerHTML=[['all',kT('Kandidat terdaftar','Candidates'),cand],['offer',kbOL(),all.o],['wait',kT('Menunggu offer','Waiting for offer'),all.w+all.x],['open',kT('Slot masih kosong','Open slots'),all.n]].map(k=>`<button type="button" class="kpi kbkp" data-kbd="${k[0]}" aria-haspopup="dialog"><small>${k[1]}</small><b>${k[2]}</b><em>${kT('Lihat daftar','View list')} ›</em></button>`).join('');
  $('kbMode').innerHTML=[[false,kT('Semua','All')+' · '+hs.reduce((a,h)=>a+h.positions.length,0)],[true,kT('Masih butuh','Needed')+' · '+hs.reduce((a,h)=>a+h.positions.filter(p=>p.open>0).length,0)]].map(([v,l])=>`<button type="button" class="chip${KB.need===v?' on':''}" data-kbmode="${v}" aria-pressed="${KB.need===v}">${l}</button>`).join('');
  $('kbHot').innerHTML=[['all',kT('Semua hotel','All hotels'),hs.length],...hs.map(h=>[h.name,h.name,sum(h.positions).n])].map(([v,l,n])=>`<button type="button"${KB.hotel===v?' class="on"':''} data-kbh="${esc(v)}" aria-pressed="${KB.hotel===v}">${esc(l)} <small>${v==='all'?n:(n?kT('butuh '+n,'need '+n):'✓')}</small></button>`).join('');
  const q=KB.q.trim().toLowerCase();let any=false;
@@ -3327,7 +3330,7 @@ function kbRender(){const box=$('kbList');if(!box)return;
   ps.sort((a,b)=>(b.t.n>0)-(a.t.n>0)||b.t.n-a.t.n||a.p.pos.localeCompare(b.p.pos));
   if(!ps.length)return '';any=true;
   const hs2=sum(h.positions),top=h.positions.filter(p=>p.open>0).sort((a,b)=>b.open-a.open);
-  return `<section class="panel vcountry"><div class="vch"><span class="fl" aria-hidden="true">🏨</span><div class="vchm"><h3>${esc(h.name)}</h3><p class="note">${h.positions.length} ${kT('posisi','positions')} · ${hs2.t-hs2.n} ${kT('terisi','filled')} ${kT('dari','of')} ${hs2.t} ${kT('slot','slots')}${hs2.o?' · '+hs2.o+' '+kT('sudah offer','with offer'):''}${hs2.n?' · '+kT('butuh '+hs2.n+' lagi','need '+hs2.n+' more'):' · '+kT('lengkap','complete')}</p></div></div>`+
+  return `<section class="panel vcountry"><div class="vch"><span class="fl" aria-hidden="true">🏨</span><div class="vchm"><h3>${esc(h.name)}</h3><p class="note">${h.positions.length} ${kT('posisi','positions')} · ${hs2.t-hs2.n} ${kT('terisi','filled')} ${kT('dari','of')} ${hs2.t} ${kT('slot','slots')}${hs2.o?' · '+hs2.o+' '+(kbCat()==='contract'?kT('offer / berangkat','offer / departed'):kT('sudah offer','with offer')):''}${hs2.n?' · '+kT('butuh '+hs2.n+' lagi','need '+hs2.n+' more'):' · '+kT('lengkap','complete')}</p></div></div>`+
    (top.length?`<p class="vtop"><span>${kT('Paling dibutuhkan','Most needed')}</span>${top.slice(0,4).map(p=>`<b>${esc(p.pos)} <i>${p.open}</i></b>`).join('')}${top.length>4?`<em>+${top.length-4} ${kT('posisi lain','more')}</em>`:''}</p>`:'')+
    `<div class="vrows">`+ps.map(({p,t})=>`<div class="kbrow${t.n?'':' done'}"><span class="vr1"><b>${esc(p.pos)}</b><small>${kT((t.t-t.n)+' dari '+t.t+' terisi',(t.t-t.n)+' of '+t.t+' filled')}</small></span><div class="kbcands">`+
     p.offer.map(c=>kbPill(c,'')).join('')+p.wait.map(c=>kbPill(c,'w')).join('')+p.other.map(c=>kbPill(c,'x')).join('')+(p.open?`<span class="kbpl o"><i aria-hidden="true"></i>${kT('Kosong','Open')}${p.open>1?' ×'+p.open:''}</span>`:'')+p.cancel.map(c=>kbPill(c,'c')).join('')+
@@ -3340,14 +3343,15 @@ function kbDlgRender(){const d=$('kbDlg');if(!d||!d.open||!KB.dlg)return;const s
  const pick={all:p=>[...p.offer.map(c=>[c,'o']),...p.wait.map(c=>[c,'w']),...p.other.map(c=>[c,'x'])],offer:p=>p.offer.map(c=>[c,'o']),wait:p=>[...p.wait.map(c=>[c,'w']),...p.other.map(c=>[c,'x'])],cancel:p=>p.cancel.map(c=>[c,'c']),open:()=>[]};
  const cnt=m=>hs.reduce((a,h)=>a+h.positions.reduce((b,p)=>b+(m==='open'?p.open:pick[m](p).length),0),0);
  const stl={o:kT('Dapat offer','Offer'),w:kT('Menunggu','Waiting'),x:kT('Menunggu','Waiting'),c:kT('Batal','Cancelled')};
- const tabs=Object.keys(KBD_L).map(m=>`<button type="button" class="chip${KB.dlg===m?' on':''}" data-kbdt="${m}" aria-pressed="${KB.dlg===m}">${kT(KBD_L[m][0],KBD_L[m][1])} · ${cnt(m)}</button>`).join('');
+ const lab=m=>m==='offer'?kbOL():kT(KBD_L[m][0],KBD_L[m][1]);
+ const tabs=Object.keys(KBD_L).map(m=>`<button type="button" class="chip${KB.dlg===m?' on':''}" data-kbdt="${m}" aria-pressed="${KB.dlg===m}">${lab(m)} · ${cnt(m)}</button>`).join('');
  let body='';
  for(const h of hs){let rows='',n=0;
   for(const p of h.positions){
    if(KB.dlg==='open'){if(p.open){n+=p.open;rows+=`<div class="kbdr"><span><b>${esc(p.pos)}</b><small>${kT('Belum ada kandidat','No candidate yet')}</small></span><span class="vtag">${kT('Butuh '+p.open,'Need '+p.open)}</span></div>`}continue}
-   for(const [c,k] of pick[KB.dlg](p)){n++;rows+=`<div class="kbdr"><span><b>${esc(c.name)}</b><small>${esc([p.pos,c.pic].filter(Boolean).join(' · '))}</small></span><span class="kbst ${k}">${c.st&&k!=='o'&&k!=='w'?esc(c.st):stl[k]}</span></div>`}}
+   for(const [c,k] of pick[KB.dlg](p)){n++;rows+=`<div class="kbdr"><span><b>${esc(c.name)}</b><small>${esc([p.pos,c.pic,...kbInfo(c)].filter(Boolean).join(' · '))}</small></span><span class="kbst ${k}">${c.st?esc(c.st):stl[k]}</span></div>`}}
   if(n)body+=`<h4 class="kbdh">${esc(h.name)} <small>${n}</small></h4>${rows}`}
- $('kbDlgB').innerHTML=`<div class="vdh"><div><h3>${kT(KBD_L[KB.dlg][0],KBD_L[KB.dlg][1])}</h3><p class="note" style="margin:4px 0 0">${esc(s.label)}${KB.hotel!=='all'?' · '+esc(KB.hotel):''}</p></div><button type="button" class="btn ghost sm x" data-kbx>${kT('Tutup','Close')}</button></div><div class="chips kbdt" role="group">${tabs}</div><div class="kbdl">${body||`<p class="note" style="text-align:center;padding:24px 0">${kT('Tidak ada data.','Nothing here.')}</p>`}</div>`}
+ $('kbDlgB').innerHTML=`<div class="vdh"><div><h3>${lab(KB.dlg)}</h3><p class="note" style="margin:4px 0 0">${esc(s.label)}${KB.hotel!=='all'?' · '+esc(KB.hotel):''}</p></div><button type="button" class="btn ghost sm x" data-kbx>${kT('Tutup','Close')}</button></div><div class="chips kbdt" role="group">${tabs}</div><div class="kbdl">${body||`<p class="note" style="text-align:center;padding:24px 0">${kT('Tidak ada data.','Nothing here.')}</p>`}</div>`}
 document.addEventListener('click',e=>{let b;
  if((b=e.target.closest('[data-kbd]'))){KB.dlg=b.dataset.kbd;const d=$('kbDlg');if(!d.open)d.showModal();kbDlgRender();return}
  if((b=e.target.closest('[data-kbdt]'))){KB.dlg=b.dataset.kbdt;kbDlgRender();return}
