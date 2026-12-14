@@ -14,7 +14,7 @@ async function init(){if(!code)return fail('Link tidak valid','Minta link baru k
  $('nm').value=data.candidate||'';$('form').hidden=false;chk()}
 const chk=()=>{$('go').disabled=!($('nm').value.trim()&&$('cs').checked)};$('nm').oninput=chk;$('cs').onchange=chk;
 $('go').onclick=async()=>{$('go').disabled=true;msg('');
- try{local=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}})}
+ try{local=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}})}
  catch(e){try{local=await navigator.mediaDevices.getUserMedia({audio:true});cam=false}catch(e2){msg('Izinkan akses mikrofon dan kamera di browser, lalu coba lagi.');$('go').disabled=false;return}}
  const {data,error}=await sb.rpc('screening_join',{p_code:code,p_name:$('nm').value.trim(),p_consent:true});
  if(error){msg('Gagal meminta masuk. Coba lagi.');$('go').disabled=false;return}
@@ -55,6 +55,10 @@ function reset(u){const P=pcs.get(u);if(P){try{P.pc.close()}catch(e){}pcs.delete
 /* Kalau belum tersambung beberapa detik, sambungan dibuat ulang (atau recruiter diminta mengirim ulang tawaran). */
 function watch(){if(!room||!chan)return;const st=chan.presenceState();for(const u of Object.keys(st)){if(u===me||pend.has(u))continue;const P=pcs.get(u);if(P&&(P.pc.connectionState==='connected'||Date.now()-P.at<9000))continue;
  if(me<u){reset(u);peer(u,true)}else{if(P)P.at=Date.now();else peer(u,false);send({t:'hi',to:u})}}}
+/* Video lebih jernih: sampai 1080p, 4 Mbps dan 30 fps kalau kamera dan koneksinya kuat. 15 detik pertama gambar dijaga tajam
+   (tidak mulai dari resolusi kecil), setelah itu browser bebas menurunkan resolusi kalau koneksinya melemah. */
+function hq(pc){for(const s of pc.getSenders()){if(!s.track||s.track.kind!=='video')continue;try{const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=4000000;p.encodings[0].maxFramerate=30;p.degradationPreference='maintain-resolution';s.setParameters(p).catch(()=>{})}catch(e){}}
+ setTimeout(()=>{for(const s of pc.getSenders()){if(!s.track||s.track.kind!=='video')continue;try{const p=s.getParameters();p.degradationPreference='balanced';s.setParameters(p).catch(()=>{})}catch(e){}}},15000)}
 const send=p=>chan&&chan.send({type:'broadcast',event:'sig',payload:{...p,from:me}});
 function wait(t){const w=$('wait');if(t){w.textContent=t;w.hidden=false}else w.hidden=true}
 const live=()=>[...pcs.values()].some(P=>P.pc.connectionState==='connected');
@@ -64,7 +68,7 @@ function peer(u,offerer){if(pcs.has(u))return Promise.resolve(pcs.get(u));if(pen
 async function mk(u,offerer){const ch=chan,list=await ice();if(chan!==ch||!room)return null;const pc=new RTCPeerConnection({iceServers:list,bundlePolicy:'max-bundle'});const P={pc,u,queue:early.get(u)||[],remote:false,stream:new MediaStream(),at:Date.now()};early.delete(u);pcs.set(u,P);
  pc.onicecandidate=e=>{if(e.candidate)send({t:'ice',to:u,c:e.candidate.toJSON()})};
  pc.ontrack=e=>{if(!P.stream.getTracks().includes(e.track))P.stream.addTrack(e.track);$('rv').srcObject=P.stream;$('rv').play().catch(()=>{});e.track.onunmute=()=>{if(live())wait()}};
- pc.onconnectionstatechange=()=>{const cs=pc.connectionState;P.at=Date.now();if((cs==='disconnected'||cs==='failed')&&pcs.get(u)===P&&!live())wait('Sambungan ke recruiter terputus, menyambung lagi…');if(cs==='connected'){wait();if(!t0){t0=Date.now();tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000)}send({t:'state',to:u,cam:cam&&!!local.getVideoTracks().length,mic})}}
+ pc.onconnectionstatechange=()=>{const cs=pc.connectionState;P.at=Date.now();if((cs==='disconnected'||cs==='failed')&&pcs.get(u)===P&&!live())wait('Sambungan ke recruiter terputus, menyambung lagi…');if(cs==='connected'){wait();hq(pc);if(!t0){t0=Date.now();tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000)}send({t:'state',to:u,cam:cam&&!!local.getVideoTracks().length,mic})}}
  if(offerer){const a=local.getAudioTracks()[0],v=local.getVideoTracks()[0];pc.addTransceiver(a||'audio',{direction:'sendrecv',streams:[local]});pc.addTransceiver(v||'video',{direction:'sendrecv',streams:[local]});const o=await pc.createOffer();await pc.setLocalDescription(o);send({t:'offer',to:u,sdp:{type:pc.localDescription.type,sdp:pc.localDescription.sdp}})}return P}
 async function answer(P,sdp){try{await P.pc.setRemoteDescription(sdp);P.remote=true;const a=local.getAudioTracks()[0],v=local.getVideoTracks()[0];
   for(const tr of P.pc.getTransceivers()){const k=tr.receiver.track&&tr.receiver.track.kind;if(!tr.sender.track&&(k==='audio'||k==='video')){await tr.sender.replaceTrack(k==='audio'?a||null:v||null);tr.direction='sendrecv'}}
@@ -77,5 +81,7 @@ async function sig(p){const t=p.t;if(t==='msg'){addMsg('Recruiter',p.text,p.at,f
 $('bm').onclick=()=>{mic=!mic;local.getAudioTracks().forEach(t=>t.enabled=mic);$('bm').classList.toggle('off',!mic);send({t:'state',cam:cam,mic})};
 $('bc').onclick=()=>{const v=local.getVideoTracks()[0];if(!v)return;cam=!cam;v.enabled=cam;$('bc').classList.toggle('off',!cam);$('sv').hidden=!cam;send({t:'state',cam,mic})};
 function leave(t){clearInterval(tmr);clearInterval(rpoll);clearInterval(wd);room=null;openChat(false);try{chan&&chan.untrack()}catch(e){}for(const P of pcs.values())try{P.pc.close()}catch(e){}stopMedia();try{sb.removeAllChannels()}catch(e){}$('room').hidden=true;$('c1').hidden=false;$('form').hidden=true;$('ttl').textContent=t||'Kamu sudah keluar';$('sub').textContent='Terima kasih. Kamu boleh menutup halaman ini.'}
+/* Tombol cerahkan: hanya mengubah tampilan video recruiter di layar kamu. */
+{const lt=on=>{$('stage').classList.toggle('lt',on);$('bl').classList.toggle('on',on);$('bl').setAttribute('aria-pressed',String(on));try{localStorage.setItem('es_bright',on?'1':'')}catch(e){}};let on=false;try{on=localStorage.getItem('es_bright')==='1'}catch(e){}lt(on);$('bl').onclick=()=>lt(!$('stage').classList.contains('lt'))}
 $('be').onclick=()=>leave();addEventListener('beforeunload',()=>{try{chan&&chan.untrack()}catch(e){}});
 init()})();
