@@ -55,31 +55,63 @@ function reset(u){const P=pcs.get(u);if(P){try{P.pc.close()}catch(e){}pcs.delete
 /* Kalau belum tersambung beberapa detik, sambungan dibuat ulang (atau recruiter diminta mengirim ulang tawaran). */
 function watch(){if(!room||!chan)return;const st=chan.presenceState();for(const u of Object.keys(st)){if(u===me||pend.has(u))continue;const P=pcs.get(u);if(P&&(P.pc.connectionState==='connected'||Date.now()-P.at<9000))continue;
  if(me<u){reset(u);peer(u,true)}else{if(P)P.at=Date.now();else peer(u,false);send({t:'hi',to:u})}}}
-/* Filter wajah untuk video yang DIKIRIM (mirip "touch up" di Zoom): kamera digambar ulang lewat GPU (WebGL),
-   kulit dan bintik noise dihaluskan tipis tanpa mengaburkan tepi (mata, rambut), bagian gelap diangkat, warna sedikit dihidupkan,
-   lalu hasilnya yang dikirim ke lawan bicara. Di HP dibatasi 720p supaya tetap lancar. Mengembalikan null kalau browser tidak mendukung.
-   Kalau perangkat terlalu lambat (gambar hasil filter di bawah 15 per detik selama 4 detik), onSlow dipanggil supaya kamera asli dipakai lagi. */
-function vidLight(src,onSlow){try{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=new MediaStream([src]);v.play().catch(()=>{});
+/* Filter wajah dan latar virtual untuk video yang DIKIRIM (mirip "touch up" dan "virtual background" di Zoom): kamera digambar ulang lewat GPU (WebGL).
+   Filter wajah: kulit dan bintik noise dihaluskan tipis tanpa mengaburkan tepi, bagian gelap diangkat, warna sedikit dihidupkan.
+   Latar: orang dipisahkan dari latar oleh model MediaPipe "selfie segmenter" (dimuat hanya saat latar dipakai), lalu latar diganti blur atau gambar.
+   o = {lt: filter wajah nyala?, bg: null | 'blur' | gambar/canvas, onBgErr: dipanggil kalau latar tidak bisa dimuat}. set(o) mengganti pilihan tanpa membuat ulang.
+   Di HP dibatasi 1280 px supaya tetap lancar. Mengembalikan null kalau browser tidak mendukung.
+   Kalau perangkat terlalu lambat (gambar hasil di bawah 15 per detik selama 4 detik), onSlow dipanggil supaya kamera asli dipakai lagi. */
+let MP_SEG=null,MP_TS=0;
+function mpSeg(){return MP_SEG=MP_SEG||(async()=>{const base=window.MP_BASE||'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0';const m=await import(base+'/vision_bundle.mjs');const fs=await m.FilesetResolver.forVisionTasks(base+'/wasm');
+ const mk=d=>m.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:window.MP_MODEL||'/vendor/selfie_segmenter.tflite',delegate:d},runningMode:'VIDEO',outputConfidenceMasks:true,outputCategoryMask:false});
+ try{return await mk('GPU')}catch(e){return await mk('CPU')}})().catch(e=>{MP_SEG=null;throw e})}
+function vidLight(src,onSlow,o){try{o=o||{lt:true};const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=new MediaStream([src]);v.play().catch(()=>{});
  const cv=document.createElement('canvas');const gl=cv.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:false});if(!gl||!cv.captureStream)return null;
- const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};const pr=gl.createProgram();
- gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 t;void main(){t=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
- gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 t;uniform sampler2D s;uniform vec2 px;void main(){vec3 c0=texture2D(s,t).rgb;vec3 sm=c0;float ws=1.;for(int i=0;i<8;i++){float a=float(i)*.7854;vec3 c=texture2D(s,t+vec2(cos(a),sin(a))*px*3.).rgb;vec3 d=c-c0;float w=exp(-dot(d,d)*80.);sm+=c*w;ws+=w;}vec3 c=mix(c0,sm/ws,.55);c=pow(max(c,0.),vec3(.88))*1.1;c=(c-.5)*1.06+.5;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.1);gl_FragColor=vec4(clamp(c,0.,1.),1.);}'));
- gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);const upx=gl.getUniformLocation(pr,'px');
- const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
- const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,x])=>gl.texParameteri(gl.TEXTURE_2D,k,x));
- const mx=matchMedia('(pointer:coarse)').matches?1280:1920;let dead=false,n=0,bad=0;
- const draw=()=>{if(dead)return;const w=v.videoWidth,h=v.videoHeight;if(w&&h&&v.readyState>=2){const k=Math.min(1,mx/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gl.viewport(0,0,W,H);gl.uniform2f(upx,1/w,1/h)}
-   try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);n++}catch(e){}}
+ const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x};const VS='attribute vec2 p;varying vec2 t;void main(){t=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+ const prog=fs=>{const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(pr,0,'p');gl.linkProgram(pr);return gl.getProgramParameter(pr,gl.LINK_STATUS)?pr:null};
+ const pr=prog('precision mediump float;varying vec2 t;uniform sampler2D s,m,b,k;uniform vec2 px,mp;uniform float lt,md;void main(){vec3 c0=texture2D(s,t).rgb;vec3 c=c0;'
+  +'if(lt>.5){vec3 sm=c0;float ws=1.;for(int i=0;i<8;i++){float a=float(i)*.7854;vec3 q=texture2D(s,t+vec2(cos(a),sin(a))*px*3.).rgb;vec3 d=q-c0;float w=exp(-dot(d,d)*80.);sm+=q*w;ws+=w;}c=mix(c0,sm/ws,.55);c=pow(max(c,0.),vec3(.88))*1.1;c=(c-.5)*1.06+.5;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.1);}'
+  +'if(md>.5){float a=texture2D(m,t).r*.4+(texture2D(m,t+vec2(mp.x,0.)).r+texture2D(m,t-vec2(mp.x,0.)).r+texture2D(m,t+vec2(0.,mp.y)).r+texture2D(m,t-vec2(0.,mp.y)).r)*.15;a=smoothstep(.35,.75,a);vec3 g=md<1.5?texture2D(k,t).rgb:texture2D(b,t).rgb;c=mix(g,clamp(c,0.,1.),a);}'
+  +'gl_FragColor=vec4(clamp(c,0.,1.),1.);}');
+ const bp=prog('precision mediump float;varying vec2 t;uniform sampler2D s;uniform vec2 d;void main(){vec3 c=texture2D(s,t).rgb*.25;c+=(texture2D(s,t+vec2(d.x,0.)).rgb+texture2D(s,t-vec2(d.x,0.)).rgb+texture2D(s,t+vec2(0.,d.y)).rgb+texture2D(s,t-vec2(0.,d.y)).rgb)*.125;c+=(texture2D(s,t+d).rgb+texture2D(s,t-d).rgb+texture2D(s,t+vec2(d.x,-d.y)).rgb+texture2D(s,t-vec2(d.x,-d.y)).rgb)*.0625;gl_FragColor=vec4(c,1.);}');
+ if(!pr)return null;const U=(p,n)=>gl.getUniformLocation(p,n);gl.useProgram(pr);gl.uniform1i(U(pr,'s'),0);gl.uniform1i(U(pr,'m'),1);gl.uniform1i(U(pr,'b'),2);gl.uniform1i(U(pr,'k'),3);
+ const upx=U(pr,'px'),ump=U(pr,'mp'),ult=U(pr,'lt'),umd=U(pr,'md');if(bp){gl.useProgram(bp);gl.uniform1i(U(bp,'s'),0)}const ud=bp&&U(bp,'d');
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ const tex=u=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,x);[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,y])=>gl.texParameteri(gl.TEXTURE_2D,k,y));gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array(3));return x};
+ const tx=tex(0),tm=tex(1),tb=tex(2);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+ /* blur latar: kamera diperkecil 1/14 lalu dikaburkan bolak-balik di dua tekstur kecil */
+ const fb=[0,1].map(()=>{const t=tex(3),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return {t,f}});gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ const coarse=matchMedia('(pointer:coarse)').matches,mx=coarse?1280:1920;let dead=false,n=0,bad=0,fr=0,lt=o.lt!==false,bg=o.bg||null,seg=null,segErr=false,mb=null,mw=0,mh=0,bw=0,bh=0,bgDirty=true;
+ const bgPaint=()=>{bgDirty=false;if(!bg||bg==='blur'||!cv.width)return;const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');const iw=bg.naturalWidth||bg.videoWidth||bg.width,ih=bg.naturalHeight||bg.videoHeight||bg.height;if(!iw||!ih)return;const k=Math.max(c.width/iw,c.height/ih);x.drawImage(bg,(c.width-iw*k)/2,(c.height-ih*k)/2,iw*k,ih*k);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tb);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,c)};
+ const segLoad=()=>{if(seg||segErr||!bg)return;mpSeg().then(s=>{seg=s},e=>{segErr=true;o.onBgErr&&o.onBgErr(e)})};segLoad();
+ const draw=()=>{if(dead)return;const w=v.videoWidth,h=v.videoHeight;if(w&&h&&v.readyState>=2){const k=Math.min(1,mx/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;bgDirty=true;bw=Math.max(16,Math.round(W/14));bh=Math.max(16,Math.round(H/14));fb.forEach(F=>{gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,F.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,bw,bh,0,gl.RGB,gl.UNSIGNED_BYTE,null)})}
+   try{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);
+    let md=0;if(bg&&seg){md=bg==='blur'?1:2;
+     /* di HP orangnya dipisahkan tiap 2 gambar saja, hasil sebelumnya dipakai di sela-selanya */
+     if(!mb||!coarse||(fr++&1)===0){let ts=performance.now();if(ts<=MP_TS)ts=MP_TS+.01;MP_TS=ts;const r=seg.segmentForVideo(v,ts);const q=r&&r.confidenceMasks&&r.confidenceMasks[0];
+      if(q){const f=q.getAsFloat32Array(),qw=q.width,qh=q.height;if(!mb||mw!==qw||mh!==qh){mb=new Uint8Array(qw*qh);mw=qw;mh=qh;for(let i=0;i<f.length;i++)mb[i]=f[i]*255}else for(let i=0;i<f.length;i++)mb[i]=mb[i]*.35+f[i]*165.75;
+       gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tm);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,mw,mh,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,mb)}
+      if(r&&r.confidenceMasks)r.confidenceMasks.forEach(z=>z.close&&z.close());if(r&&r.close)r.close()}
+     if(!mb)md=0;if(md===2&&bgDirty)bgPaint();
+     if(md===1&&bp){gl.useProgram(bp);gl.viewport(0,0,bw,bh);let srcT=tx,su=0;for(let p=0;p<5;p++){const F=fb[p&1];gl.bindFramebuffer(gl.FRAMEBUFFER,F.f);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,srcT);gl.uniform2f(ud,p?2/bw:1/bw,p?2/bh:1/bh);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);srcT=F.t}
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,fb[0].t)}}
+    gl.useProgram(pr);gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(upx,1/w,1/h);gl.uniform2f(ump,mw?1.5/mw:0,mh?1.5/mh:0);gl.uniform1f(ult,lt?1:0);gl.uniform1f(umd,md);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);n++}catch(e){}}
   if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(draw);else setTimeout(draw,33)};
  const chk=setInterval(()=>{if(dead){clearInterval(chk);return}const r=n/2;n=0;if(document.hidden||!v.videoWidth||!src.enabled||src.muted||src.readyState!=='live'){bad=0;return}const sf=(src.getSettings&&src.getSettings().frameRate)||30;if(r<Math.min(15,sf*.6))bad++;else bad=0;if(bad>=2){clearInterval(chk);onSlow&&onSlow()}},2000);
  cv.width=2;cv.height=2;const out=cv.captureStream(30).getVideoTracks()[0];if(!out)return null;draw();
- return {track:out,src,stop(){dead=true;try{out.stop()}catch(e){}v.srcObject=null}}}catch(e){return null}}
+ return {track:out,src,get bgReady(){return !!(seg&&mb)},set(p){if('lt'in p)lt=!!p.lt;if('bg'in p&&(p.bg||null)!==bg){bg=p.bg||null;bgDirty=true;mb=null;segLoad()}},stop(){dead=true;try{out.stop()}catch(e){}v.srcObject=null}}}catch(e){return null}}
 let LT=null,ltSlow=false;const ltOn=()=>{try{return localStorage.getItem('es_bright')==='1'}catch(e){return false}};
 function ltEnsure(){const raw=local&&local.getVideoTracks()[0];const want=!!raw&&ltOn()&&!ltSlow;if(LT&&(!want||LT.src!==raw||raw.readyState==='ended')){const o=LT;LT=null;setTimeout(()=>o.stop(),800)}if(want&&!LT){LT=vidLight(raw,()=>{ltSlow=true;ltApply();addMsg('Elite','Filter wajah dimatikan karena HP/laptop ini kurang kuat. Video tetap jalan normal.',Date.now(),false)});if(LT)LT.track.enabled=cam}}
 function outV(){ltEnsure();const raw=local&&local.getVideoTracks()[0]||null;return raw&&LT&&!document.hidden?LT.track:raw}
 function ltApply(){const v=outV();for(const P of pcs.values())for(const tr of P.pc.getTransceivers()){const k=(tr.sender.track&&tr.sender.track.kind)||(tr.receiver.track&&tr.receiver.track.kind);if(k==='video'&&tr.sender.track!==v)tr.sender.replaceTrack(v).catch(()=>{})}
  const sv=$('sv');if(sv){const ms=LT?(LT.ms=LT.ms||new MediaStream([LT.track])):local;if(sv.srcObject!==ms){sv.srcObject=ms;sv.play().catch(()=>{})}}}
 document.addEventListener('visibilitychange',ltApply);
+/* klik atau ketuk 2x video sendiri: tukar posisi dengan video recruiter */
+{let swT=0;const swap=()=>{const t=Date.now();if(t-swT<450)return;swT=t;$('stage').classList.toggle('swap')};
+ const tgt=e=>{const st=$('stage');return e.target.id===(st.classList.contains('swap')?'rv':'sv')};
+ $('stage').addEventListener('dblclick',e=>{if(tgt(e))swap()});
+ let tp=0,dx=0,dy=0;$('stage').addEventListener('pointerdown',e=>{dx=e.clientX;dy=e.clientY});
+ $('stage').addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||!tgt(e))return;if(Math.hypot(e.clientX-dx,e.clientY-dy)>10){tp=0;return}const t=Date.now();if(t-tp<350){tp=0;swap()}else tp=t})}
 /* Video lebih jernih: sampai 1080p, 4 Mbps dan 30 fps kalau kamera dan koneksinya kuat. 15 detik pertama gambar dijaga tajam
    (tidak mulai dari resolusi kecil), setelah itu browser bebas menurunkan resolusi kalau koneksinya melemah. */
 function hq(pc){for(const s of pc.getSenders()){if(!s.track||s.track.kind!=='video')continue;try{const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=4000000;p.encodings[0].maxFramerate=30;p.degradationPreference='maintain-resolution';s.setParameters(p).catch(()=>{})}catch(e){}}
