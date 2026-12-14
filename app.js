@@ -3380,7 +3380,7 @@ document.addEventListener('submit',async e=>{if(e.target.id==='kbRenF'){e.preven
   if(!ok.length){A.busy=false;A.err=kbErr('empty');kbRender();return}
   tab=ok.find(t=>/tracker/i.test(t))||(j.hotel_tabs&&j.hotel_tabs.length>1?'*':ok[0]);label=((j.title||'').trim()||(tab==='*'?j.hotel_tabs.map(t=>t.trim()).join(', '):tab)).slice(0,80)}
  catch(x){A.busy=false;A.err=kbErr(x&&x.error);kbRender();return}
- if(KB.srcs.some(s=>s.doc_id===doc&&s.tab===tab)){A.busy=false;A.err=kT('Link ini sudah ada di daftarmu.','This link is already in your list.');kbRender();return}
+ if(kbVis().some(s=>s.doc_id===doc&&s.tab===tab)){A.busy=false;A.err=kT('Link ini sudah ada di daftarmu.','This link is already in your list.');kbRender();return}
  const {data:{session}}=await sb.auth.getSession();
  const {data,error}=await sb.from('demand_sources').insert({user_id:session.user.id,doc_id:doc,tab,label,url:url.slice(0,500),category:kbCat()}).select().single();
  if(error){A.busy=false;A.err=error.code==='23505'?kT('Link ini sudah ada di daftarmu.','This link is already in your list.'):kT('Gagal menyimpan link.','Could not save the link.');kbRender();return}
