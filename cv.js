@@ -1,6 +1,6 @@
-// Form CV kandidat (cv.html#<token>): the candidate fills it, the CV is made in Elite's template on the recruiter's side.
+// Form CV kandidat (elitespace.id/cv#<code>): the candidate fills it, the CV is made in Elite's template on the recruiter's side.
 // Everything goes through the edge function "cv" with the secret token; uploads use one-time signed upload links.
-import { buildView, cleanData, missingFields, ageOn } from './cvformat.js?v=202612151445';
+import { buildView, cleanData, missingFields, ageOn } from './cvformat.js?v=202612151545';
 
 const $ = (i) => document.getElementById(i);
 const CFG = window.PLANNER_CONFIG || {};
@@ -281,7 +281,7 @@ async function submit() {
 
 /* ---------- start ---------- */
 async function init() {
-  if (!/^[a-f0-9]{64}$/.test(token)) return stateMsg('Link tidak valid', 'Minta link baru ke recruiter Elite.');
+  if (!/^([a-f0-9]{64}|[2-9a-hjkmnp-z]{12})$/.test(token)) return stateMsg('Link tidak valid', 'Minta link baru ke recruiter Elite.');
   let info;
   try { info = await call('info'); }
   catch (e) { return stateMsg(e.message === 'not_found' ? 'Link tidak ditemukan' : 'Belum bisa memuat form', e.message === 'not_found' ? 'Minta link baru ke recruiter Elite.' : 'Cek internet kamu lalu muat ulang halaman ini.'); }
@@ -292,7 +292,9 @@ async function init() {
   if (!d.department && info.department) d.department = info.department;
   if (!d.position && info.position) d.position = info.position;
   if (!d.name && info.candidate) d.name = info.candidate;
+  if (info.field) d.field = info.field; // the recruiter's field: already chosen, not changeable
   fill(d);
+  if (info.field) F.querySelectorAll('input[name="field"]').forEach((el) => { el.disabled = el.value !== info.field; if (el.disabled) el.closest('label').style.display = 'none'; });
   files = (info.files || []).filter((f) => f.url).map((f) => ({ ...f }));
   thumbs(); refresh();
   F.hidden = false; $('foot').hidden = false;
