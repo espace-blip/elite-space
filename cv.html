@@ -23,19 +23,20 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
 .rad{display:flex;gap:8px}.rad label{flex:1;border:1px solid #E2D3D2;border-radius:12px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:600;cursor:pointer}.rad input{accent-color:#B5524F}
 .item{border:1px solid #EFE3E2;border-radius:14px;padding:14px 12px;margin:10px 0;position:relative;background:#FFFDFD}
 .item .no{font-size:12.5px;font-weight:800;color:#B5524F;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em}
-.del{position:absolute;top:8px;right:8px;border:0;background:#F4E7E6;color:#7A3F3D;border-radius:999px;height:30px;padding:0 12px;font:700 12.5px inherit;cursor:pointer}
-.add{width:100%;height:46px;border-radius:12px;border:1.5px dashed #D58683;background:#FFF8F7;color:#A2413E;font:800 14.5px inherit;cursor:pointer}
+.del{position:absolute;top:8px;right:8px;border:0;background:#F4E7E6;color:#7A3F3D;border-radius:999px;height:30px;padding:0 12px;font:700 12.5px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
+.duty{display:flex;align-items:center;gap:8px;margin-bottom:8px}.duty .n{flex:0 0 22px;text-align:right;font-weight:800;color:#A2413E;font-size:14px}.duty input{flex:1}.duty .dx{flex:0 0 38px;height:38px;border:0;border-radius:999px;background:#F4E7E6;color:#7A3F3D;font:700 18px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}.add-duty{height:42px;font-size:14px}
+.add{width:100%;height:46px;border-radius:12px;border:1.5px dashed #D58683;background:#FFF8F7;color:#A2413E;font:800 14.5px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
 .pv{margin:10px 0 0;border-left:3px solid #E9B7B5;background:#FBF6F6;padding:8px 10px;border-radius:0 10px 10px 0;font-family:"Times New Roman",Times,serif;font-size:14.5px;line-height:1.35;color:#111}
-.pv .lbl{font-family:"Plus Jakarta Sans",sans-serif;font-size:11px;font-weight:800;color:#A08486;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}.pv b{font-weight:700}.pv em{font-style:italic}.pv ul{margin:4px 0 0 18px;padding:0}
+.pv .lbl{font-family:"Plus Jakarta Sans",sans-serif;font-size:11px;font-weight:800;color:#A08486;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}.pv b{font-weight:700}.pv em{font-style:italic}.pv ul{margin:0 0 0 18px;padding:0;text-align:justify}
 .up{margin:12px 0 0}.up h3{font-size:14.5px;margin:0 0 2px}.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .th{position:relative;width:86px;height:110px;border-radius:10px;overflow:hidden;background:#eee;border:1px solid #E2D3D2}.th img{width:100%;height:100%;object-fit:cover}.th.food{width:87px;height:116px}
 .th button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;cursor:pointer}
 .th .bz{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.75);font-size:12px;font-weight:700}
-.pick{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;background:#2B1B1C;color:#fff;font:700 14px inherit;cursor:pointer}.pick input{display:none}
+.pick{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;background:#2B1B1C;color:#fff;font:700 14px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}.pick input{display:none}
 .warn{background:#FFF4E0;border:1px solid #F3D9A4;color:#6B4A00;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:8px 0}
 .foot{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid #EADBDA;padding:10px 14px max(10px,env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
 .foot div{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}.foot span{flex:1;font-size:12.5px;color:#7A6466}
-.send{height:48px;padding:0 26px;border:0;border-radius:999px;background:linear-gradient(135deg,#D58683,#B5524F);color:#fff;font:800 15.5px inherit;cursor:pointer}.send:disabled{opacity:.55;cursor:default}
+.send{height:48px;padding:0 26px;border:0;border-radius:999px;background:linear-gradient(135deg,#D58683,#B5524F);color:#fff;font:800 15.5px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}.send:disabled{opacity:.55;cursor:default}
 .miss{background:#FFF5F4;border:1px solid #F2C9C5;color:#8A2A22;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:0 0 14px}.miss ul{margin:4px 0 0 18px;padding:0}
 .done{text-align:center;padding:40px 18px}.done h1{font-size:22px;margin:8px 0}.done p{color:#7A6466}
 [hidden]{display:none!important}
@@ -126,7 +127,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
  <div><label class="f">Jumlah tamu per hari</label><div class="row"><input type="number" data-k="guests_min" inputmode="numeric" min="1" placeholder="Dari (200)"><input type="number" data-k="guests_max" inputmode="numeric" min="1" placeholder="Sampai (400)"></div></div>
  <div><label class="f">Posisi <b>*</b></label><input type="text" data-k="position" maxlength="80" placeholder="Contoh: Waitress"></div>
  <div class="full kit" hidden><label class="f">Cuisine (jenis masakan)</label><input type="text" data-k="cuisine" list="dl-cuisine" maxlength="120" placeholder="Contoh: International & Asian"></div>
- <div class="full"><label class="f">Job description <b>*</b></label><textarea data-k="duties" maxlength="3000" placeholder="Tulis singkat, satu tugas per baris. Contoh:&#10;sambut tamu dan antar ke meja&#10;jelasin menu, terima pesanan&#10;siapin meja sebelum restoran buka"></textarea></div>
+ <div class="full"><label class="f">Job description <b>*</b></label><p class="hint">Satu tugas per kotak, tulis singkat saja. Tekan <b>+ Tambah tugas</b> untuk menambah. Nanti dirapikan otomatis ke bahasa Inggris.</p><div class="duties"></div><button type="button" class="add add-duty">+ Tambah tugas</button></div>
 </div><div class="pv"></div></div></template>
 
 <datalist id="dl-pos"><option>Waiter</option><option>Waitress</option><option>Bartender</option><option>Barista</option><option>Host / Hostess</option><option>Housekeeper</option><option>Room Attendant</option><option>Public Area Attendant</option><option>Laundry Attendant</option><option>Front Desk Agent</option><option>Guest Service Agent</option><option>Bellboy</option><option>Spa Therapist</option></datalist>
@@ -135,4 +136,4 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-<script type="module" src="cv.js?v=202612150900"></script></body></html>
+<script type="module" src="cv.js?v=202612151000"></script></body></html>

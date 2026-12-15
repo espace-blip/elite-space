@@ -58,8 +58,9 @@ export function textsToTranslate(d) {
   });
   return o;
 }
+/** Duties come as a list (one box per duty in the form); older saves held one text with a duty per line. */
 export function dutyLines(t) {
-  return String(t || '').split(/\r?\n/).map((x) => x.replace(/^\s*(?:[-•*·▪●]|\d+[.)])\s*/, '').trim()).filter(Boolean).slice(0, 40);
+  return (Array.isArray(t) ? t.map((x) => String(x == null ? '' : x)) : String(t || '').split(/\r?\n/)).map((x) => x.replace(/^\s*(?:[-•*·▪●]|\d+[.)])\s*/, '').trim()).filter(Boolean).slice(0, 40);
 }
 
 /** Builds what the CV shows. en = translations from textsToTranslate (same keys); missing keys fall back to what the candidate typed. */
@@ -97,7 +98,7 @@ export function buildView(d, en = {}, now = new Date()) {
     const lines = [];
     const info = T(`w${i}_info`, x.info); if (info) lines.push(`Company Info – ${info}`);
     const g1 = num(x.guests_min), g2 = num(x.guests_max);
-    if (g1 || g2) lines.push(`Total Guests/Day – Approximately ${g1 && g2 && g1 !== g2 ? `${Math.min(g1, g2)}–${Math.max(g1, g2)}` : (g1 || g2)} Guests/day`);
+    if (g1 || g2) lines.push(`Total Guests/Day – Approximately ${g1 && g2 && g1 !== g2 ? `${Math.min(g1, g2)}–${Math.max(g1, g2)}` : (g1 || g2)} guests/day`);
     if (kitchen) { const c = T(`w${i}_cuisine`, x.cuisine); if (c) lines.push(`Cuisine – ${c}`); }
     const pos = T(`w${i}_position`, x.position); if (pos) lines.push(`Position – ${titleCase(pos)}`);
     const tr = en && Array.isArray(en[`w${i}_duties`]) ? en[`w${i}_duties`].map(s).filter(Boolean) : null;
@@ -149,7 +150,7 @@ export function cleanData(d) {
       company: str(w && w.company, 120), country: str(w && w.country, 60), start: ym(w && w.start), end: ym(w && w.end), present: !!(w && w.present),
       info: str(w && w.info, 200), guests_min: int(w && w.guests_min, 100000), guests_max: int(w && w.guests_max, 100000),
       cuisine: str(w && w.cuisine, 120), position: str(w && w.position, 80),
-      duties: String((w && w.duties) || '').slice(0, 3000),
+      duties: Array.isArray(w && w.duties) ? w.duties.slice(0, 40).map((x) => String(x == null ? '' : x).replace(/\s+/g, ' ').slice(0, 400)) : String((w && w.duties) || '').slice(0, 3000),
     })),
   };
 }
