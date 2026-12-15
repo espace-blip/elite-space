@@ -1,6 +1,6 @@
 // Form CV kandidat (elitespace.id/cv#<code>): the candidate fills it, the CV is made in Elite's template on the recruiter's side.
 // Everything goes through the edge function "cv" with the secret token; uploads use one-time signed upload links.
-import { buildView, cleanData, missingFields, ageOn } from './cvformat.js?v=202612151700';
+import { buildView, cleanData, missingFields, ageOn } from './cvformat.js?v=202612151715';
 
 const $ = (i) => document.getElementById(i);
 const CFG = window.PLANNER_CONFIG || {};

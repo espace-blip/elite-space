@@ -4122,16 +4122,16 @@ function ckFormSetup(){const w=$('ckFieldW'),own=ckOwn();if(!w)return;w.hidden=!
 async function ckLoad(){const box=$('ckList');if(!box||!sb)return;ckFormSetup();if(!CK.rows.length)box.innerHTML='<p class="note">'+cT('Memuat…','Loading…')+'</p>';
  const {data,error}=await sb.from('cv_requests').select('id,code,token,created_by,candidate,position,department,division,status,expires_at,submitted_at,created_at,drive_synced_at,drive_error').order('created_at',{ascending:false}).limit(500);
  if(error){box.innerHTML='<p class="note">'+cT('Gagal memuat.','Could not load.')+'</p>';$('ckTabs').innerHTML='';$('ckPosF').innerHTML='';return}
- CK.rows=data||[];ckRender()}
+ CK.rows=data||[];ckRender();if(profile&&profile.is_admin){const ids=[...new Set(CK.rows.map(r=>r.created_by).filter(Boolean))].filter(i=>!(CK.names||{})[i]);if(ids.length){const {data:ps}=await sb.from('profiles').select('id,name').in('id',ids);CK.names=Object.assign(CK.names||{},Object.fromEntries((ps||[]).map(x=>[x.id,x.name||''])));ckRender()}}}
 function ckRow(s){const exp=s.status==='open'&&Date.parse(s.expires_at)<Date.now();const sub=s.status==='submitted';
  const st=sub?cT('CV masuk','CV received')+' '+new Date(s.submitted_at).toLocaleDateString(LOC(),{dateStyle:'medium'}):exp?cT('Link kedaluwarsa','Link expired'):s.submitted_at?cT('Dibuka lagi, menunggu kandidat kirim ulang','Reopened, waiting for the candidate to send it again'):cT('Menunggu diisi kandidat','Waiting for the candidate');
  const mine=(me&&s.created_by===me.id)||!!(profile&&profile.is_admin);
- const meta=[s.position,CK_DEPT[s.department]].filter(Boolean).map(esc).join(' · ');
+ const rec=CK.names&&CK.names[s.created_by];const meta=[s.position,CK_DEPT[s.department],rec?cT('Recruiter: ','Recruiter: ')+rec:''].filter(Boolean).map(esc).join(' · ');
  const dr=sub?(s.drive_error?' · '+cT('Belum tersimpan di Drive','Not in Drive yet'):s.drive_synced_at?' · '+cT('Tersimpan di Drive','Saved to Drive'):''):'';
  const B=(a,l,c)=>`<button class="btn ${c||'ghost'} sm" type="button" data-ck="${a}" data-id="${esc(s.id)}">${l}</button>`;
  const acts=sub?B('view',cT('Lihat PDF','View PDF'),' ')+B('docx',cT('Unduh Word','Download Word'))+B('pdf',cT('Unduh PDF','Download PDF'))+(mine?B('reopen',cT('Buka lagi','Reopen')):'')
   :exp?B('extend',cT('Perpanjang 14 hari','Extend 14 days')):`<button class="btn ghost sm" type="button" data-ck="copy" data-t="${esc(s.code||s.token)}">${cT('Salin link','Copy link')}</button>`;
- return `<div class="scr"><div><b>${esc(s.candidate||cT('Tanpa nama','No name'))}</b><small>${meta?meta+' · ':''}${st}${dr}</small></div><div class="sa">${acts}${mine?`<button class="btn ghost sm" type="button" data-ck="del" data-id="${esc(s.id)}" style="color:var(--red)">${cT('Hapus','Delete')}</button>`:''}</div>${!sub&&!exp?`<div class="lk">${esc(ckLink(s.code||s.token))}</div>`:''}</div>`}
+ return `<div class="scr"><div><b>${esc(s.candidate?String(s.candidate).toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):cT('Tanpa nama','No name'))}</b><small>${meta?meta+' · ':''}${st}${dr}</small></div><div class="sa">${acts}${mine?`<button class="btn ghost sm" type="button" data-ck="del" data-id="${esc(s.id)}" style="color:var(--red)">${cT('Hapus','Delete')}</button>`:''}</div>${!sub&&!exp?`<div class="lk">${esc(ckLink(s.code||s.token))}</div>`:''}</div>`}
 function ckRender(){const box=$('ckList');if(!box)return;const R=CK.rows;
  const grp=s=>CK_FIELD[s.division]?s.division:'none';const n={hospitality:0,manufacture:0,none:0};R.forEach(s=>n[grp(s)]++);
  const own=ckOwn();
