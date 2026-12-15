@@ -123,7 +123,10 @@ export function buildView(d, en = {}, now = new Date()) {
     };
   });
   const kr = isKitchen(d) && KITCHEN_ROLES[d.kitchen_role];
-  return { position: up(kr || T('position', d.position)), personal, education, experience };
+  const pos = kr || T('position', d.position);
+  // title: the position as it reads in a file name, "Line Cook" (the CV itself shows it in capitals)
+  const title = titleCase(pos).replace(/\b(\p{L})&(\p{L})\b/gu, (m) => m.toUpperCase());
+  return { position: up(pos), title, personal, education, experience };
 }
 
 /** Which uploads go into the CV, in order. */

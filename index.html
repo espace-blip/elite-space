@@ -1488,6 +1488,12 @@ body.ready .boot{transform:scale(1.08)}
 #callOv .cq[data-q=good],#callOv .cqb[data-q=good]{color:#34d27b}#callOv .cq[data-q=fair],#callOv .cqb[data-q=fair]{color:#f5c542}#callOv .cq[data-q=poor],#callOv .cqb[data-q=poor]{color:#ff5a5f}
 #callOv .cqb{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.1);font-size:12px;font-weight:700}#callOv .cqb[hidden]{display:none}#callOv .cqb span{color:#fff}
 
+#ckList .scr{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:var(--bg2)}#ckList .scr b{font-weight:800}#ckList .scr small{color:var(--mute);display:block;margin-top:2px}#ckList .scr .sa{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#ckList .scr .lk{grid-column:1/-1;font-size:12.5px;color:var(--mute);word-break:break-all}#ckList .note{margin-top:14px}
+.cktabs{margin:4px 0 0;flex-wrap:wrap}.cktabs small{font-weight:800;opacity:.6;margin-left:2px}
+.cktool{display:flex;flex-direction:column;gap:6px;margin-top:12px}.cktool input{width:100%;max-width:420px}.ckpos{margin:4px 0 0}
+.cklnk{border:0;background:none;color:var(--blue);font:700 13px "Manrope",sans-serif;cursor:pointer;padding:0 4px;text-decoration:underline}
+dialog.ckdlg{width:min(980px,96vw)}.ckpv iframe{display:block;width:100%;height:min(72vh,1100px);height:min(72dvh,1100px);border:1px solid var(--line);border-radius:12px;background:#fff}.ckacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:600px){#ckList .scr{grid-template-columns:1fr}#ckList .scr .sa{justify-content:flex-start}.ckpv iframe{height:62dvh}}
 #scrList .scr{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:var(--bg2)}#scrList .scr b{font-weight:800}#scrList .scr small{color:var(--mute);display:block}#scrList .scr .sa{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#scrList .scr .lk{grid-column:1/-1;font-size:12.5px;color:var(--mute);word-break:break-all;display:flex;gap:8px;align-items:center}@media(max-width:600px){#scrList .scr{grid-template-columns:1fr}#scrList .scr .sa{justify-content:flex-start}}
 #callOv .cwait{position:absolute;top:70px;right:16px;z-index:5;width:min(300px,calc(100% - 32px));display:grid;gap:8px;padding:12px;border-radius:16px;background:rgba(20,8,9,.88);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px)}#callOv .cwait b{font-size:13px}#callOv .cwait .cw{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:14px}#callOv .cwait .cw span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#callOv .cwait button{height:34px;padding:0 12px;border-radius:999px;border:0;font:700 13px "Manrope",sans-serif;cursor:pointer}#callOv .cwait .ok{background:#1fbf6a;color:#fff}#callOv .cwait .no{background:rgba(255,255,255,.14);color:#fff}
 
@@ -1979,7 +1985,10 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
   <section id="v-cvkandidat" hidden>
    <div class="panel"><h3>CV Kandidat</h3><p class="note" style="margin-top:0">Buat link form untuk kandidat. Kandidat mengisi data diri, pendidikan, pengalaman kerja, lalu upload paspor, work reference, sertifikat (dan foto makanan untuk kitchen). CV jadi otomatis dalam format Elite, bahasa Inggris, bisa diunduh Word atau PDF. Kandidat memilih bidangnya, Hospitality atau Manufacture. CV yang sudah dikirim terlihat oleh semua recruiter di bidang itu, dan admin melihat semuanya. Salinan CV dan dokumen juga tersimpan di folder khusus di Google Drive admin.</p>
     <form class="lform" id="ckForm"><label>Nama kandidat<input id="ckName" maxlength="120" required autocomplete="off" placeholder="Contoh: Siti Aminah"></label><label>Posisi (opsional)<input id="ckPos" maxlength="120" autocomplete="off" placeholder="Contoh: Line Cook"></label><label>Departemen (opsional)<select id="ckDept"><option value="">Biar kandidat yang pilih</option><option value="kitchen">Kitchen</option><option value="service">F&amp;B Service</option><option value="housekeeping">Housekeeping</option><option value="front_office">Front Office</option><option value="spa">Spa &amp; Wellness</option><option value="other">Lainnya</option></select></label><button class="btn" type="submit">Buat link CV</button><p class="lmsg" id="ckMsg" role="status"></p></form></div>
-   <div class="panel" style="margin-top:18px"><h3>Link CV kandidat</h3><div id="ckList" data-nt></div></div>
+   <div class="panel" style="margin-top:18px"><h3>CV kandidat</h3>
+    <div class="seg cktabs" id="ckTabs" role="tablist" aria-label="Bidang" data-nt></div>
+    <div class="cktool"><input type="search" id="ckQ" placeholder="Cari nama kandidat" aria-label="Cari nama kandidat" autocomplete="off"><div class="vchips ckpos" id="ckPosF" role="group" aria-label="Posisi" data-nt></div></div>
+    <div id="ckList" data-nt></div></div>
   </section>
   <section id="v-screening" hidden>
    <div class="panel"><h3>Screening kandidat</h3><p class="note" style="margin-top:0">Buat link video call untuk kandidat. Kandidat tidak perlu login atau daftar: cukup buka link, isi nama, lalu kamu terima dari ruang tunggu.</p>
@@ -2023,6 +2032,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
 </div>
 
 <dialog id="payDlg" class="vdlg paydlg" aria-label="Pembayaran"><div class="dlg" id="payDlgB" data-nt></div></dialog>
+<dialog id="ckDlg" class="vdlg ckdlg" aria-label="Lihat CV"><div class="dlg"><div class="vdh"><div><h3 id="ckDlgT" data-nt>CV</h3><p class="note" id="ckDlgS" style="margin:4px 0 0" data-nt></p></div><button type="button" class="btn ghost sm x" data-ckx>Tutup</button></div><div class="ckpv" id="ckPv" data-nt></div><div class="ckacts" id="ckDlgA" data-nt></div></div></dialog>
 <dialog id="kbDlg" class="vdlg" aria-label="Detail kandidat"><div class="dlg" id="kbDlgB" data-nt></div></dialog>
 <dialog id="vacDlg" class="vdlg"><div class="dlg" id="vacDlgB" data-nt></div></dialog>
 <dialog id="vacEd" class="vdlg"><form class="dlg" id="vacFrm" data-nt></form></dialog>
@@ -2073,7 +2083,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
 <div class="callov" id="callOv" role="dialog" aria-modal="true" aria-label="Panggilan" hidden data-nt></div>
-<script src="app.js?v=202612151330"></script>
+<script src="app.js?v=202612151445"></script>
 <script src="landing.js?v=202612121630"></script>
 <script src="landing3d.js?v=202612140300"></script><script src="landingfx.js?v=202612140300"></script>
 

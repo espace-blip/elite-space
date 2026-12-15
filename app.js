@@ -4111,32 +4111,76 @@ const CK_DEPT={kitchen:'Kitchen',service:'F&B Service',housekeeping:'Housekeepin
 async function ckCall(action,id){const {data:{session}}=await sb.auth.getSession();if(!session)throw {error:'unauthorized'};let r;
  try{r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/cv',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:CFG.SUPABASE_ANON_KEY},body:JSON.stringify({action,id})})}catch(e){throw {error:'server_unreachable'}}
  if(!r.ok){const j=await r.json().catch(()=>({}));throw {error:j.error||'http',status:r.status}}return r}
-async function ckLoad(){const box=$('ckList');if(!box||!sb)return;box.innerHTML='<p class="note">'+cT('Memuat…','Loading…')+'</p>';
- const {data,error}=await sb.from('cv_requests').select('id,token,created_by,candidate,position,department,division,status,expires_at,submitted_at,created_at,drive_synced_at,drive_error').order('created_at',{ascending:false}).limit(60);
- if(error){box.innerHTML='<p class="note">'+cT('Gagal memuat.','Could not load.')+'</p>';return}
- const L=data||[];box.innerHTML=L.length?L.map(s=>{const exp=s.status==='open'&&Date.parse(s.expires_at)<Date.now();const sub=s.status==='submitted';
-  const st=sub?cT('CV masuk','CV received')+' '+new Date(s.submitted_at).toLocaleDateString(LOC(),{dateStyle:'medium'}):exp?cT('Link kedaluwarsa','Link expired'):cT('Menunggu diisi kandidat','Waiting for the candidate');
-  const mine=(me&&s.created_by===me.id)||!!(profile&&profile.is_admin);
-  const meta=[CK_FIELD[s.division],s.position,CK_DEPT[s.department]].filter(Boolean).map(esc).join(' · ');
-  const dr=sub?(s.drive_error?' · '+cT('Belum tersimpan di Drive','Not in Drive yet'):s.drive_synced_at?' · '+cT('Tersimpan di Drive','Saved to Drive'):''):'';
-  return `<div class="scr"><div><b>${esc(s.candidate||cT('Tanpa nama','No name'))}</b><small>${meta?meta+' · ':''}${st}${dr}</small></div><div class="sa">${sub?`<button class="btn sm" type="button" data-ck="docx" data-id="${esc(s.id)}">${cT('Unduh Word','Download Word')}</button><button class="btn sm" type="button" data-ck="pdf" data-id="${esc(s.id)}">${cT('Unduh PDF','Download PDF')}</button>${mine?`<button class="btn ghost sm" type="button" data-ck="reopen" data-id="${esc(s.id)}">${cT('Buka lagi','Reopen')}</button>`:''}`:exp?`<button class="btn ghost sm" type="button" data-ck="extend" data-id="${esc(s.id)}">${cT('Perpanjang 14 hari','Extend 14 days')}</button>`:`<button class="btn ghost sm" type="button" data-ck="copy" data-t="${esc(s.token)}">${cT('Salin link','Copy link')}</button>`}${mine?`<button class="btn ghost sm" type="button" data-ck="del" data-id="${esc(s.id)}" style="color:var(--red)">${cT('Hapus','Delete')}</button>`:''}</div>${!sub&&!exp?`<div class="lk">${esc(ckLink(s.token))}</div>`:''}</div>`}).join(''):'<p class="note">'+cT('Belum ada link. Buat link pertama di atas.','No links yet. Create your first link above.')+'</p>'}
+/* list: one tab per field (Hospitality / Manufacture), filter by position, search by name */
+const CK={rows:[],tab:null,pos:'',q:'',url:null,id:null};
+const ckKey=v=>String(v||'').trim().replace(/\s+/g,' ').toLowerCase();
+const ckFold=v=>ckKey(v).normalize('NFD').replace(/[̀-ͯ]/g,'');
+async function ckLoad(){const box=$('ckList');if(!box||!sb)return;if(!CK.rows.length)box.innerHTML='<p class="note">'+cT('Memuat…','Loading…')+'</p>';
+ const {data,error}=await sb.from('cv_requests').select('id,token,created_by,candidate,position,department,division,status,expires_at,submitted_at,created_at,drive_synced_at,drive_error').order('created_at',{ascending:false}).limit(500);
+ if(error){box.innerHTML='<p class="note">'+cT('Gagal memuat.','Could not load.')+'</p>';$('ckTabs').innerHTML='';$('ckPosF').innerHTML='';return}
+ CK.rows=data||[];ckRender()}
+function ckRow(s){const exp=s.status==='open'&&Date.parse(s.expires_at)<Date.now();const sub=s.status==='submitted';
+ const st=sub?cT('CV masuk','CV received')+' '+new Date(s.submitted_at).toLocaleDateString(LOC(),{dateStyle:'medium'}):exp?cT('Link kedaluwarsa','Link expired'):s.submitted_at?cT('Dibuka lagi, menunggu kandidat kirim ulang','Reopened, waiting for the candidate to send it again'):cT('Menunggu diisi kandidat','Waiting for the candidate');
+ const mine=(me&&s.created_by===me.id)||!!(profile&&profile.is_admin);
+ const meta=[s.position,CK_DEPT[s.department]].filter(Boolean).map(esc).join(' · ');
+ const dr=sub?(s.drive_error?' · '+cT('Belum tersimpan di Drive','Not in Drive yet'):s.drive_synced_at?' · '+cT('Tersimpan di Drive','Saved to Drive'):''):'';
+ const B=(a,l,c)=>`<button class="btn ${c||'ghost'} sm" type="button" data-ck="${a}" data-id="${esc(s.id)}">${l}</button>`;
+ const acts=sub?B('view',cT('Lihat PDF','View PDF'),' ')+B('docx',cT('Unduh Word','Download Word'))+B('pdf',cT('Unduh PDF','Download PDF'))+(mine?B('reopen',cT('Buka lagi','Reopen')):'')
+  :exp?B('extend',cT('Perpanjang 14 hari','Extend 14 days')):`<button class="btn ghost sm" type="button" data-ck="copy" data-t="${esc(s.token)}">${cT('Salin link','Copy link')}</button>`;
+ return `<div class="scr"><div><b>${esc(s.candidate||cT('Tanpa nama','No name'))}</b><small>${meta?meta+' · ':''}${st}${dr}</small></div><div class="sa">${acts}${mine?`<button class="btn ghost sm" type="button" data-ck="del" data-id="${esc(s.id)}" style="color:var(--red)">${cT('Hapus','Delete')}</button>`:''}</div>${!sub&&!exp?`<div class="lk">${esc(ckLink(s.token))}</div>`:''}</div>`}
+function ckRender(){const box=$('ckList');if(!box)return;const R=CK.rows;
+ const grp=s=>CK_FIELD[s.division]?s.division:'none';const n={hospitality:0,manufacture:0,none:0};R.forEach(s=>n[grp(s)]++);
+ const tabs=['hospitality','manufacture'].concat(n.none?['none']:[]);
+ if(!tabs.includes(CK.tab)){const own=profile&&!profile.is_admin&&CK_FIELD[profile.division]?profile.division:null;CK.tab=own||(n.hospitality||!n.manufacture?'hospitality':'manufacture');CK.pos=''}
+ const lab=t=>t==='none'?cT('Belum pilih bidang','No field yet'):CK_FIELD[t];
+ $('ckTabs').innerHTML=tabs.map(t=>`<button type="button" role="tab" data-ckt="${t}" aria-selected="${CK.tab===t}"${CK.tab===t?' class="on"':''}>${esc(lab(t))} <small>${n[t]}</small></button>`).join('');
+ const inTab=R.filter(s=>grp(s)===CK.tab);
+ const P=new Map();inTab.forEach(s=>{const k=ckKey(s.position);if(!k)return;const p=P.get(k)||{l:String(s.position).trim().replace(/\s+/g,' '),n:0};p.n++;P.set(k,p)});
+ if(CK.pos&&!P.has(CK.pos))CK.pos='';
+ const pl=[...P.entries()].sort((a,b)=>b[1].n-a[1].n||a[1].l.localeCompare(b[1].l));
+ $('ckPosF').innerHTML=pl.length?[['',cT('Semua posisi','All positions'),inTab.length],...pl.map(([k,p])=>[k,p.l,p.n])].map(([k,l,c])=>`<button type="button" data-ckp="${esc(k)}" aria-pressed="${CK.pos===k}"${CK.pos===k?' class="on"':''}>${esc(l)} <small>${c}</small></button>`).join(''):'';
+ const q=ckFold(CK.q);const hit=s=>!q||ckFold(s.candidate).includes(q);
+ const L=inTab.filter(s=>(!CK.pos||ckKey(s.position)===CK.pos)&&hit(s));
+ if(L.length){box.innerHTML=L.map(ckRow).join('');return}
+ let msg=!inTab.length?(CK.tab==='none'?cT('Tidak ada link di sini.','Nothing here.'):cT('Belum ada CV di ','No CVs in ')+esc(lab(CK.tab))+'. '+cT('CV muncul di sini setelah kandidat memilih bidang ini.','A CV shows here once the candidate picks this field.')):cT('Tidak ada kandidat yang cocok.','No matching candidates.');
+ if(q){const o=tabs.filter(t=>t!==CK.tab).map(t=>[t,R.filter(s=>grp(s)===t&&hit(s)).length]).filter(x=>x[1]);if(o.length)msg+=' '+o.map(([t,c])=>`<button type="button" class="cklnk" data-ckt="${t}">${cT('Ada '+c+' di '+lab(t),c+' in '+lab(t))}</button>`).join(' ')}
+ box.innerHTML='<p class="note">'+msg+'</p>'}
+$('ckTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ckt]');if(!b)return;CK.tab=b.dataset.ckt;CK.pos='';ckRender()});
+$('ckPosF').addEventListener('click',e=>{const b=e.target.closest('[data-ckp]');if(!b)return;CK.pos=b.dataset.ckp;ckRender()});
+$('ckQ').addEventListener('input',e=>{CK.q=e.target.value;ckRender()});
 $('ckForm').onsubmit=async e=>{e.preventDefault();const m=$('ckMsg'),n=$('ckName').value.trim();if(!n)return;m.textContent='';
  const {data,error}=await sb.from('cv_requests').insert({candidate:n.slice(0,120),position:$('ckPos').value.trim().slice(0,120)||null,department:$('ckDept').value||null}).select('token').single();
  if(error){m.textContent=cT('Gagal membuat link.','Could not create the link.');m.className='lmsg err';return}
- $('ckName').value='';$('ckPos').value='';$('ckDept').value='';try{await navigator.clipboard.writeText(ckLink(data.token));m.textContent=cT('Link dibuat dan disalin. Kirim ke kandidat lewat WhatsApp. Link berlaku 30 hari.','Link created and copied. Send it to the candidate. It works for 30 days.')}catch(x){m.textContent=cT('Link dibuat.','Link created.')}m.className='lmsg ok';ckLoad()};
-$('ckList').addEventListener('click',async e=>{const b=e.target.closest('[data-ck]');if(!b)return;const a=b.dataset.ck,id=b.dataset.id;
+ $('ckName').value='';$('ckPos').value='';$('ckDept').value='';try{await navigator.clipboard.writeText(ckLink(data.token));m.textContent=cT('Link dibuat dan disalin. Kirim ke kandidat lewat WhatsApp. Link berlaku 30 hari. Link baru ada di tab "Belum pilih bidang" sampai kandidat memilih bidangnya.','Link created and copied. Send it to the candidate. It works for 30 days. It shows under "No field yet" until the candidate picks a field.')}catch(x){m.textContent=cT('Link dibuat.','Link created.')}m.className='lmsg ok';ckLoad()};
+/* preview: the PDF opens inside Elite Space before anyone downloads it */
+function ckSave(url,name){const l=document.createElement('a');l.href=url;l.download=name;document.body.appendChild(l);l.click();l.remove()}
+function ckDlgClose(){const d=$('ckDlg');if(d.open)d.close()}
+$('ckDlg').addEventListener('close',()=>{$('ckPv').innerHTML='';if(CK.url){URL.revokeObjectURL(CK.url);CK.url=null}CK.id=null});
+async function ckView(id){const s=CK.rows.find(x=>x.id===id);const d=$('ckDlg');
+ $('ckDlgT').textContent=(s&&s.candidate)||'CV';$('ckDlgS').textContent=[s&&s.position,s&&CK_FIELD[s.division]].filter(Boolean).join(' · ');
+ $('ckDlgA').innerHTML='';$('ckPv').innerHTML='<p class="note" style="text-align:center;padding:40px 0">'+cT('Menyiapkan CV…','Preparing the CV…')+'</p>';
+ if(CK.url){URL.revokeObjectURL(CK.url);CK.url=null}CK.id=id;if(!d.open)openD(d);
+ try{const r=await ckCall('pdf',id);const blob=new Blob([await r.blob()],{type:'application/pdf'});if(CK.id!==id||!d.open)return;
+  const name=decodeURIComponent(r.headers.get('X-File-Name')||'CV.pdf');CK.url=URL.createObjectURL(blob);
+  $('ckPv').innerHTML=`<iframe title="${esc(name)}" src="${CK.url}#view=FitH"></iframe>`;
+  $('ckDlgA').innerHTML=`<a class="btn ghost sm" href="${CK.url}" target="_blank" rel="noopener">${cT('Buka di tab baru','Open in a new tab')}</a><button class="btn ghost sm" type="button" data-ck="docx" data-id="${esc(id)}">${cT('Unduh Word','Download Word')}</button><button class="btn sm" type="button" data-ckdl="${esc(name)}">${cT('Unduh PDF','Download PDF')}</button>`}
+ catch(x){if(CK.id!==id)return;$('ckPv').innerHTML='<p class="note" style="text-align:center;padding:40px 0">'+(x&&x.error==='not_submitted'?cT('Kandidat belum mengirim CV.','The candidate has not sent the CV yet.'):cT('CV gagal dibuka. Coba lagi.','Could not open the CV. Try again.'))+'</p>'}}
+$('ckDlg').addEventListener('click',e=>{if(e.target.closest('[data-ckx]')){ckDlgClose();return}const dl=e.target.closest('[data-ckdl]');if(dl&&CK.url){ckSave(CK.url,dl.dataset.ckdl);return}const b=e.target.closest('[data-ck]');if(b)ckAct(b)});
+async function ckAct(b){const a=b.dataset.ck,id=b.dataset.id;
+ if(a==='view'){ckView(id);return}
  if(a==='copy'){try{await navigator.clipboard.writeText(ckLink(b.dataset.t));toast(cT('Link disalin','Link copied'))}catch(x){toast(ckLink(b.dataset.t))}return}
- if(a==='reopen'){if(!confirm(cT('Buka lagi form ini supaya kandidat bisa mengubah datanya? CV bisa diunduh lagi setelah kandidat mengirim ulang.','Reopen this form so the candidate can change it? You can download the CV again after they send it.')))return;
+ if(a==='reopen'){if(!confirm(cT('Buka lagi form ini supaya kandidat bisa mengubah datanya? Data kandidat tetap tersimpan. Selama dibuka, CV tidak bisa diunduh sampai kandidat mengirim ulang.','Reopen this form so the candidate can change it? Their data is kept. While it is open, the CV cannot be downloaded until they send it again.')))return;
   const {error}=await sb.from('cv_requests').update({status:'open',expires_at:new Date(Date.now()+14*864e5).toISOString(),updated_at:new Date().toISOString()}).eq('id',id);if(error)toast(cT('Gagal membuka lagi','Could not reopen'));ckLoad();return}
  if(a==='extend'){const {error}=await sb.from('cv_requests').update({expires_at:new Date(Date.now()+14*864e5).toISOString(),updated_at:new Date().toISOString()}).eq('id',id);if(error)toast(cT('Gagal memperpanjang','Could not extend'));ckLoad();return}
  if(a==='del'&&!confirm(cT('Hapus link ini beserta data dan dokumen kandidat? Salinan di Google Drive admin ikut dipindah ke sampah Drive. Tidak bisa dibatalkan di Elite Space.','Delete this link with the candidate data and documents? The copy in the admin Google Drive goes to the Drive bin too. This cannot be undone in Elite Space.')))return;
  const t0=b.textContent;b.disabled=true;if(a==='docx'||a==='pdf')b.textContent=cT('Menyiapkan…','Preparing…');
- try{const r=await ckCall(a,id);
-  if(a==='docx'||a==='pdf'){const blob=await r.blob();const name=decodeURIComponent(r.headers.get('X-File-Name')||('CV.'+a));const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
-  else if(a==='del')toast(cT('Link dihapus','Link deleted'));
+ try{const r=await ckCall(a==='del'?'delete':a,id);
+  if(a==='docx'||a==='pdf'){const blob=await r.blob();const name=decodeURIComponent(r.headers.get('X-File-Name')||('CV.'+a));const u=URL.createObjectURL(blob);ckSave(u,name);setTimeout(()=>URL.revokeObjectURL(u),4000)}
+  else if(a==='del'){toast(cT('Link dihapus','Link deleted'));CK.rows=CK.rows.filter(x=>x.id!==id);ckRender()}
   if(a!=='docx'&&a!=='pdf')ckLoad()}
- catch(x){toast(x&&x.error==='not_submitted'?cT('Kandidat belum mengirim CV.','The candidate has not sent the CV yet.'):cT('Gagal. Coba lagi.','Failed. Try again.'))}
- b.disabled=false;b.textContent=t0});
+ catch(x){toast(x&&x.error==='not_submitted'?cT('Kandidat belum mengirim CV.','The candidate has not sent the CV yet.'):x&&x.error==='forbidden'?cT('Hanya pembuat link atau admin yang bisa menghapus.','Only the link creator or an admin can delete this.'):cT('Gagal. Coba lagi.','Failed. Try again.'))}
+ b.disabled=false;b.textContent=t0}
+$('ckList').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(b)ckAct(b)});
 /* ===== Screening kandidat: link tamu tanpa login + ruang tunggu ===== */
 const scrLink=code=>location.origin+'/s/'+code;
 async function scrLoad(){const box=$('scrList');if(!box||!sb)return;box.innerHTML='<p class="note">'+cT('Memuat…','Loading…')+'</p>';
