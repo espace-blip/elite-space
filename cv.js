@@ -1,6 +1,6 @@
 // Form CV kandidat (cv.html#<token>): the candidate fills it, the CV is made in Elite's template on the recruiter's side.
 // Everything goes through the edge function "cv" with the secret token; uploads use one-time signed upload links.
-import { buildView, cleanData, missingFields, ageOn } from './cvformat.js?v=202612151100';
+import { buildView, cleanData, missingFields, ageOn } from './cvformat.js?v=202612151140';
 
 const $ = (i) => document.getElementById(i);
 const CFG = window.PLANNER_CONFIG || {};
@@ -124,7 +124,6 @@ function refresh() {
     const x = v.experience[wi++]; box.hidden = false;
     box.append(el('div', 'lbl', 'Tampilan di CV (nanti diterjemahkan ke bahasa Inggris)'), el('b', null, x.title), document.createElement('br'), el('em', null, x.period));
     x.lines.forEach((l) => { box.append(document.createElement('br'), document.createTextNode(l)); });
-    box.append(document.createElement('br'), el('em', null, 'Job Description:'), el('div', 'auto', 'Dibuat otomatis untuk posisi ini setelah kamu kirim CV.'));
   });
 }
 function changed() {
