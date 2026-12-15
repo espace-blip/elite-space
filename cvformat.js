@@ -53,10 +53,22 @@ export function textsToTranslate(d) {
   (d.work || []).forEach((w, i) => {
     put(`w${i}_company`, w.company); put(`w${i}_country`, w.country); put(`w${i}_info`, w.info);
     put(`w${i}_position`, w.position); if (isKitchen(d)) put(`w${i}_cuisine`, w.cuisine);
-    const lines = dutyLines(w.duties);
-    if (lines.length) o[`w${i}_duties`] = lines;
   });
   return o;
+}
+
+/** Work experiences the AI writes a job description for (the candidate doesn't type one). key = where the bullets go in `en`. */
+export function jobsToDescribe(d) {
+  const kitchen = isKitchen(d), kr = kitchen ? KITCHEN_ROLES[d.kitchen_role] || '' : '';
+  return (d.work || []).map((w, i) => {
+    const g1 = num(w.guests_min), g2 = num(w.guests_max);
+    return {
+      key: `w${i}_duties`, company: s(w.company), country: s(w.country), company_info: s(w.info), position: s(w.position),
+      department: kitchen ? 'kitchen' : s(d.department), applied_for: kr || s(d.position), cuisine: kitchen ? s(w.cuisine) : '',
+      guests_per_day: g1 && g2 && g1 !== g2 ? `${Math.min(g1, g2)}–${Math.max(g1, g2)}` : String(g1 || g2 || ''),
+      period: `${w.start || ''} – ${w.present ? 'present' : w.end || ''}`,
+    };
+  }).filter((j) => j.company || j.position);
 }
 /** Duties come as a list (one box per duty in the form); older saves held one text with a duty per line. */
 export function dutyLines(t) {
@@ -102,7 +114,7 @@ export function buildView(d, en = {}, now = new Date()) {
     if (kitchen) { const c = T(`w${i}_cuisine`, x.cuisine); if (c) lines.push(`Cuisine – ${c}`); }
     const pos = T(`w${i}_position`, x.position); if (pos) lines.push(`Position – ${titleCase(pos)}`);
     const tr = en && Array.isArray(en[`w${i}_duties`]) ? en[`w${i}_duties`].map(s).filter(Boolean) : null;
-    const duties = tr && tr.length ? tr : dutyLines(x.duties);
+    const duties = tr && tr.length ? tr : []; // written by the AI; without it the CV has no Job Description part
     return {
       title: [comp, ctry].filter(Boolean).join(' – '),
       period: start || end ? `(${[start, end].filter(Boolean).join(' – ')})` : '',
@@ -150,7 +162,6 @@ export function cleanData(d) {
       company: str(w && w.company, 120), country: str(w && w.country, 60), start: ym(w && w.start), end: ym(w && w.end), present: !!(w && w.present),
       info: str(w && w.info, 200), guests_min: int(w && w.guests_min, 100000), guests_max: int(w && w.guests_max, 100000),
       cuisine: str(w && w.cuisine, 120), position: str(w && w.position, 80),
-      duties: Array.isArray(w && w.duties) ? w.duties.slice(0, 40).map((x) => String(x == null ? '' : x).replace(/\s+/g, ' ').slice(0, 400)) : String((w && w.duties) || '').slice(0, 3000),
     })),
   };
 }
@@ -172,7 +183,7 @@ export function missingFields(d, files) {
     const n = i + 1;
     need(w.company, `Nama perusahaan (pengalaman ${n})`); need(w.country, `Negara (pengalaman ${n})`);
     need(w.start, `Bulan mulai (pengalaman ${n})`); need(w.present || w.end, `Bulan selesai (pengalaman ${n})`);
-    need(w.position, `Posisi (pengalaman ${n})`); need(dutyLines(w.duties).length, `Job description (pengalaman ${n})`);
+    need(w.position, `Posisi (pengalaman ${n})`);
   });
   need(d.no_work || (d.work || []).length, 'Pengalaman kerja');
   need(d.passport_process || count('passport'), 'Foto/scan paspor');

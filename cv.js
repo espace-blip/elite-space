@@ -1,6 +1,6 @@
 // Form CV kandidat (cv.html#<token>): the candidate fills it, the CV is made in Elite's template on the recruiter's side.
 // Everything goes through the edge function "cv" with the secret token; uploads use one-time signed upload links.
-import { buildView, cleanData, missingFields, ageOn, dutyLines } from './cvformat.js?v=202612151000';
+import { buildView, cleanData, missingFields, ageOn } from './cvformat.js?v=202612151100';
 
 const $ = (i) => document.getElementById(i);
 const CFG = window.PLANNER_CONFIG || {};
@@ -51,41 +51,9 @@ function addItem(kind, v = {}) {
     if (m) el.value = el.dataset.p === 'y' ? m[1] : m[2];
   });
   t.querySelector('.del').onclick = () => { t.remove(); renumber(); changed(); };
-  if (kind === 'work') {
-    const list = dutyLines(v.duties);
-    (list.length ? list : ['', '', '']).forEach((x) => addDuty(t, x));
-    t.querySelector('.add-duty').onclick = () => { addDuty(t, '').querySelector('input').focus(); changed(); };
-  }
   $(kind).append(t);
   renumber();
   return t;
-}
-const DUTY_EG = ['Contoh: sambut tamu dan antar ke meja', 'Contoh: jelasin menu, terima pesanan', 'Contoh: siapin meja sebelum restoran buka'];
-function addDuty(item, text, after) {
-  const box = item.querySelector('.duties');
-  if (box.children.length >= 40) return box.lastElementChild;
-  const row = el('div', 'duty');
-  const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 400; inp.dataset.d = ''; inp.value = text || '';
-  inp.setAttribute('aria-label', 'Tugas');
-  const x = el('button', 'dx', '×'); x.type = 'button'; x.title = 'Hapus tugas ini'; x.setAttribute('aria-label', 'Hapus tugas ini');
-  x.onclick = () => {
-    if (box.children.length > 1) row.remove(); else inp.value = '';
-    numberDuties(item); changed();
-  };
-  inp.addEventListener('keydown', (e) => { // Enter = next duty, like a list
-    if (e.key !== 'Enter' || e.isComposing) return;
-    e.preventDefault();
-    const nx = row.nextElementSibling;
-    (nx ? nx.querySelector('input') : addDuty(item, '', row).querySelector('input')).focus();
-    changed();
-  });
-  row.append(el('span', 'n'), inp, x);
-  if (after) after.after(row); else box.append(row);
-  numberDuties(item);
-  return row;
-}
-function numberDuties(item) {
-  item.querySelectorAll('.duty').forEach((r, i) => { r.querySelector('.n').textContent = `${i + 1}.`; r.querySelector('input').placeholder = DUTY_EG[i] || 'Tugas lain'; });
 }
 function renumber() {
   $('edu').querySelectorAll('.item').forEach((it, i) => { it.querySelector('.no').textContent = `Pendidikan ${i + 1}`; });
@@ -99,7 +67,6 @@ function read() {
   const items = (box) => [...$(box).querySelectorAll('.item')].map((it) => {
     const o = {};
     it.querySelectorAll('[data-k]').forEach((el) => { o[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; });
-    if (it.querySelector('.duties')) o.duties = [...it.querySelectorAll('input[data-d]')].map((i) => i.value);
     ['start', 'end'].forEach((k) => {
       const m = it.querySelector(`select[data-m="${k}"][data-p="m"]`), y = it.querySelector(`select[data-m="${k}"][data-p="y"]`);
       if (m) o[k] = m.value && y.value ? `${y.value}-${m.value}` : '';
@@ -155,12 +122,9 @@ function refresh() {
     const box = workItems[i].querySelector('.pv'); box.innerHTML = '';
     if (!(w.company || w.position)) { box.hidden = true; return; }
     const x = v.experience[wi++]; box.hidden = false;
-    box.append(el('div', 'lbl', 'Tampilan di CV (nanti diterjemahkan ke bahasa Inggris dan job description dirapikan)'), el('b', null, x.title), document.createElement('br'), el('em', null, x.period));
+    box.append(el('div', 'lbl', 'Tampilan di CV (nanti diterjemahkan ke bahasa Inggris)'), el('b', null, x.title), document.createElement('br'), el('em', null, x.period));
     x.lines.forEach((l) => { box.append(document.createElement('br'), document.createTextNode(l)); });
-    if (x.duties.length) {
-      box.append(document.createElement('br'), el('em', null, 'Job Description:'));
-      const ul = el('ul'); x.duties.forEach((t) => ul.append(el('li', null, t))); box.append(ul);
-    }
+    box.append(document.createElement('br'), el('em', null, 'Job Description:'), el('div', 'auto', 'Dibuat otomatis untuk posisi ini setelah kamu kirim CV.'));
   });
 }
 function changed() {
