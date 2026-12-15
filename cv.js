@@ -1,6 +1,6 @@
 // Form CV kandidat (elitespace.id/cv#<code>): the candidate fills it, the CV is made in Elite's template on the recruiter's side.
 // Everything goes through the edge function "cv" with the secret token; uploads use one-time signed upload links.
-import { buildView, cleanData, missingFields, ageOn } from './cvformat.js?v=202612151715';
+import { buildView, cleanData, missingFields, ageOn, needsFoodPhotos, isKitchen } from './cvformat.js?v=202612151730';
 
 const $ = (i) => document.getElementById(i);
 const CFG = window.PLANNER_CONFIG || {};
@@ -99,7 +99,9 @@ function refresh() {
   document.querySelectorAll('#work [data-k=position]').forEach((k) => k.setAttribute('list', manu ? 'dl-pos-m' : 'dl-pos'));
   $('krole-w').hidden = !kitchen;
   $('pos-w').hidden = kitchen && d.kitchen_role && d.kitchen_role !== 'other';
-  $('food-sec').hidden = !kitchen;
+  $('food-sec').hidden = !needsFoodPhotos(d);
+  $('food-t').textContent = kitchen || !needsFoodPhotos(d) ? 'Foto makanan' : 'Foto minuman';
+  $('food-h').textContent = kitchen || !needsFoodPhotos(d) ? 'Foto masakan buatan kamu sendiri' : 'Foto minuman (kopi, cocktail, mocktail) buatan kamu sendiri';
   $('religion_other').hidden = d.religion !== 'other';
   $('passport_no').disabled = d.passport_process;
   $('pp-req').hidden = d.passport_process;
@@ -148,6 +150,8 @@ async function save() {
 /* ---------- pictures: made small and the right shape here, before upload ---------- */
 const FOOD_W = 1026, FOOD_H = 1371;   // 8.69 × 11.61 cm at 300 dpi
 async function loadImage(file) {
+  // photos from phones carry their turn in EXIF; read it so nothing comes out sideways
+  if (window.createImageBitmap) { try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { /* fall back */ } }
   const url = URL.createObjectURL(file);
   try {
     const img = new Image(); img.decoding = 'async'; img.src = url;
@@ -266,7 +270,7 @@ async function prepare(kind, file) {   // → [{blob, landscape}]
     return Promise.all((await pdfPages(file)).map(async (c) => ({ blob: await toJpeg(c, 0.85) })));
   }
   const img = await loadImage(file);
-  const landscape = img.naturalWidth > img.naturalHeight * 1.05;
+  const landscape = (img.naturalWidth || img.width) > (img.naturalHeight || img.height) * 1.05;
   if (kind === 'food') return [{ blob: await toJpeg(drawCover(img, FOOD_W, FOOD_H), 0.88), landscape }];
   if (kind === 'photo') return [{ blob: await toJpeg(await formalPhoto(img), 0.9) }];
   return [{ blob: await toJpeg(drawFit(img, 2000), 0.85) }];

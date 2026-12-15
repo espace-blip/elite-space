@@ -60,6 +60,9 @@ export function ageOn(birth, now = new Date()) {
 const num = (v) => { const n = parseInt(String(v ?? '').replace(/[^\d]/g, ''), 10); return Number.isFinite(n) && n > 0 ? n : null; };
 
 export function isKitchen(d) { return !!d && d.field !== 'manufacture' && d.department === 'kitchen'; }
+/** Bartender and barista also send at least 8 photos (their drinks). */
+export function isBar(d) { return !!d && d.field !== 'manufacture' && /bar ?tender|barista|mixolog/i.test(String(d.position || '')); }
+export function needsFoodPhotos(d) { return isKitchen(d) || isBar(d); }
 
 /** Free-text fields that need English. Returns { key: string | string[] } */
 export function textsToTranslate(d) {
@@ -214,6 +217,6 @@ export function missingFields(d, files) {
   need(d.no_work || (d.work || []).length, 'Pengalaman kerja');
   need(count('photo'), 'Foto full body');
   need(d.passport_process || count('passport'), 'Foto/scan paspor');
-  if (isKitchen(d) && count('food') < FOOD_MIN) need(false, `Foto makanan minimal ${FOOD_MIN} (sekarang ${count('food')})`);
+  if (needsFoodPhotos(d) && count('food') < FOOD_MIN) need(false, `Foto ${isKitchen(d) ? 'makanan' : 'minuman'} minimal ${FOOD_MIN} (sekarang ${count('food')})`);
   return m;
 }
