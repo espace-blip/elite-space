@@ -1,0 +1,180 @@
+// Elite Space CV: turns the candidate's answers (+ English translations) into the lines of the CV.
+// Shared by the edge function (Deno) and the local tests (Node). No imports.
+
+export const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+export const DEPTS = { kitchen: 'Kitchen', service: 'F&B Service', housekeeping: 'Housekeeping', front_office: 'Front Office', spa: 'Spa & Wellness', other: 'Other' };
+export const GENDER = { male: 'Male', female: 'Female' };
+export const RELIGION = { islam: 'Islam', christian: 'Christian', catholic: 'Catholic', hindu: 'Hindu', buddhist: 'Buddhist', confucian: 'Confucian' };
+export const MARITAL = { single: 'Single', married: 'Married', divorced: 'Divorced', widowed: 'Widowed' };
+export const EDU = {
+  sd: 'ELEMENTARY SCHOOL', smp: 'JUNIOR HIGH SCHOOL', sma: 'SENIOR HIGH SCHOOL', smk: 'VOCATIONAL HIGH SCHOOL',
+  d1: 'DIPLOMA I', d2: 'DIPLOMA II', d3: 'DIPLOMA III', d4: 'DIPLOMA IV', assoc: 'ASSOCIATE DEGREE',
+  s1: 'BACHELOR', s2: 'MASTER', course: 'COURSE', other: '',
+};
+
+const s = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
+const up = (v) => s(v).toUpperCase().replace(/'/g, '’');
+const titleCase = (v) => { v = s(v); if (v !== v.toLowerCase() && v !== v.toUpperCase()) return v; return v.toLowerCase().replace(/(^|[\s'’\-.(])\p{L}/gu, (c) => c.toUpperCase()); };
+
+/** "2024-10" → "October 2024" */
+export function monthYear(v) {
+  const m = String(v || '').match(/^(\d{4})-(\d{1,2})/);
+  if (!m) return s(v);
+  return `${MONTHS[Math.min(12, Math.max(1, +m[2])) - 1]} ${m[1]}`;
+}
+/** "1997-01-27" → "27 January 1997" */
+export function longDate(v) {
+  const m = String(v || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (!m) return s(v);
+  return `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}`;
+}
+export function ageOn(birth, now = new Date()) {
+  const m = String(birth || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (!m) return null;
+  // Asia/Jakarta date
+  const j = new Date(now.getTime() + 7 * 3600e3);
+  let a = j.getUTCFullYear() - +m[1];
+  if (j.getUTCMonth() + 1 < +m[2] || (j.getUTCMonth() + 1 === +m[2] && j.getUTCDate() < +m[3])) a--;
+  return a >= 0 && a < 120 ? a : null;
+}
+const num = (v) => { const n = parseInt(String(v ?? '').replace(/[^\d]/g, ''), 10); return Number.isFinite(n) && n > 0 ? n : null; };
+
+export function isKitchen(d) { return (d && d.department) === 'kitchen'; }
+
+/** Free-text fields that need English. Returns { key: string | string[] } */
+export function textsToTranslate(d) {
+  const o = {};
+  const put = (k, v) => { v = s(v); if (v) o[k] = v; };
+  if (!(isKitchen(d) && KITCHEN_ROLES[d.kitchen_role])) put('position', d.position);
+  put('birth_place', d.birth_place);
+  put('nationality', d.nationality); if (d.religion === 'other') put('religion_other', d.religion_other);
+  (d.education || []).forEach((e, i) => { put(`e${i}_inst`, e.institution); put(`e${i}_major`, e.major); if (e.level === 'other') put(`e${i}_level`, e.level_other); });
+  (d.work || []).forEach((w, i) => {
+    put(`w${i}_company`, w.company); put(`w${i}_country`, w.country); put(`w${i}_info`, w.info);
+    put(`w${i}_position`, w.position); if (isKitchen(d)) put(`w${i}_cuisine`, w.cuisine);
+    const lines = dutyLines(w.duties);
+    if (lines.length) o[`w${i}_duties`] = lines;
+  });
+  return o;
+}
+export function dutyLines(t) {
+  return String(t || '').split(/\r?\n/).map((x) => x.replace(/^\s*(?:[-•*·▪●]|\d+[.)])\s*/, '').trim()).filter(Boolean).slice(0, 40);
+}
+
+/** Builds what the CV shows. en = translations from textsToTranslate (same keys); missing keys fall back to what the candidate typed. */
+export function buildView(d, en = {}, now = new Date()) {
+  const T = (k, raw) => { const v = en && en[k]; return typeof v === 'string' && v.trim() ? v.trim() : s(raw); };
+  const age = ageOn(d.birth_date, now);
+  const h = num(d.height), w = num(d.weight);
+  const passport = d.passport_process ? 'On Process' : up(d.passport_no);
+  const place = titleCase(T('birth_place', d.birth_place));
+  const personal = [
+    ['Name', titleCase(d.name)],
+    ['Place, Date of Birth', [place, longDate(d.birth_date)].filter(Boolean).join(', ')],
+    ['Age', age != null ? `${age} years old` : ''],
+    ['Gender', GENDER[d.gender] || s(d.gender)],
+    ['Religion', RELIGION[d.religion] || titleCase(T('religion_other', d.religion_other || d.religion))],
+    ['Height/Weight', h || w ? `${h ? h + 'Cm' : '-'}/${w ? w + 'Kg' : '-'}` : ''],
+    ['Marital Status', MARITAL[d.marital] || s(d.marital)],
+    ['Nationality', titleCase(T('nationality', d.nationality || 'Indonesia'))],
+    ['Passport Number', passport],
+  ];
+  const education = (d.education || []).filter((e) => s(e.institution) || s(e.major) || e.level).map((e, i) => {
+    const lvl = e.level === 'other' ? up(T(`e${i}_level`, e.level_other)) : (EDU[e.level] || '');
+    const major = up(T(`e${i}_major`, e.major));
+    const inst = up(T(`e${i}_inst`, e.institution));
+    let deg = lvl && major ? (e.level === 'course' ? `${major} COURSE` : `${lvl} OF ${major}`) : (lvl || major);
+    const yr = s(e.year);
+    const l2 = [deg, yr].filter(Boolean).join(' – ');
+    return inst ? { l1: inst, l2 } : { l1: l2, l2: '' };
+  });
+  const kitchen = isKitchen(d);
+  const experience = (d.work || []).filter((x) => s(x.company) || s(x.position)).map((x, i) => {
+    const comp = up(T(`w${i}_company`, x.company));
+    const ctry = up(T(`w${i}_country`, x.country));
+    const start = monthYear(x.start), end = x.present ? 'Present' : monthYear(x.end);
+    const lines = [];
+    const info = T(`w${i}_info`, x.info); if (info) lines.push(`Company Info – ${info}`);
+    const g1 = num(x.guests_min), g2 = num(x.guests_max);
+    if (g1 || g2) lines.push(`Total Guests/Day – Approximately ${g1 && g2 && g1 !== g2 ? `${Math.min(g1, g2)}–${Math.max(g1, g2)}` : (g1 || g2)} Guests/day`);
+    if (kitchen) { const c = T(`w${i}_cuisine`, x.cuisine); if (c) lines.push(`Cuisine – ${c}`); }
+    const pos = T(`w${i}_position`, x.position); if (pos) lines.push(`Position – ${titleCase(pos)}`);
+    const tr = en && Array.isArray(en[`w${i}_duties`]) ? en[`w${i}_duties`].map(s).filter(Boolean) : null;
+    const duties = tr && tr.length ? tr : dutyLines(x.duties);
+    return {
+      title: [comp, ctry].filter(Boolean).join(' – '),
+      period: start || end ? `(${[start, end].filter(Boolean).join(' – ')})` : '',
+      lines, duties,
+    };
+  });
+  const kr = isKitchen(d) && KITCHEN_ROLES[d.kitchen_role];
+  return { position: up(kr || T('position', d.position)), personal, education, experience };
+}
+
+/** Which uploads go into the CV, in order. */
+export const FILE_KINDS = ['photo', 'passport', 'reference', 'certificate', 'food'];
+
+export const KITCHEN_ROLES = {
+  commis: 'Commis', cook: 'Cook', line_cook: 'Line Cook', demi_chef: 'Demi Chef de Partie', cdp: 'Chef de Partie', sous_chef: 'Sous Chef',
+  pastry: 'Pastry Cook', baker: 'Baker', butcher: 'Butcher', helper: 'Kitchen Helper', steward: 'Steward',
+};
+/** Max uploads per kind */
+export const FILE_MAX = { photo: 1, passport: 4, reference: 8, certificate: 12, food: 24 };
+
+const str = (v, n = 200) => s(v).slice(0, n);
+const pick = (v, map) => (Object.prototype.hasOwnProperty.call(map, v) ? v : '');
+const ymd = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '');
+const ym = (v) => (/^\d{4}-\d{2}$/.test(String(v || '')) ? String(v) : '');
+const int = (v, max) => { const n = num(v); return n && n <= max ? n : null; };
+
+/** Keeps only known fields with sane sizes (the form is public, so never trust it). */
+export function cleanData(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const level = { ...EDU };
+  return {
+    position: str(d.position, 120),
+    department: pick(d.department, DEPTS),
+    kitchen_role: pick(d.kitchen_role, { ...KITCHEN_ROLES, other: '' }),
+    name: str(d.name, 120), birth_place: str(d.birth_place, 80), birth_date: ymd(d.birth_date),
+    gender: pick(d.gender, GENDER), religion: pick(d.religion, { ...RELIGION, other: '' }), religion_other: str(d.religion_other, 40),
+    height: int(d.height, 250), weight: int(d.weight, 300), marital: pick(d.marital, MARITAL),
+    nationality: str(d.nationality, 60), passport_no: str(d.passport_no, 20).replace(/[^A-Za-z0-9]/g, ''), passport_process: !!d.passport_process,
+    no_work: !!d.no_work,
+    education: (Array.isArray(d.education) ? d.education : []).slice(0, 6).map((e) => ({
+      level: pick(e && e.level, level), level_other: str(e && e.level_other, 80), institution: str(e && e.institution, 120),
+      major: str(e && e.major, 120), year: /^\d{4}$/.test(String(e && e.year)) ? String(e.year) : '',
+    })),
+    work: (Array.isArray(d.work) ? d.work : []).slice(0, 10).map((w) => ({
+      company: str(w && w.company, 120), country: str(w && w.country, 60), start: ym(w && w.start), end: ym(w && w.end), present: !!(w && w.present),
+      info: str(w && w.info, 200), guests_min: int(w && w.guests_min, 100000), guests_max: int(w && w.guests_max, 100000),
+      cuisine: str(w && w.cuisine, 120), position: str(w && w.position, 80),
+      duties: String((w && w.duties) || '').slice(0, 3000),
+    })),
+  };
+}
+
+/** What is still missing before the candidate can send (Indonesian labels for the form). */
+export function missingFields(d, files) {
+  const m = [];
+  const need = (ok, label) => { if (!ok) m.push(label); };
+  const count = (k) => (files || []).filter((f) => f.kind === k).length;
+  need(d.department, 'Departemen');
+  if (d.department === 'kitchen') need(d.kitchen_role, 'Posisi kitchen'); 
+  need(d.position || (d.department === 'kitchen' && d.kitchen_role && d.kitchen_role !== 'other'), 'Posisi yang dilamar');
+  need(d.name, 'Nama'); need(d.birth_place, 'Tempat lahir'); need(d.birth_date && ageOn(d.birth_date) != null, 'Tanggal lahir');
+  need(d.gender, 'Jenis kelamin'); need(d.religion && (d.religion !== 'other' || d.religion_other), 'Agama');
+  need(d.height, 'Tinggi badan'); need(d.weight, 'Berat badan'); need(d.marital, 'Status pernikahan'); need(d.nationality, 'Kewarganegaraan');
+  need(d.passport_process || d.passport_no, 'Nomor paspor');
+  need((d.education || []).some((e) => e.institution && e.level), 'Pendidikan');
+  (d.work || []).forEach((w, i) => {
+    const n = i + 1;
+    need(w.company, `Nama perusahaan (pengalaman ${n})`); need(w.country, `Negara (pengalaman ${n})`);
+    need(w.start, `Bulan mulai (pengalaman ${n})`); need(w.present || w.end, `Bulan selesai (pengalaman ${n})`);
+    need(w.position, `Posisi (pengalaman ${n})`); need(dutyLines(w.duties).length, `Job description (pengalaman ${n})`);
+  });
+  need(d.no_work || (d.work || []).length, 'Pengalaman kerja');
+  need(d.passport_process || count('passport'), 'Foto/scan paspor');
+  if (d.department === 'kitchen') need(count('food'), 'Foto makanan');
+  return m;
+}

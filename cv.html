@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net blob: 'wasm-unsafe-eval'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Form CV · Elite International Recruitment</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#D58683">
+<link rel="icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#F7F1F0;color:#2B1B1C;font-size:15px;line-height:1.45}
+.top{height:8px;background:linear-gradient(90deg,#D58683 0 60%,#fff 60% 60.3%,#E9B7B5 60.3%)}
+main{max-width:720px;margin:0 auto;padding:18px 14px 120px}
+.head{display:flex;align-items:center;gap:14px;margin:8px 4px 18px}.head img{height:44px}.head h1{margin:0;font-size:21px;font-weight:800}.head p{margin:2px 0 0;color:#7A6466;font-size:13.5px}
+.card{background:#fff;border-radius:18px;padding:18px 16px;margin:0 0 14px;box-shadow:0 1px 3px rgba(60,20,20,.08)}
+.card h2{margin:0 0 4px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}.card h2 i{font-style:normal;background:#D58683;color:#fff;border-radius:999px;width:24px;height:24px;display:grid;place-items:center;font-size:13px;flex:none}
+.hint{color:#7A6466;font-size:13px;margin:2px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.full{grid-column:1/-1}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+label.f{display:block;font-size:13px;font-weight:700;margin:0 0 5px}label.f b{color:#C0392B}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;min-height:46px;border-radius:12px;border:1px solid #E2D3D2;background:#FFFCFC;color:inherit;font:500 16px "Plus Jakarta Sans",system-ui,sans-serif;padding:10px 12px;outline:0}
+textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:focus,textarea:focus{border-color:#D58683;box-shadow:0 0 0 3px rgba(213,134,131,.18)}
+.bad{border-color:#C0392B!important;background:#FFF5F4!important}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:14px;margin:10px 0 0;cursor:pointer}.chk input{width:19px;height:19px;margin:1px 0 0;accent-color:#B5524F;flex:none}
+.rad{display:flex;gap:8px}.rad label{flex:1;border:1px solid #E2D3D2;border-radius:12px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:600;cursor:pointer}.rad input{accent-color:#B5524F}
+.item{border:1px solid #EFE3E2;border-radius:14px;padding:14px 12px;margin:10px 0;position:relative;background:#FFFDFD}
+.item .no{font-size:12.5px;font-weight:800;color:#B5524F;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.del{position:absolute;top:8px;right:8px;border:0;background:#F4E7E6;color:#7A3F3D;border-radius:999px;height:30px;padding:0 12px;font:700 12.5px inherit;cursor:pointer}
+.add{width:100%;height:46px;border-radius:12px;border:1.5px dashed #D58683;background:#FFF8F7;color:#A2413E;font:800 14.5px inherit;cursor:pointer}
+.pv{margin:10px 0 0;border-left:3px solid #E9B7B5;background:#FBF6F6;padding:8px 10px;border-radius:0 10px 10px 0;font-family:"Times New Roman",Times,serif;font-size:14.5px;line-height:1.35;color:#111}
+.pv .lbl{font-family:"Plus Jakarta Sans",sans-serif;font-size:11px;font-weight:800;color:#A08486;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}.pv b{font-weight:700}.pv em{font-style:italic}.pv ul{margin:4px 0 0 18px;padding:0}
+.up{margin:12px 0 0}.up h3{font-size:14.5px;margin:0 0 2px}.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.th{position:relative;width:86px;height:110px;border-radius:10px;overflow:hidden;background:#eee;border:1px solid #E2D3D2}.th img{width:100%;height:100%;object-fit:cover}.th.food{width:87px;height:116px}
+.th button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;cursor:pointer}
+.th .bz{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.75);font-size:12px;font-weight:700}
+.pick{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;background:#2B1B1C;color:#fff;font:700 14px inherit;cursor:pointer}.pick input{display:none}
+.warn{background:#FFF4E0;border:1px solid #F3D9A4;color:#6B4A00;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:8px 0}
+.foot{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid #EADBDA;padding:10px 14px max(10px,env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
+.foot div{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}.foot span{flex:1;font-size:12.5px;color:#7A6466}
+.send{height:48px;padding:0 26px;border:0;border-radius:999px;background:linear-gradient(135deg,#D58683,#B5524F);color:#fff;font:800 15.5px inherit;cursor:pointer}.send:disabled{opacity:.55;cursor:default}
+.miss{background:#FFF5F4;border:1px solid #F2C9C5;color:#8A2A22;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:0 0 14px}.miss ul{margin:4px 0 0 18px;padding:0}
+.done{text-align:center;padding:40px 18px}.done h1{font-size:22px;margin:8px 0}.done p{color:#7A6466}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="top"></div>
+<main>
+ <div class="head"><img src="elite-logo.png" alt="Elite"><div><h1>Form CV Kandidat</h1><p id="sub">Memuat…</p></div></div>
+ <div id="state" class="card done" hidden></div>
+ <form id="f" hidden autocomplete="off" novalidate>
+  <div class="card"><p class="hint" style="margin:0">Isi pakai bahasa Indonesia atau Inggris, dua-duanya boleh. CV kamu akan dibuat otomatis dalam <b>bahasa Inggris</b> dengan format Elite. Jawaban tersimpan otomatis, jadi kamu bisa lanjutkan nanti dari link yang sama.</p></div>
+
+  <section class="card">
+   <h2><i>1</i>Posisi yang dilamar</h2>
+   <div class="grid">
+    <div><label class="f" for="department">Departemen <b>*</b></label>
+     <select id="department" name="department"><option value="">Pilih…</option><option value="kitchen">Kitchen (dapur)</option><option value="service">F&amp;B Service (restoran / bar)</option><option value="housekeeping">Housekeeping</option><option value="front_office">Front Office</option><option value="spa">Spa &amp; Wellness</option><option value="other">Lainnya</option></select></div>
+    <div id="krole-w" hidden><label class="f" for="kitchen_role">Posisi kitchen <b>*</b></label>
+     <select id="kitchen_role" name="kitchen_role"><option value="">Pilih…</option><option value="commis">Commis</option><option value="cook">Cook</option><option value="line_cook">Line Cook</option><option value="demi_chef">Demi Chef de Partie</option><option value="cdp">Chef de Partie</option><option value="sous_chef">Sous Chef</option><option value="pastry">Pastry Cook</option><option value="baker">Baker</option><option value="butcher">Butcher</option><option value="helper">Kitchen Helper</option><option value="steward">Steward</option><option value="other">Lainnya</option></select></div>
+    <div id="pos-w"><label class="f" for="position">Posisi <b>*</b></label><input type="text" id="position" name="position" list="dl-pos" maxlength="120" placeholder="Contoh: Waitress"></div>
+   </div>
+  </section>
+
+  <section class="card">
+   <h2><i>2</i>Data diri</h2><p class="hint">Semua wajib diisi.</p>
+   <div class="grid">
+    <div class="full"><label class="f" for="name">Nama lengkap (sesuai paspor) <b>*</b></label><input type="text" id="name" name="name" maxlength="120" autocomplete="name"></div>
+    <div><label class="f" for="birth_place">Tempat lahir <b>*</b></label><input type="text" id="birth_place" name="birth_place" maxlength="80" placeholder="Contoh: Manado"></div>
+    <div><label class="f" for="birth_date">Tanggal lahir <b>*</b> <span id="age" style="font-weight:600;color:#7A6466"></span></label><input type="date" id="birth_date" name="birth_date" min="1950-01-01"></div>
+    <div><span class="f" style="display:block;font-size:13px;font-weight:700;margin:0 0 5px">Jenis kelamin <b style="color:#C0392B">*</b></span><div class="rad"><label><input type="radio" name="gender" value="male">Laki-laki</label><label><input type="radio" name="gender" value="female">Perempuan</label></div></div>
+    <div><label class="f" for="religion">Agama <b>*</b></label><select id="religion" name="religion"><option value="">Pilih…</option><option value="islam">Islam</option><option value="christian">Kristen</option><option value="catholic">Katolik</option><option value="hindu">Hindu</option><option value="buddhist">Buddha</option><option value="confucian">Konghucu</option><option value="other">Lainnya</option></select>
+     <input type="text" id="religion_other" name="religion_other" maxlength="40" placeholder="Tulis agama" style="margin-top:8px" hidden></div>
+    <div><label class="f">Tinggi / berat badan <b>*</b></label><div class="row"><input type="number" id="height" name="height" inputmode="numeric" min="100" max="250" placeholder="Tinggi (cm)"><input type="number" id="weight" name="weight" inputmode="numeric" min="30" max="300" placeholder="Berat (kg)"></div></div>
+    <div><label class="f" for="marital">Status pernikahan <b>*</b></label><select id="marital" name="marital"><option value="">Pilih…</option><option value="single">Belum menikah</option><option value="married">Menikah</option><option value="divorced">Cerai</option><option value="widowed">Cerai mati</option></select></div>
+    <div><label class="f" for="nationality">Kewarganegaraan <b>*</b></label><input type="text" id="nationality" name="nationality" maxlength="60" value="Indonesia"></div>
+    <div><label class="f" for="passport_no">Nomor paspor <b>*</b></label><input type="text" id="passport_no" name="passport_no" maxlength="20" autocapitalize="characters" placeholder="Contoh: X1234567">
+     <label class="chk"><input type="checkbox" id="passport_process" name="passport_process">Paspor saya masih dalam proses</label></div>
+    <div class="full up"><h3>Pas foto (boleh dilewati)</h3><p class="hint">Foto setengah badan, latar polos. Muncul di samping data diri.</p><div class="thumbs" data-kind="photo"></div><label class="pick"><input type="file" accept="image/*" data-up="photo">Pilih foto</label></div>
+   </div>
+  </section>
+
+  <section class="card">
+   <h2><i>3</i>Pendidikan</h2><p class="hint">Mulai dari yang terakhir. Minimal satu.</p>
+   <div id="edu"></div><button type="button" class="add" id="add-edu">+ Tambah pendidikan</button>
+  </section>
+
+  <section class="card">
+   <h2><i>4</i>Pengalaman kerja</h2><p class="hint">Mulai dari yang terbaru. Isi job description satu tugas per baris.</p>
+   <label class="chk" style="margin:0 0 6px"><input type="checkbox" id="no_work" name="no_work">Saya belum punya pengalaman kerja</label>
+   <div id="work"></div><button type="button" class="add" id="add-work">+ Tambah pengalaman kerja</button>
+  </section>
+
+  <section class="card">
+   <h2><i>5</i>Dokumen</h2><p class="hint">Foto atau scan yang jelas, satu halaman per file. Bisa foto (JPG/PNG) atau PDF.</p>
+   <div class="up"><h3>Paspor <span id="pp-req" style="color:#C0392B">*</span></h3><p class="hint">Halaman data diri paspor.</p><div class="thumbs" data-kind="passport"></div><label class="pick"><input type="file" accept="image/*,application/pdf" multiple data-up="passport">+ Upload paspor</label></div>
+   <div class="up"><h3>Work reference / surat pengalaman kerja</h3><div class="thumbs" data-kind="reference"></div><label class="pick"><input type="file" accept="image/*,application/pdf" multiple data-up="reference">+ Upload work reference</label></div>
+   <div class="up"><h3>Sertifikat lainnya</h3><div class="thumbs" data-kind="certificate"></div><label class="pick"><input type="file" accept="image/*,application/pdf" multiple data-up="certificate">+ Upload sertifikat</label></div>
+  </section>
+
+  <section class="card" id="food-sec" hidden>
+   <h2><i>6</i>Foto makanan <b style="color:#C0392B">*</b></h2>
+   <p class="hint">Foto masakan buatan kamu sendiri. Di CV, setiap foto dibuat ukuran 8,69 × 11,61 cm, 4 foto per halaman.</p>
+   <div class="warn"><b>Kirim foto portrait (tegak), jangan landscape (miring).</b> Foto akan dipotong otomatis jadi kotak tegak, jadi taruh makanan di tengah foto. Paling rapi kalau jumlahnya kelipatan 4.</div>
+   <div class="thumbs" data-kind="food"></div><label class="pick"><input type="file" accept="image/*" multiple data-up="food">+ Upload foto makanan</label>
+  </section>
+
+  <section class="card">
+   <div id="miss" class="miss" hidden></div>
+   <label class="chk" style="margin:0"><input type="checkbox" id="agree">Data di atas benar, dan saya setuju Elite International Recruitment memakai data dan dokumen ini untuk proses lamaran kerja saya.</label>
+  </section>
+ </form>
+</main>
+<div class="foot" id="foot" hidden><div><span id="saved">Tersimpan otomatis</span><button class="send" id="send" type="button">Kirim CV</button></div></div>
+
+<template id="t-edu"><div class="item"><p class="no"></p><button type="button" class="del">Hapus</button><div class="grid">
+ <div><label class="f">Jenjang <b>*</b></label><select data-k="level"><option value="">Pilih…</option><option value="sd">SD</option><option value="smp">SMP</option><option value="sma">SMA</option><option value="smk">SMK</option><option value="d1">D1</option><option value="d2">D2</option><option value="d3">D3</option><option value="d4">D4</option><option value="assoc">Associate degree</option><option value="s1">S1</option><option value="s2">S2</option><option value="course">Kursus / pelatihan</option><option value="other">Lainnya</option></select>
+  <input type="text" data-k="level_other" maxlength="80" placeholder="Tulis jenjang" style="margin-top:8px" hidden></div>
+ <div><label class="f">Tahun lulus</label><input type="number" data-k="year" inputmode="numeric" min="1960" max="2035" placeholder="Contoh: 2024"></div>
+ <div class="full"><label class="f">Nama sekolah / kampus / lembaga <b>*</b></label><input type="text" data-k="institution" maxlength="120" placeholder="Contoh: Captain's Club Lampung"></div>
+ <div class="full"><label class="f">Jurusan</label><input type="text" data-k="major" maxlength="120" placeholder="Contoh: Perhotelan"></div>
+</div><div class="pv"></div></div></template>
+
+<template id="t-work"><div class="item"><p class="no"></p><button type="button" class="del">Hapus</button><div class="grid">
+ <div><label class="f">Nama hotel / perusahaan <b>*</b></label><input type="text" data-k="company" maxlength="120" placeholder="Contoh: Waldorf Astoria Kuwait"></div>
+ <div><label class="f">Negara <b>*</b></label><input type="text" data-k="country" list="dl-country" maxlength="60" placeholder="Contoh: Kuwait"></div>
+ <div><label class="f">Mulai <b>*</b></label><div class="row"><select data-m="start" data-p="m"></select><select data-m="start" data-p="y"></select></div></div>
+ <div><label class="f">Selesai <b>*</b></label><div class="row"><select data-m="end" data-p="m"></select><select data-m="end" data-p="y"></select></div><label class="chk"><input type="checkbox" data-k="present">Masih bekerja di sini</label></div>
+ <div class="full"><label class="f">Info perusahaan</label><input type="text" data-k="info" maxlength="200" placeholder="Contoh: Forbes Five-Star Luxury Hotel – Waldorf Astoria Kuwait (Hilton)"></div>
+ <div><label class="f">Jumlah tamu per hari</label><div class="row"><input type="number" data-k="guests_min" inputmode="numeric" min="1" placeholder="Dari (200)"><input type="number" data-k="guests_max" inputmode="numeric" min="1" placeholder="Sampai (400)"></div></div>
+ <div><label class="f">Posisi <b>*</b></label><input type="text" data-k="position" maxlength="80" placeholder="Contoh: Waitress"></div>
+ <div class="full kit" hidden><label class="f">Cuisine (jenis masakan)</label><input type="text" data-k="cuisine" list="dl-cuisine" maxlength="120" placeholder="Contoh: International & Asian"></div>
+ <div class="full"><label class="f">Job description <b>*</b></label><textarea data-k="duties" maxlength="3000" placeholder="Satu tugas per baris, contoh:&#10;Menyambut tamu dan mengantar ke meja&#10;Menjelaskan menu dan menerima pesanan"></textarea></div>
+</div><div class="pv"></div></div></template>
+
+<datalist id="dl-pos"><option>Waiter</option><option>Waitress</option><option>Bartender</option><option>Barista</option><option>Host / Hostess</option><option>Housekeeper</option><option>Room Attendant</option><option>Public Area Attendant</option><option>Laundry Attendant</option><option>Front Desk Agent</option><option>Guest Service Agent</option><option>Bellboy</option><option>Spa Therapist</option></datalist>
+<datalist id="dl-cuisine"><option>International</option><option>Asian</option><option>Western</option><option>Indonesian</option><option>Italian</option><option>Japanese</option><option>Chinese</option><option>Middle Eastern</option><option>Indian</option><option>Mediterranean</option><option>Pastry &amp; Bakery</option></datalist>
+<datalist id="dl-country"><option>Indonesia</option><option>Kuwait</option><option>Saudi Arabia</option><option>Qatar</option><option>United Arab Emirates</option><option>Bahrain</option><option>Oman</option><option>Turkey</option><option>Greece</option><option>Cyprus</option><option>Malaysia</option><option>Singapore</option><option>Maldives</option><option>Japan</option></datalist>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script type="module" src="cv.js?v=202612150900"></script></body></html>
