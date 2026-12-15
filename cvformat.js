@@ -3,6 +3,7 @@
 
 export const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
+export const FIELDS = { hospitality: 'Hospitality', manufacture: 'Manufacture' };
 export const DEPTS = { kitchen: 'Kitchen', service: 'F&B Service', housekeeping: 'Housekeeping', front_office: 'Front Office', spa: 'Spa & Wellness', other: 'Other' };
 export const GENDER = { male: 'Male', female: 'Female' };
 export const RELIGION = { islam: 'Islam', christian: 'Christian', catholic: 'Catholic', hindu: 'Hindu', buddhist: 'Buddhist', confucian: 'Confucian' };
@@ -40,7 +41,7 @@ export function ageOn(birth, now = new Date()) {
 }
 const num = (v) => { const n = parseInt(String(v ?? '').replace(/[^\d]/g, ''), 10); return Number.isFinite(n) && n > 0 ? n : null; };
 
-export function isKitchen(d) { return (d && d.department) === 'kitchen'; }
+export function isKitchen(d) { return !!d && d.field !== 'manufacture' && d.department === 'kitchen'; }
 
 /** Free-text fields that need English. Returns { key: string | string[] } */
 export function textsToTranslate(d) {
@@ -63,7 +64,7 @@ export function jobsToDescribe(d) {
   return (d.work || []).map((w, i) => {
     const g1 = num(w.guests_min), g2 = num(w.guests_max);
     return {
-      key: `w${i}_duties`, company: s(w.company), country: s(w.country), company_info: s(w.info), position: s(w.position),
+      key: `w${i}_duties`, field: FIELDS[d.field] || '', company: s(w.company), country: s(w.country), company_info: s(w.info), position: s(w.position),
       department: kitchen ? 'kitchen' : s(d.department), applied_for: kr || s(d.position), cuisine: kitchen ? s(w.cuisine) : '',
       guests_per_day: g1 && g2 && g1 !== g2 ? `${Math.min(g1, g2)}–${Math.max(g1, g2)}` : String(g1 || g2 || ''),
       period: `${w.start || ''} – ${w.present ? 'present' : w.end || ''}`,
@@ -146,9 +147,10 @@ export function cleanData(d) {
   d = d && typeof d === 'object' ? d : {};
   const level = { ...EDU };
   return {
+    field: pick(d.field, FIELDS),
     position: str(d.position, 120),
-    department: pick(d.department, DEPTS),
-    kitchen_role: pick(d.kitchen_role, { ...KITCHEN_ROLES, other: '' }),
+    department: d.field === 'manufacture' ? '' : pick(d.department, DEPTS),
+    kitchen_role: d.field === 'manufacture' ? '' : pick(d.kitchen_role, { ...KITCHEN_ROLES, other: '' }),
     name: str(d.name, 120), birth_place: str(d.birth_place, 80), birth_date: ymd(d.birth_date),
     gender: pick(d.gender, GENDER), religion: pick(d.religion, { ...RELIGION, other: '' }), religion_other: str(d.religion_other, 40),
     height: int(d.height, 250), weight: int(d.weight, 300), marital: pick(d.marital, MARITAL),
@@ -160,8 +162,9 @@ export function cleanData(d) {
     })),
     work: (Array.isArray(d.work) ? d.work : []).slice(0, 10).map((w) => ({
       company: str(w && w.company, 120), country: str(w && w.country, 60), start: ym(w && w.start), end: ym(w && w.end), present: !!(w && w.present),
-      info: str(w && w.info, 200), guests_min: int(w && w.guests_min, 100000), guests_max: int(w && w.guests_max, 100000),
-      cuisine: str(w && w.cuisine, 120), position: str(w && w.position, 80),
+      info: str(w && w.info, 200),
+      guests_min: d.field === 'manufacture' ? null : int(w && w.guests_min, 100000), guests_max: d.field === 'manufacture' ? null : int(w && w.guests_max, 100000),
+      cuisine: d.field === 'manufacture' ? '' : str(w && w.cuisine, 120), position: str(w && w.position, 80),
     })),
   };
 }
@@ -171,9 +174,10 @@ export function missingFields(d, files) {
   const m = [];
   const need = (ok, label) => { if (!ok) m.push(label); };
   const count = (k) => (files || []).filter((f) => f.kind === k).length;
-  need(d.department, 'Departemen');
-  if (d.department === 'kitchen') need(d.kitchen_role, 'Posisi kitchen'); 
-  need(d.position || (d.department === 'kitchen' && d.kitchen_role && d.kitchen_role !== 'other'), 'Posisi yang dilamar');
+  need(d.field, 'Bidang (Hospitality / Manufacture)');
+  if (d.field !== 'manufacture') need(d.department, 'Departemen');
+  if (isKitchen(d)) need(d.kitchen_role, 'Posisi kitchen'); 
+  need(d.position || (isKitchen(d) && d.kitchen_role && d.kitchen_role !== 'other'), 'Posisi yang dilamar');
   need(d.name, 'Nama'); need(d.birth_place, 'Tempat lahir'); need(d.birth_date && ageOn(d.birth_date) != null, 'Tanggal lahir');
   need(d.gender, 'Jenis kelamin'); need(d.religion && (d.religion !== 'other' || d.religion_other), 'Agama');
   need(d.height, 'Tinggi badan'); need(d.weight, 'Berat badan'); need(d.marital, 'Status pernikahan'); need(d.nationality, 'Kewarganegaraan');
@@ -187,6 +191,6 @@ export function missingFields(d, files) {
   });
   need(d.no_work || (d.work || []).length, 'Pengalaman kerja');
   need(d.passport_process || count('passport'), 'Foto/scan paspor');
-  if (d.department === 'kitchen') need(count('food'), 'Foto makanan');
+  if (isKitchen(d)) need(count('food'), 'Foto makanan');
   return m;
 }

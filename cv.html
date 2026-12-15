@@ -50,7 +50,8 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
   <section class="card">
    <h2><i>1</i>Posisi yang dilamar</h2>
    <div class="grid">
-    <div><label class="f" for="department">Departemen <b>*</b></label>
+    <div class="full"><span class="f" style="display:block;font-size:13px;font-weight:700;margin:0 0 5px">Bidang <b style="color:#C0392B">*</b></span><div class="rad"><label><input type="radio" name="field" value="hospitality">Hospitality</label><label><input type="radio" name="field" value="manufacture">Manufacture</label></div><p class="hint" style="margin:6px 0 0">Hospitality: hotel, restoran, kapal pesiar. Manufacture: pabrik dan produksi.</p></div>
+    <div id="dept-w"><label class="f" for="department">Departemen <b>*</b></label>
      <select id="department" name="department"><option value="">Pilih…</option><option value="kitchen">Kitchen (dapur)</option><option value="service">F&amp;B Service (restoran / bar)</option><option value="housekeeping">Housekeeping</option><option value="front_office">Front Office</option><option value="spa">Spa &amp; Wellness</option><option value="other">Lainnya</option></select></div>
     <div id="krole-w" hidden><label class="f" for="kitchen_role">Posisi kitchen <b>*</b></label>
      <select id="kitchen_role" name="kitchen_role"><option value="">Pilih…</option><option value="commis">Commis</option><option value="cook">Cook</option><option value="line_cook">Line Cook</option><option value="demi_chef">Demi Chef de Partie</option><option value="cdp">Chef de Partie</option><option value="sous_chef">Sous Chef</option><option value="pastry">Pastry Cook</option><option value="baker">Baker</option><option value="butcher">Butcher</option><option value="helper">Kitchen Helper</option><option value="steward">Steward</option><option value="other">Lainnya</option></select></div>
@@ -123,15 +124,16 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
  <div><label class="f">Mulai <b>*</b></label><div class="row"><select data-m="start" data-p="m"></select><select data-m="start" data-p="y"></select></div></div>
  <div><label class="f">Selesai <b>*</b></label><div class="row"><select data-m="end" data-p="m"></select><select data-m="end" data-p="y"></select></div><label class="chk"><input type="checkbox" data-k="present">Masih bekerja di sini</label></div>
  <div class="full"><label class="f">Info perusahaan</label><input type="text" data-k="info" maxlength="200" placeholder="Contoh: Forbes Five-Star Luxury Hotel – Waldorf Astoria Kuwait (Hilton)"></div>
- <div><label class="f">Jumlah tamu per hari</label><div class="row"><input type="number" data-k="guests_min" inputmode="numeric" min="1" placeholder="Dari (200)"><input type="number" data-k="guests_max" inputmode="numeric" min="1" placeholder="Sampai (400)"></div></div>
+ <div class="hosp"><label class="f">Jumlah tamu per hari</label><div class="row"><input type="number" data-k="guests_min" inputmode="numeric" min="1" placeholder="Dari (200)"><input type="number" data-k="guests_max" inputmode="numeric" min="1" placeholder="Sampai (400)"></div></div>
  <div><label class="f">Posisi <b>*</b></label><input type="text" data-k="position" maxlength="80" placeholder="Contoh: Waitress"></div>
  <div class="full kit" hidden><label class="f">Cuisine (jenis masakan)</label><input type="text" data-k="cuisine" list="dl-cuisine" maxlength="120" placeholder="Contoh: International & Asian"></div>
 </div><div class="pv"></div></div></template>
 
+<datalist id="dl-pos-m"><option>Machine Operator</option><option>Production Operator</option><option>Production Worker</option><option>Assembler</option><option>Packer</option><option>Quality Control Inspector</option><option>Warehouse Worker</option><option>Forklift Operator</option><option>Welder</option><option>Maintenance Technician</option></datalist>
 <datalist id="dl-pos"><option>Waiter</option><option>Waitress</option><option>Bartender</option><option>Barista</option><option>Host / Hostess</option><option>Housekeeper</option><option>Room Attendant</option><option>Public Area Attendant</option><option>Laundry Attendant</option><option>Front Desk Agent</option><option>Guest Service Agent</option><option>Bellboy</option><option>Spa Therapist</option></datalist>
 <datalist id="dl-cuisine"><option>International</option><option>Asian</option><option>Western</option><option>Indonesian</option><option>Italian</option><option>Japanese</option><option>Chinese</option><option>Middle Eastern</option><option>Indian</option><option>Mediterranean</option><option>Pastry &amp; Bakery</option></datalist>
 <datalist id="dl-country"><option>Indonesia</option><option>Kuwait</option><option>Saudi Arabia</option><option>Qatar</option><option>United Arab Emirates</option><option>Bahrain</option><option>Oman</option><option>Turkey</option><option>Greece</option><option>Cyprus</option><option>Malaysia</option><option>Singapore</option><option>Maldives</option><option>Japan</option></datalist>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-<script type="module" src="cv.js?v=202612151140"></script></body></html>
+<script type="module" src="cv.js?v=202612151330"></script></body></html>

@@ -1,6 +1,6 @@
 // Form CV kandidat (cv.html#<token>): the candidate fills it, the CV is made in Elite's template on the recruiter's side.
 // Everything goes through the edge function "cv" with the secret token; uploads use one-time signed upload links.
-import { buildView, cleanData, missingFields, ageOn } from './cvformat.js?v=202612151140';
+import { buildView, cleanData, missingFields, ageOn } from './cvformat.js?v=202612151330';
 
 const $ = (i) => document.getElementById(i);
 const CFG = window.PLANNER_CONFIG || {};
@@ -89,7 +89,14 @@ function fill(d) {
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function refresh() {
   const d = cleanData(read());
-  const kitchen = d.department === 'kitchen';
+  const kitchen = d.department === 'kitchen' && d.field !== 'manufacture';
+  const manu = d.field === 'manufacture';
+  $('dept-w').hidden = manu;
+  document.querySelectorAll('#work .hosp').forEach((k) => { k.hidden = manu; });
+  $('position').placeholder = manu ? 'Contoh: Machine Operator' : 'Contoh: Waitress';
+  document.querySelectorAll('#work [data-k=position]').forEach((k) => { k.placeholder = manu ? 'Contoh: Machine Operator' : 'Contoh: Waitress'; });
+  $('position').setAttribute('list', manu ? 'dl-pos-m' : 'dl-pos');
+  document.querySelectorAll('#work [data-k=position]').forEach((k) => k.setAttribute('list', manu ? 'dl-pos-m' : 'dl-pos'));
   $('krole-w').hidden = !kitchen;
   $('pos-w').hidden = kitchen && d.kitchen_role && d.kitchen_role !== 'other';
   $('food-sec').hidden = !kitchen;
