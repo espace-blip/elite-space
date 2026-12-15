@@ -16,7 +16,25 @@ export const EDU = {
 
 const s = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
 const up = (v) => s(v).toUpperCase().replace(/'/g, '’');
-const titleCase = (v) => { v = s(v); if (v !== v.toLowerCase() && v !== v.toUpperCase()) return v; return v.toLowerCase().replace(/(^|[\s'’\-.(])\p{L}/gu, (c) => c.toUpperCase()); };
+// Capitals like the template, whatever the candidate typed ("international cruise ship" → "International Cruise Ship").
+// Kept as typed: words with capitals inside (McDonald's, iPhone) and acronyms (KFC, SMK, F&B, PT).
+const ACR = new Set(['pt', 'cv', 'tbk', 'smk', 'sma', 'smp', 'sd', 'ma', 'mts', 'f&b', 'fb', 'kfc', 'usa', 'uae', 'uk', 'us', 'ksa', 'msc', 'ncl', 'rci', 'nyc', 'bbq', 'vip', 'hr', 'ga', 'ii', 'iii', 'iv', 'vi', 'vii', 'viii', 'ix', 'xi', 'xii', 'dki', 'ntt', 'ntb', 'diy', 'cpns', 'tni', 'polri', 'bumn', 'ihg', 'qsr', 'a&w', 'jw']);
+const SMALL = new Set(['and', 'or', 'of', 'the', 'in', 'at', 'on', 'for', 'to', 'a', 'an', 'by', 'with', 'from', 'per', 'de', 'la', 'di', 'dan', 'ke', 'van', 'der']);
+function capWord(w, i, opt) {
+  if (!/\p{L}/u.test(w)) return w;
+  const lo = w.toLowerCase(), core = lo.replace(/^[^\p{L}\d&]+|[^\p{L}\d&]+$/gu, '');
+  const allUp = w === w.toUpperCase(), allLo = w === lo;
+  if (!allUp && !allLo) return w;                                   // McDonald's, iPhone: as typed
+  if (ACR.has(core)) return w.replace(new RegExp(core.replace(/[&]/g, '\\&'), 'i'), core.toUpperCase());
+  if (allUp && opt.upper && /\p{L}{2,}/u.test(w) && !/[aiueo]/i.test(core)) return w;   // KFC, MSC typed in capitals
+  if (i > 0 && opt.small && SMALL.has(core)) return lo;
+  // first letter of each part: "bistro-style" → "Bistro-Style", "o'brien" → "O'Brien", "chef's" stays "Chef's"
+  return lo.replace(/(^|[-/(.])(\p{L})|^(\p{L})(['’])(\p{L})/gu, (m, a, b, c, q, d) => (c ? c.toUpperCase() + q + d.toUpperCase() : a + b.toUpperCase()));
+}
+const titleCase = (v, opt = { small: true, upper: true }) => { v = s(v); return v.split(' ').map((w, i) => capWord(w, i, opt)).join(' '); };
+const nameCase = (v) => titleCase(v, { small: false, upper: false });
+/** Long descriptions read as a sentence ("Bistro-style dining …"); short ones as a title ("International Cruise Ship"). */
+const infoCase = (v) => { v = s(v); if (!v) return v; if (v.split(' ').length <= 5) return titleCase(v); if (v === v.toUpperCase()) v = v.toLowerCase(); v = v.split(' ').map((w) => (ACR.has(w.toLowerCase().replace(/^[^\p{L}\d&]+|[^\p{L}\d&]+$/gu, '')) ? capWord(w, 1, {}) : w)).join(' '); return v[0].toUpperCase() + v.slice(1); };
 
 /** "2024-10" → "October 2024" */
 export function monthYear(v) {
@@ -82,16 +100,16 @@ export function buildView(d, en = {}, now = new Date()) {
   const age = ageOn(d.birth_date, now);
   const h = num(d.height), w = num(d.weight);
   const passport = d.passport_process ? 'On Process' : up(d.passport_no);
-  const place = titleCase(T('birth_place', d.birth_place));
+  const place = nameCase(T('birth_place', d.birth_place));
   const personal = [
-    ['Name', titleCase(d.name)],
+    ['Name', nameCase(d.name)],
     ['Place, Date of Birth', [place, longDate(d.birth_date)].filter(Boolean).join(', ')],
     ['Age', age != null ? `${age} years old` : ''],
     ['Gender', GENDER[d.gender] || s(d.gender)],
     ['Religion', RELIGION[d.religion] || titleCase(T('religion_other', d.religion_other || d.religion))],
     ['Height/Weight', h || w ? `${h ? h + 'Cm' : '-'}/${w ? w + 'Kg' : '-'}` : ''],
     ['Marital Status', MARITAL[d.marital] || s(d.marital)],
-    ['Nationality', titleCase(T('nationality', d.nationality || 'Indonesia'))],
+    ['Nationality', nameCase(T('nationality', d.nationality || 'Indonesia'))],
     ['Passport Number', passport],
   ];
   const education = (d.education || []).filter((e) => s(e.institution) || s(e.major) || e.level).map((e, i) => {
@@ -109,10 +127,10 @@ export function buildView(d, en = {}, now = new Date()) {
     const ctry = up(T(`w${i}_country`, x.country));
     const start = monthYear(x.start), end = x.present ? 'Present' : monthYear(x.end);
     const lines = [];
-    const info = T(`w${i}_info`, x.info); if (info) lines.push(`Company Info – ${info}`);
+    const info = infoCase(T(`w${i}_info`, x.info)); if (info) lines.push(`Company Info – ${info}`);
     const g1 = num(x.guests_min), g2 = num(x.guests_max);
     if (g1 || g2) lines.push(`Total Guests/Day – Approximately ${g1 && g2 && g1 !== g2 ? `${Math.min(g1, g2)}–${Math.max(g1, g2)}` : (g1 || g2)} guests/day`);
-    if (kitchen) { const c = T(`w${i}_cuisine`, x.cuisine); if (c) lines.push(`Cuisine – ${c}`); }
+    if (kitchen) { const c = titleCase(T(`w${i}_cuisine`, x.cuisine)); if (c) lines.push(`Cuisine – ${c}`); }
     const pos = T(`w${i}_position`, x.position); if (pos) lines.push(`Position – ${titleCase(pos)}`);
     const tr = en && Array.isArray(en[`w${i}_duties`]) ? en[`w${i}_duties`].map(s).filter(Boolean) : null;
     const duties = tr && tr.length ? tr : []; // written by the AI; without it the CV has no Job Description part
@@ -137,6 +155,7 @@ export const KITCHEN_ROLES = {
   pastry: 'Pastry Cook', baker: 'Baker', butcher: 'Butcher', helper: 'Kitchen Helper', steward: 'Steward',
 };
 /** Max uploads per kind */
+export const FOOD_MIN = 8;
 export const FILE_MAX = { photo: 1, passport: 4, reference: 8, certificate: 12, food: 24 };
 
 const str = (v, n = 200) => s(v).slice(0, n);
@@ -193,7 +212,8 @@ export function missingFields(d, files) {
     need(w.position, `Posisi (pengalaman ${n})`);
   });
   need(d.no_work || (d.work || []).length, 'Pengalaman kerja');
+  need(count('photo'), 'Foto full body');
   need(d.passport_process || count('passport'), 'Foto/scan paspor');
-  if (isKitchen(d)) need(count('food'), 'Foto makanan');
+  if (isKitchen(d) && count('food') < FOOD_MIN) need(false, `Foto makanan minimal ${FOOD_MIN} (sekarang ${count('food')})`);
   return m;
 }

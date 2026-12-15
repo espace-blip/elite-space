@@ -28,7 +28,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
 .pv{margin:10px 0 0;border-left:3px solid #E9B7B5;background:#FBF6F6;padding:8px 10px;border-radius:0 10px 10px 0;font-family:"Times New Roman",Times,serif;font-size:14.5px;line-height:1.35;color:#111}
 .pv .lbl{font-family:"Plus Jakarta Sans",sans-serif;font-size:11px;font-weight:800;color:#A08486;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}.pv b{font-weight:700}.pv em{font-style:italic}
 .up{margin:12px 0 0}.up h3{font-size:14.5px;margin:0 0 2px}.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.th{position:relative;width:86px;height:110px;border-radius:10px;overflow:hidden;background:#eee;border:1px solid #E2D3D2}.th img{width:100%;height:100%;object-fit:cover}.th.food{width:87px;height:116px}
+.th{position:relative;width:86px;height:110px;border-radius:10px;overflow:hidden;background:#eee;border:1px solid #E2D3D2}.th img{width:100%;height:100%;object-fit:cover}.th.food{width:87px;height:116px}.th.photo{width:74px;height:111px;background:#fff}.th.photo img{object-fit:contain}
 .th button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;cursor:pointer}
 .th .bz{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.75);font-size:12px;font-weight:700}
 .pick{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;background:#2B1B1C;color:#fff;font:700 14px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}.pick input{display:none}
@@ -73,7 +73,10 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
     <div><label class="f" for="nationality">Kewarganegaraan <b>*</b></label><input type="text" id="nationality" name="nationality" maxlength="60" value="Indonesia"></div>
     <div><label class="f" for="passport_no">Nomor paspor <b>*</b></label><input type="text" id="passport_no" name="passport_no" maxlength="20" autocapitalize="characters" placeholder="Contoh: X1234567">
      <label class="chk"><input type="checkbox" id="passport_process" name="passport_process">Paspor saya masih dalam proses</label></div>
-    <div class="full up"><h3>Pas foto (boleh dilewati)</h3><p class="hint">Foto setengah badan, latar polos. Muncul di samping data diri.</p><div class="thumbs" data-kind="photo"></div><label class="pick"><input type="file" accept="image/*" data-up="photo">Pilih foto</label></div>
+    <div class="full up"><h3>Foto full body <b style="color:#C0392B">*</b></h3><p class="hint">Muncul di CV di samping data diri, ukuran 5,69 × 8,56 cm.</p>
+     <div class="warn"><b>Wajib foto full body yang formal dan rapi:</b> kelihatan dari kepala sampai kaki, berdiri tegak menghadap kamera, pakai baju formal atau seragam kerja yang rapi. <b>Jangan</b> kirim foto santai, selfie, foto lagi main atau jalan-jalan, atau foto ramai dengan orang lain. Latar foto akan dihapus otomatis jadi putih.</div>
+     <div class="thumbs" data-kind="photo"></div><p class="hint" id="phst" hidden></p><label class="pick"><input type="file" accept="image/*" data-up="photo">Pilih foto</label>
+     <label class="chk"><input type="checkbox" id="keepbg">Latar foto saya sudah putih polos, jangan dihapus</label></div>
    </div>
   </section>
 
@@ -97,7 +100,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
 
   <section class="card" id="food-sec" hidden>
    <h2><i>6</i>Foto makanan <b style="color:#C0392B">*</b></h2>
-   <p class="hint">Foto masakan buatan kamu sendiri. Di CV, setiap foto dibuat ukuran 8,69 × 11,61 cm, 4 foto per halaman.</p>
+   <p class="hint">Foto masakan buatan kamu sendiri, <b>minimal 8 foto</b>. CV tidak bisa dikirim kalau kurang dari 8. Di CV, setiap foto dibuat ukuran 8,69 × 11,61 cm, 4 foto per halaman.</p>
    <div class="warn"><b>Kirim foto portrait (tegak), jangan landscape (miring).</b> Foto akan dipotong otomatis jadi kotak tegak, jadi taruh makanan di tengah foto. Paling rapi kalau jumlahnya kelipatan 4.</div>
    <div class="thumbs" data-kind="food"></div><label class="pick"><input type="file" accept="image/*" multiple data-up="food">+ Upload foto makanan</label>
   </section>
@@ -136,4 +139,4 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-<script type="module" src="cv.js?v=202612151545"></script></body></html>
+<script type="module" src="cv.js?v=202612151700"></script></body></html>

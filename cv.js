@@ -1,6 +1,6 @@
 // Form CV kandidat (elitespace.id/cv#<code>): the candidate fills it, the CV is made in Elite's template on the recruiter's side.
 // Everything goes through the edge function "cv" with the secret token; uploads use one-time signed upload links.
-import { buildView, cleanData, missingFields, ageOn } from './cvformat.js?v=202612151545';
+import { buildView, cleanData, missingFields, ageOn } from './cvformat.js?v=202612151700';
 
 const $ = (i) => document.getElementById(i);
 const CFG = window.PLANNER_CONFIG || {};
@@ -192,6 +192,74 @@ async function pdfPages(file) {   // each page of a PDF becomes a picture (max 6
   }
   return out;
 }
+/* ---------- full-body photo: background removed in this browser, placed on white at 5.69 × 8.56 cm ---------- */
+const FB_W = 672, FB_H = 1011;   // 5.69 × 8.56 cm at 300 dpi
+const MP_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0';
+let bgw = null;
+function bgWorker() {   // the model (about 16 MB) loads once, the first time a photo is chosen
+  if (bgw) return bgw;
+  bgw = new Promise((res, rej) => {
+    try {
+      const w = new Worker('vendor/bgworker.js?v=1');
+      const t = setTimeout(() => rej(new Error('timeout')), 90000);
+      w.onmessage = (e) => { clearTimeout(t); if (e.data && e.data.t === 'ready') res(w); else rej(new Error((e.data && e.data.e) || 'init')); };
+      w.onerror = () => { clearTimeout(t); rej(new Error('worker')); };
+      w.postMessage({ t: 'init', base: MP_BASE, model: new URL('vendor/selfie_multiclass_256x256.tflite', location.href).href });
+    } catch (e) { rej(e); }
+  });
+  bgw.catch(() => { bgw = null; });
+  return bgw;
+}
+async function personMask(src) {   // → Uint8Array 256×256, chance of "person" per pixel
+  const w = await bgWorker();
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  c.getContext('2d').drawImage(src, 0, 0, 256, 256);
+  const bmp = await createImageBitmap(c);
+  return new Promise((res, rej) => {
+    const t = setTimeout(() => rej(new Error('timeout')), 30000);
+    w.onmessage = (e) => { clearTimeout(t); const m = e.data || {}; if (m.t === 'mask' && m.w === 256 && m.h === 256) res(new Uint8Array(m.buf)); else rej(new Error('mask')); };
+    w.postMessage({ t: 'seg', bmp }, [bmp]);
+  });
+}
+function phStatus(t) { const p = $('phst'); if (!p) return; p.hidden = !t; p.textContent = t || ''; }
+async function formalPhoto(img) {
+  const src = drawFit(img, 1600), W = src.width, H = src.height;
+  let cut = null;   // canvas with the person on white, and the person's box
+  if (!($('keepbg') && $('keepbg').checked)) {
+    phStatus('Merapikan foto dan menghapus latar… Pertama kali bisa sampai 1 menit.');
+    try {
+      const m = await personMask(src);
+      const mc = document.createElement('canvas'); mc.width = 256; mc.height = 256;
+      const md = mc.getContext('2d').createImageData(256, 256);
+      for (let i = 0; i < m.length; i++) { md.data[i * 4 + 3] = m[i]; }
+      mc.getContext('2d').putImageData(md, 0, 0);
+      const big = document.createElement('canvas'); big.width = W; big.height = H;
+      const bg = big.getContext('2d'); bg.imageSmoothingEnabled = true; bg.imageSmoothingQuality = 'high'; bg.drawImage(mc, 0, 0, W, H);
+      const a = bg.getImageData(0, 0, W, H).data;
+      const g = src.getContext('2d'), px = g.getImageData(0, 0, W, H), d = px.data;
+      let x0 = W, y0 = H, x1 = -1, y1 = -1, n = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        let s = (a[i + 3] / 255 - 0.35) / 0.3; s = s < 0 ? 0 : s > 1 ? 1 : s; s = s * s * (3 - 2 * s);   // soft edge, no faint ghosts
+        d[i] = d[i] * s + 255 * (1 - s); d[i + 1] = d[i + 1] * s + 255 * (1 - s); d[i + 2] = d[i + 2] * s + 255 * (1 - s);
+        if (s > 0.5) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (n > W * H * 0.03) { g.putImageData(px, 0, 0); cut = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }; }
+    } catch (e) { cut = null; }
+    phStatus('');
+  }
+  const out = document.createElement('canvas'); out.width = FB_W; out.height = FB_H;
+  const o = out.getContext('2d'); o.fillStyle = '#fff'; o.fillRect(0, 0, FB_W, FB_H); o.imageSmoothingQuality = 'high';
+  if (cut) {   // the whole person, feet at the bottom, a little space around
+    const aw = FB_W * 0.92, ah = FB_H * 0.955, r = Math.min(aw / cut.w, ah / cut.h);
+    const dw = cut.w * r, dh = cut.h * r;
+    o.drawImage(src, cut.x, cut.y, cut.w, cut.h, (FB_W - dw) / 2, FB_H * 0.985 - dh, dw, dh);
+  } else {   // no removal: the whole photo, not cut, on white
+    const r = Math.min(FB_W / W, FB_H / H), dw = W * r, dh = H * r;
+    o.drawImage(src, (FB_W - dw) / 2, (FB_H - dh) / 2, dw, dh);
+  }
+  return out;
+}
 async function prepare(kind, file) {   // → [{blob, landscape}]
   if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
     if (kind === 'food' || kind === 'photo') throw new Error('Untuk foto, pilih file gambar (JPG/PNG), bukan PDF.');
@@ -200,7 +268,7 @@ async function prepare(kind, file) {   // → [{blob, landscape}]
   const img = await loadImage(file);
   const landscape = img.naturalWidth > img.naturalHeight * 1.05;
   if (kind === 'food') return [{ blob: await toJpeg(drawCover(img, FOOD_W, FOOD_H), 0.88), landscape }];
-  if (kind === 'photo') return [{ blob: await toJpeg(drawCover(img, 600, 800), 0.9) }];
+  if (kind === 'photo') return [{ blob: await toJpeg(await formalPhoto(img), 0.9) }];
   return [{ blob: await toJpeg(drawFit(img, 2000), 0.85) }];
 }
 
@@ -208,7 +276,7 @@ function thumbs() {
   document.querySelectorAll('.thumbs').forEach((box) => {
     const kind = box.dataset.kind; box.innerHTML = '';
     files.filter((f) => f.kind === kind).forEach((f) => {
-      const t = el('div', 'th' + (kind === 'food' ? ' food' : ''));
+      const t = el('div', 'th' + (kind === 'food' || kind === 'photo' ? ' ' + kind : ''));
       const im = el('img'); im.alt = ''; if (f.url) im.src = f.url; t.append(im);
       if (f.busy) t.append(el('div', 'bz', 'Mengunggah…'));
       else {
@@ -281,7 +349,7 @@ async function submit() {
 
 /* ---------- start ---------- */
 async function init() {
-  if (!/^([a-f0-9]{64}|[2-9a-hjkmnp-z]{12})$/.test(token)) return stateMsg('Link tidak valid', 'Minta link baru ke recruiter Elite.');
+  if (!(/^[a-f0-9]{64}$/.test(token) || (token.length <= 64 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(token)))) return stateMsg('Link tidak valid', 'Minta link baru ke recruiter Elite.');
   let info;
   try { info = await call('info'); }
   catch (e) { return stateMsg(e.message === 'not_found' ? 'Link tidak ditemukan' : 'Belum bisa memuat form', e.message === 'not_found' ? 'Minta link baru ke recruiter Elite.' : 'Cek internet kamu lalu muat ulang halaman ini.'); }

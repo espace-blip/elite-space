@@ -4105,7 +4105,7 @@ addEventListener('beforeunload',()=>{if(CALL)try{if(CALL.state==='ringing'&&CALL
 
 
 /* ===== CV Kandidat: link form kandidat → CV format Elite (Word & PDF, bahasa Inggris) ===== */
-const ckLink=t=>location.origin+(/^[a-f0-9]{64}$/.test(t)?'/cv.html#':'/cv#')+t; // short code links: elitespace.id/cv#k7m2xq9p4rta
+const ckLink=t=>location.origin+(/^[a-f0-9]{64}$/.test(t)?'/cv.html#':/-/.test(t)?'/cv/':'/cv#')+t; // name links: elitespace.id/cv/fibi-walewangko-k7m2x (older short codes keep /cv#)
 const CK_FIELD={hospitality:'Hospitality',manufacture:'Manufacture'};
 const CK_DEPT={kitchen:'Kitchen',service:'F&B Service',housekeeping:'Housekeeping',front_office:'Front Office',spa:'Spa & Wellness',other:'Other'};
 async function ckCall(action,id){const {data:{session}}=await sb.auth.getSession();if(!session)throw {error:'unauthorized'};let r;
