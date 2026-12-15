@@ -122,7 +122,7 @@ function refresh() {
     const box = workItems[i].querySelector('.pv'); box.innerHTML = '';
     if (!(w.company || w.position)) { box.hidden = true; return; }
     const x = v.experience[wi++]; box.hidden = false;
-    box.append(el('div', 'lbl', 'Tampilan di CV (nanti dalam bahasa Inggris)'), el('b', null, x.title), document.createElement('br'), el('em', null, x.period));
+    box.append(el('div', 'lbl', 'Tampilan di CV (nanti diterjemahkan ke bahasa Inggris dan job description dirapikan)'), el('b', null, x.title), document.createElement('br'), el('em', null, x.period));
     x.lines.forEach((l) => { box.append(document.createElement('br'), document.createTextNode(l)); });
     if (x.duties.length) {
       box.append(document.createElement('br'), el('em', null, 'Job Description:'));
