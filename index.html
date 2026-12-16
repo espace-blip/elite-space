@@ -1503,6 +1503,16 @@ dialog.ckdlg{width:min(980px,96vw)}.ckpv iframe{display:block;width:100%;height:
 #ckList .scr .sa .btn,#ckList .ckm>summary{min-height:30px!important;height:30px;padding:0 12px!important;font-size:12.5px!important;border-radius:8px!important;box-shadow:none!important;background-image:none}#ckList .ckm>summary{min-width:30px;padding:0 8px!important}
 .ckm:not([open])>div{display:none!important}#ckList details.ckm{border:0!important;padding:0!important;margin:0;background:none!important;border-radius:0;display:flex}#ckList .scr .sa{align-items:center}#ckList .ckm>summary{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;line-height:1}#ckList .ckm>summary::after{content:none!important}#ckList .scr .sa .btn{box-sizing:border-box;line-height:1;margin:0}.ckrec{font-size:11px;padding:0 7px}
 @media(max-width:600px){#ckList .scr{grid-template-columns:1fr auto}}
+#ckList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}#ckList>.note{grid-column:1/-1}
+@media(max-width:1000px){#ckList{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){#ckList{grid-template-columns:1fr}}
+#ckList .scr.ckc{display:flex!important;flex-direction:column;gap:10px;margin:0!important;padding:16px!important;border-radius:16px!important;border:1px solid var(--line);background:linear-gradient(155deg,rgba(179,31,36,.16),rgba(179,31,36,0) 55%),var(--bg2);transition:border-color .2s,transform .2s}
+#ckList .scr.ckc:hover{border-color:rgba(229,72,77,.45);transform:translateY(-2px)}
+.ckh{display:flex;align-items:center;gap:12px;min-width:0}.ckn{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#ckList .ckn b{font-size:15.5px!important;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ckav{flex:0 0 44px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:800 15px "Manrope",sans-serif;color:#fff;background:linear-gradient(145deg,#D7353B,#8E1519);box-shadow:0 6px 16px rgba(179,31,36,.35)}.ckav.w{background:var(--line);color:var(--mute);box-shadow:none}
+#ckList .ckc small{margin:0!important;font-size:12.5px!important;color:var(--mute);flex:1}
+#ckList .ckc .sa{display:flex;justify-content:stretch!important;gap:8px;margin-top:2px}#ckList .ckc .sa>.btn{flex:1}
+#ckList .ckc .ckrec{margin:0}
 dialog.ckdlg{width:min(980px,96vw);margin:auto}dialog.ckdlg[open]{animation:fxCk .18s ease both}@keyframes fxCk{from{opacity:0}to{opacity:1}}
 .ckpv{min-height:min(72vh,1100px);min-height:min(72dvh,1100px);display:grid;align-items:center}@media(max-width:600px){.ckpv{min-height:62dvh}}
 #scrList .scr{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:var(--bg2)}#scrList .scr b{font-weight:800}#scrList .scr small{color:var(--mute);display:block}#scrList .scr .sa{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#scrList .scr .lk{grid-column:1/-1;font-size:12.5px;color:var(--mute);word-break:break-all;display:flex;gap:8px;align-items:center}@media(max-width:600px){#scrList .scr{grid-template-columns:1fr}#scrList .scr .sa{justify-content:flex-start}}
@@ -2102,7 +2112,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
 <div class="callov" id="callOv" role="dialog" aria-modal="true" aria-label="Panggilan" hidden data-nt></div>
-<script src="app.js?v=202612162000"></script>
+<script src="app.js?v=202612162100"></script>
 <script src="landing.js?v=202612121630"></script>
 <script src="landing3d.js?v=202612140300"></script><script src="landingfx.js?v=202612140300"></script>
 

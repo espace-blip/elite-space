@@ -4156,7 +4156,8 @@ function ckRow(s){const exp=s.status==='open'&&Date.parse(s.expires_at)<Date.now
   :`<button class="btn ghost sm" type="button" data-ck="copy" data-t="${esc(s.code||s.token)}">${cT('Salin link','Copy link')}</button>`;
  const items=(sub?M('docx',cT('Unduh Word','Download Word'))+M('pdf',cT('Unduh PDF','Download PDF'))+(mine?M('reopen',cT('Buka lagi','Reopen')):''):'')+(mine?M('del',cT('Hapus','Delete'),'dng'):'');
  const menu=items?`<details class="ckm"><summary class="btn ghost sm" aria-label="${cT('Menu lainnya','More')}">⋯</summary><div>${items}</div></details>`:'';
- return `<div class="scr"><div><b>${esc(s.candidate?String(s.candidate).toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):cT('Tanpa nama','No name'))}</b><small${sub?` title="${esc(st)}"`:''}>${rec}${sub?meta:(meta?meta+' · ':'')+st}${dr}</small></div><div class="sa">${main}${menu}</div></div>`}
+ const nm=s.candidate?String(s.candidate).toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):cT('Tanpa nama','No name');const ini=(String(s.candidate||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('')||'?').toUpperCase();
+ return `<div class="scr ckc"${sub?` title="${esc(st)}"`:''}><div class="ckh"><span class="ckav${sub?'':' w'}">${esc(ini)}</span><div class="ckn"><b>${esc(nm)}</b>${rec}</div></div><small>${sub?meta:(meta?meta+' · ':'')+st}${dr}</small><div class="sa">${main}${menu}</div></div>`}
 function ckRender(){const box=$('ckList');if(!box)return;const R=CK.rows;
  const grp=s=>CK_FIELD[s.division]?s.division:'none';const n={hospitality:0,manufacture:0,none:0};R.forEach(s=>n[grp(s)]++);
  const own=ckOwn();
