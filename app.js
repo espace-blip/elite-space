@@ -4182,7 +4182,15 @@ function ckRender(){const box=$('ckList');if(!box)return;const R=CK.rows;
  $('ckPosF').innerHTML=[['',cT('Semua posisi','All positions'),inSt.length],...pl.map(([k,p])=>[k,p.l,p.n])].map(([k,l,c])=>`<option value="${esc(k)}"${CK.pos===k?' selected':''}>${esc(l)} (${c})</option>`).join('');
  const q=ckFold(CK.q);const hit=s=>!q||ckFold(s.candidate).includes(q);
  const L=inSt.filter(s=>(!CK.pos||ckKey(s.position)===CK.pos)&&hit(s));
- if(L.length){box.innerHTML=L.map(ckRow).join('');return}
+ const sig=[CK.tab,CK.st,CK.rec,CK.pos,CK.q].join('|');if(sig!==CK.sig){CK.sig=sig;CK.pg=1}
+ let pgEl=$('ckPg');if(!pgEl){pgEl=document.createElement('nav');pgEl.id='ckPg';pgEl.className='ckpg';pgEl.setAttribute('aria-label','Halaman');box.after(pgEl);pgEl.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b||b.disabled)return;CK.pg=+b.dataset.pg;ckRender();box.scrollIntoView({block:'nearest',behavior:'smooth'})})}
+ pgEl.innerHTML='';
+ if(L.length){const w=box.clientWidth||window.innerWidth;const cols=window.innerWidth<=600?2:Math.max(1,Math.floor((w+14)/234));const per=cols*3;const np=Math.ceil(L.length/per);CK.pg=Math.min(Math.max(1,CK.pg||1),np);
+  box.innerHTML=L.slice((CK.pg-1)*per,CK.pg*per).map(ckRow).join('');
+  if(np>1){const B=(p,l,on,dis)=>`<button type="button" data-pg="${p}"${on?' class="on" aria-current="page"':''}${dis?' disabled':''}>${l}</button>`;const out=[B(CK.pg-1,'‹',0,CK.pg===1)];
+   const pages=[...new Set([1,np,CK.pg-1,CK.pg,CK.pg+1].filter(p=>p>=1&&p<=np))].sort((a,b)=>a-b);let prev=0;for(const p of pages){if(p-prev>1)out.push('<span>…</span>');out.push(B(p,p,p===CK.pg));prev=p}
+   out.push(B(CK.pg+1,'›',0,CK.pg===np));pgEl.innerHTML=out.join('')}
+  return}
  let msg=!inTab.length?(CK.tab==='none'?cT('Tidak ada link di sini.','Nothing here.'):cT('Belum ada CV di ','No CVs in ')+esc(lab(CK.tab))+'. '+cT('CV muncul di sini setelah kandidat memilih bidang ini.','A CV shows here once the candidate picks this field.')):!inSt.length?(CK.st==='sub'?cT('Belum ada CV masuk.','No CVs in yet.'):cT('Tidak ada link yang menunggu.','No links waiting.')):cT('Tidak ada kandidat yang cocok.','No matching candidates.');
  if(q){const o=tabs.filter(t=>t!==CK.tab).map(t=>[t,R.filter(s=>grp(s)===t&&hit(s)).length]).filter(x=>x[1]);if(o.length)msg+=' '+o.map(([t,c])=>`<button type="button" class="cklnk" data-ckt="${t}">${cT('Ada '+c+' di '+lab(t),c+' in '+lab(t))}</button>`).join(' ')}
  box.innerHTML='<p class="note">'+msg+'</p>'}
@@ -4190,6 +4198,7 @@ $('ckTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ckt]');
 $('ckSt').addEventListener('click',e=>{const b=e.target.closest('[data-cks]');if(!b)return;CK.st=b.dataset.cks;CK.pos='';ckRender()});
 $('ckPosF').addEventListener('change',e=>{CK.pos=e.target.value;ckRender()});
 $('ckRecF').addEventListener('change',e=>{CK.rec=e.target.value;CK.pos='';ckRender()});
+let ckRz=0,ckW=window.innerWidth;window.addEventListener('resize',()=>{clearTimeout(ckRz);ckRz=setTimeout(()=>{if(Math.abs(window.innerWidth-ckW)<40)return;ckW=window.innerWidth;const v=$('v-cvkandidat');if(v&&!v.hidden&&v.offsetParent)ckRender()},250)});
 document.addEventListener('click',e=>{document.querySelectorAll('#ckList details.ckm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('[data-ck]'))d.open=false})});
 $('ckQ').addEventListener('input',e=>{CK.q=e.target.value;ckRender()});
 $('ckForm').onsubmit=async e=>{e.preventDefault();const m=$('ckMsg'),n=$('ckName').value.trim();if(!n)return;m.textContent='';
