@@ -4283,8 +4283,8 @@ $('ckApi')&&$('ckApi').addEventListener('click',async e=>{const cp=e.target.clos
 const scrLink=code=>location.origin+'/s/'+code;let SCR_ROWS=new Map();
 /* Pesan undangan siap kirim ke kandidat (selalu bahasa Indonesia, jam WIB) */
 function scrInvite(r){const tz={timeZone:'Asia/Jakarta'};let when='';
- if(r.scheduled_at){const d=new Date(r.scheduled_at);when=`Jam: ${d.toLocaleTimeString('id-ID',{...tz,hour:'2-digit',minute:'2-digit',hour12:false}).replace(':','.')} WIB\nTanggal: ${d.toLocaleDateString('id-ID',{...tz,weekday:'long',day:'numeric',month:'long',year:'numeric'})}\n`}
- return `Halo ${String(r.candidate||'').trim()},\n\nBerikut undangan screening interview Anda bersama Elite Space.\n\n${when}Link: ${scrLink(r.code)}\n\nMohon buka link 5 menit sebelumnya, di tempat yang tenang dengan kamera dan mikrofon aktif.\n\nTerima kasih, sampai jumpa!\n${myName()} – Elite Space`}
+ if(r.scheduled_at){const d=new Date(r.scheduled_at);when=`Time: ${d.toLocaleTimeString('en-GB',{...tz,hour:'2-digit',minute:'2-digit',hour12:false}).replace(':','.')} WIB (Jakarta time)\nDate: ${d.toLocaleDateString('en-GB',{...tz,weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(',','')}\n`}
+ return `Hello ${String(r.candidate||'').trim()},\n\nHere is your screening interview invitation with Elite International Recruitment.\n\n${when}Link: ${scrLink(r.code)}\n\nPlease open the link 5 minutes early, in a quiet place with your camera and microphone on.\n\nThank you, see you soon!\n${myName()} – Elite International Recruitment`}
 const scrLocalVal=d=>{if(!d)return '';const t=new Date(d);return new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,16)};
 /* Pop-up kecil untuk halaman Screening */
 function scrPop(title,body,btns){scrPopClose();const w=document.createElement('div');w.className='scrpop';w.id='scrPop';
