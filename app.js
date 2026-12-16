@@ -3868,13 +3868,30 @@ function callPresence(){if(!CALL||!CALL.chan)return;const st=CALL.chan.presenceS
  if(ids.length&&CALL.state==='ringing'){CALL.state='connecting';callToneStop();clearTimeout(CALL.noAns)}
  if(!ids.length&&CALL.everyone&&CALL.state!=='ringing'&&CALL.row.conv_type!=='scr'){callHangup(false,cT('Panggilan selesai','Call ended'));return}
  if(ids.length)CALL.everyone=true;callUI()}
+/* Suara peserta diputar lewat elemen audio tersendiri di tiap kartu. Kalau browser menahan suara, muncul tombol untuk menyalakannya. */
+function callAudPlay(au){au.muted=false;au.volume=1;au.play().then(()=>callSndBtn(false)).catch(()=>callSndBtn(true));setTimeout(()=>{if(CALL&&au.isConnected&&au.srcObject&&au.paused&&au.srcObject.getAudioTracks().length)callSndBtn(true)},1500)}
+function callSndBtn(on){const ov=$('callOv');if(!ov)return;let b=ov.querySelector('.csnd');if(!on){if(b)b.remove();return}if(b)return;b=document.createElement('button');b.type='button';b.className='csnd';b.textContent='🔊 '+cT('Ketuk untuk menyalakan suara','Tap to turn on sound');b.style.cssText='position:absolute;z-index:30;left:50%;top:64px;transform:translateX(-50%);border:0;border-radius:999px;background:#C99A2E;color:#fff;font:800 15px inherit;padding:12px 20px;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.4)';b.onclick=()=>callAudKick();ov.appendChild(b)}
+function callAudKick(){const ov=$('callOv');if(!CALL||!ov)return;let any=false;ov.querySelectorAll('.ctile audio').forEach(a=>{if(a.srcObject&&a.paused){any=true;callAudPlay(a)}});if(!any)callSndBtn(false)}
+['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(CALL)callAudKick()},{passive:true}));
+/* Mikrofon sendiri: kalau terputus diambil lagi otomatis; kalau tidak menangkap suara, diberi tahu. */
+function callMicWatch(){const c=CALL;const a=c&&c.local&&c.local.getAudioTracks()[0];if(!a||a._w)return;a._w=1;
+ a.addEventListener('ended',async()=>{if(CALL!==c||!c.local)return;try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});const n=s.getAudioTracks()[0];if(CALL!==c){n.stop();return}n.enabled=c.mic;try{c.local.removeTrack(a)}catch(e){}c.local.addTrack(n);
+  for(const P of c.pcs.values())for(const tr of P.pc.getTransceivers()){const k=tr.receiver.track&&tr.receiver.track.kind;if(tr.sender.track===a||(!tr.sender.track&&k==='audio'))await tr.sender.replaceTrack(n).catch(()=>{})}callMicWatch();toast(cT('Mikrofon tersambung lagi.','Microphone reconnected.'))}
+  catch(e){toast(cT('Mikrofon terputus. Cek izin mikrofon di browser.','Microphone disconnected. Check the microphone permission.'))}});
+ a.addEventListener('mute',()=>setTimeout(()=>{if(CALL===c&&a.muted&&a.readyState==='live')toast(cT('Mikrofon kamu tidak menangkap suara. Tutup aplikasi lain yang memakai mikrofon.','Your microphone is not picking up sound. Close other apps that use it.'))},3000))}
+/* Sudah tersambung tapi suara tidak mengalir: sambungan diperbaiki otomatis (paling banyak 2 kali per peserta). */
+const CALL_HEAL=new Map();
+async function callAudHeal(uid,P,offerer){if(!P.cAt||Date.now()-P.cAt<8000||P.healAt&&Date.now()-P.healAt<20000)return;const a=CALL&&CALL.local&&CALL.local.getAudioTracks()[0];
+ for(const tr of P.pc.getTransceivers()){const k=tr.receiver.track&&tr.receiver.track.kind;if(k==='audio'&&!tr.sender.track&&a&&a.readyState==='live')await tr.sender.replaceTrack(a).catch(()=>{})}
+ let rx=-1;try{(await P.pc.getStats()).forEach(r=>{if(r.type==='inbound-rtp'&&r.kind==='audio')rx=Math.max(rx,r.packetsReceived||0)})}catch(e){return}
+ if(rx>0||!CALL||CALL.pcs.get(uid)!==P)return;const k=CALL.id+':'+uid,n=CALL_HEAL.get(k)||0;if(n>=2)return;CALL_HEAL.set(k,n+1);P.healAt=Date.now();if(offerer){callDrop(uid);callPeer(uid,true)}else callSend({t:'hi',to:uid,heal:true})}
 async function callPeer(uid,offerer){const ice=await callIceServers();if(!CALL||CALL.pcs.has(uid))return;const pc=new RTCPeerConnection({iceServers:ice,bundlePolicy:'max-bundle'});
  const P={pc,uid,stream:new MediaStream(),queue:CALL_EARLY.get(uid)||[],remoteSet:false,cam:CALL.row.video,mic:true,at:Date.now()};CALL_EARLY.delete(uid);CALL.pcs.set(uid,P);
  /* Kalau belum tersambung 9 detik: pihak penawar membuat ulang sambungan, pihak lain meminta tawaran baru. */
- P.wd=setInterval(()=>{if(!CALL||CALL.pcs.get(uid)!==P){clearInterval(P.wd);return}if(pc.connectionState==='connected'||Date.now()-P.at<9000)return;P.at=Date.now();if(offerer){callDrop(uid);callPeer(uid,true)}else callSend({t:'hi',to:uid})},3000);
+ P.wd=setInterval(()=>{if(!CALL||CALL.pcs.get(uid)!==P){clearInterval(P.wd);return}if(pc.connectionState==='connected'){callAudHeal(uid,P,offerer);return}if(Date.now()-P.at<9000)return;P.at=Date.now();if(offerer){callDrop(uid);callPeer(uid,true)}else callSend({t:'hi',to:uid})},3000);
  pc.onicecandidate=e=>{if(e.candidate)callSend({t:'ice',to:uid,c:e.candidate.toJSON()})};
  pc.ontrack=e=>{if(!P.stream.getTracks().includes(e.track))P.stream.addTrack(e.track);e.track.onunmute=()=>callUI();e.track.onmute=()=>callUI();callUI()};
- pc.onconnectionstatechange=()=>{const s=pc.connectionState;P.at=Date.now();if(s==='connected'){callHQ(pc);if(CALL&&CALL.state==='ringing'){callToneStop();clearTimeout(CALL.noAns)}if(CALL&&CALL.state!=='live'){CALL.state='live';CALL.t0=CALL.t0||Date.now();callTick()}if(CALL&&!CALL.ping){const cid=CALL.id;const pg=()=>sb.rpc('call_ping',{p_id:cid}).then(()=>{},()=>{});pg();CALL.ping=setInterval(pg,15000)}callSend({t:'state',to:uid,cam:CALL.cam,mic:CALL.mic})}
+ pc.onconnectionstatechange=()=>{const s=pc.connectionState;P.at=Date.now();if(s==='connected'){P.cAt=P.cAt||Date.now();callMicWatch();callHQ(pc);if(CALL&&CALL.state==='ringing'){callToneStop();clearTimeout(CALL.noAns)}if(CALL&&CALL.state!=='live'){CALL.state='live';CALL.t0=CALL.t0||Date.now();callTick()}if(CALL&&!CALL.ping){const cid=CALL.id;const pg=()=>sb.rpc('call_ping',{p_id:cid}).then(()=>{},()=>{});pg();CALL.ping=setInterval(pg,15000)}callSend({t:'state',to:uid,cam:CALL.cam,mic:CALL.mic})}
   if(s==='failed'&&offerer){pc.restartIce&&pc.restartIce();callOffer(P,true)}callUI()};
  if(offerer){const a=CALL.local.getAudioTracks()[0],v=callVidOut();pc.addTransceiver(a||'audio',{direction:'sendrecv',streams:[CALL.local]});pc.addTransceiver(v||'video',{direction:'sendrecv',streams:[CALL.local]});callOffer(P)}
  callUI()}
@@ -3981,7 +3998,7 @@ async function callSig(p){if(!CALL)return;const t=p.t;
  if(CALL.state==='incoming')return;
  let P=CALL.pcs.get(p.from);
  /* Kandidat belum tersambung dan minta dikirimi tawaran baru: sambungan ke dia dibuat ulang. */
- if(t==='hi'){if(callMe()<p.from&&!(P&&(P.pc.connectionState==='connected'||Date.now()-P.at<5000))){callDrop(p.from);callPeer(p.from,true)}return}
+ if(t==='hi'){if(callMe()<p.from&&!(P&&((P.pc.connectionState==='connected'&&!p.heal)||Date.now()-P.at<5000))){callDrop(p.from);callPeer(p.from,true)}return}
  if(t==='offer'){if(P&&P.remoteSet&&callFp(p.sdp)!==callFp(P.pc.remoteDescription)){callDrop(p.from);P=null}if(!P){await callPeer(p.from,false);P=CALL&&CALL.pcs.get(p.from)}if(!P)return;
   try{await P.pc.setRemoteDescription(p.sdp);P.remoteSet=true;const a=CALL.local.getAudioTracks()[0],v=callVidOut();
    for(const tr of P.pc.getTransceivers()){const k=tr.receiver.track&&tr.receiver.track.kind;if(!tr.sender.track&&(k==='audio'||k==='video')){await tr.sender.replaceTrack(k==='audio'?a||null:v||null);tr.direction='sendrecv';try{tr.sender.setStreams&&tr.sender.setStreams(CALL.local)}catch(e){}}}
@@ -4053,8 +4070,9 @@ function callUI(){const ov=$('callOv');if(!ov)return;if(!CALL){ov.hidden=true;if
  const want=peers.length?peers.map(P=>P.uid):(c.row.members||[]).filter(u=>u!==callMe()).slice(0,c.row.conv_type==='dm'?1:5);
  [...stage.children].forEach(el=>{if(!want.includes(el.dataset.uid))el.remove()});
  want.forEach(uid=>{let el=stage.querySelector(`[data-uid="${uid}"]`);const P=c.pcs.get(uid);const cd=cardOf(uid)||{};
-  if(!el){el=document.createElement('div');el.className='ctile';el.dataset.uid=uid;el.innerHTML=`<video autoplay playsinline></video><div class="cph">${avHTML(cd.name||'?',cd.avatar_url,84)}</div><span class="cnm"></span><i class="cq" hidden></i><button type="button" class="cpin" data-pin="${esc(uid)}"></button>`;stage.appendChild(el)}
-  const v=el.querySelector('video');if(P&&v.srcObject!==P.stream){v.srcObject=P.stream;v.play&&v.play().catch(()=>{})}
+  if(!el){el=document.createElement('div');el.className='ctile';el.dataset.uid=uid;el.innerHTML=`<video autoplay playsinline muted></video><audio autoplay></audio><div class="cph">${avHTML(cd.name||'?',cd.avatar_url,84)}</div><span class="cnm"></span><i class="cq" hidden></i><button type="button" class="cpin" data-pin="${esc(uid)}"></button>`;stage.appendChild(el)}
+  const v=el.querySelector('video');v.muted=true;if(P&&v.srcObject!==P.stream){v.srcObject=P.stream;v.play&&v.play().catch(()=>{})}
+  const au=el.querySelector('audio');if(au&&P&&au.srcObject!==P.stream){au.srcObject=P.stream;callAudPlay(au)}
   const vt=P&&P.stream.getVideoTracks()[0];const hasV=!!(P&&vt&&!vt.muted&&vt.readyState==='live'&&P.cam!==false);el.classList.toggle('hasv',hasV);el.classList.toggle('wait',!P||P.pc.connectionState!=='connected');
   el.querySelector('.cnm').innerHTML=esc(cd.name||cT('Anggota','Member'))+(P&&P.mic===false?' '+cIco('micOff',14):'')});
  stage.dataset.n=String(Math.min(want.length,6));

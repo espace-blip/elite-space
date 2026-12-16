@@ -2,7 +2,7 @@
 const URLK=CFG.SUPABASE_URL||window.SUPABASE_URL,KEY=CFG.SUPABASE_ANON_KEY||window.SUPABASE_ANON_KEY;
 const code=(decodeURIComponent((location.hash||'').replace(/^#\/?/,'')).trim()||new URLSearchParams(location.search).get('c')||'').toLowerCase();
 const msg=t=>{$('msg').textContent=t||''};const sb=window.supabase.createClient(URLK,KEY,{auth:{persistSession:true,storageKey:'es-guest'}});
-let me=null,room=null,local=null,chan=null,pcs=new Map(),mic=true,cam=true,t0=0,tmr=null,poll=null,rpoll=null,wd=null,ICE=null,pend=new Map(),early=new Map(),msgs=[],after=0,unread=0,chatOn=false,waiting=false;
+let me=null,room=null,local=null,chan=null,pcs=new Map(),mic=true,cam=true,t0=0,tmr=null,poll=null,rpoll=null,wd=null,ICE=null,pend=new Map(),early=new Map(),msgs=[],after=0,unread=0,chatOn=false,waiting=false,entAt=0,rMic=true;
 const fail=(t,s)=>{$('ttl').textContent=t;$('sub').textContent=s||'';$('form').hidden=true};
 async function init(){if(!code)return fail('Link tidak valid','Minta link baru ke recruiter.');
  if(!URLK||!KEY)return fail('Konfigurasi belum diisi');
@@ -42,18 +42,37 @@ $('cf').onsubmit=async e=>{e.preventDefault();const t=$('ci').value.trim();if(!t
 drawChat();
 function stopMedia(){if(local)local.getTracks().forEach(t=>t.stop())}
 async function ice(){if(ICE&&Date.now()-ICE.t<36e5)return ICE.list;let list=[{urls:['stun:stun.cloudflare.com:3478']}];try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(URLK.replace(/\/$/,'')+'/functions/v1/turn-cred',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:KEY},body:'{}'});const j=await r.json();if(Array.isArray(j.iceServers)&&j.iceServers.length)list=j.iceServers;if(j.turn)ICE={t:Date.now(),list}}catch(e){}return list}
-async function enter(id){if(room)return;clearInterval(poll);room=id;$('c1').hidden=true;$('room').hidden=false;$('pvv').srcObject=null;$('sv').srcObject=local;ltApply();$('sv').hidden=!(cam&&local.getVideoTracks().length);$('sv').play().catch(()=>{});$('wait').textContent='Menghubungkan ke recruiter…';$('wait').hidden=false;
- chan=sb.channel('call:'+id,{config:{private:true,broadcast:{self:false},presence:{key:me}}});
- chan.on('broadcast',{event:'sig'},({payload:p})=>{if(!p||p.to&&p.to!==me)return;sig(p)});chan.on('presence',{event:'sync'},presence);
- chan.subscribe(async st=>{if(st==='SUBSCRIBED')await chan.track({at:Date.now(),name:$('nm').value.trim()})});
+async function enter(id){if(room)return;clearInterval(poll);room=id;micWatch();$('c1').hidden=true;$('room').hidden=false;$('pvv').srcObject=null;$('sv').srcObject=local;ltApply();$('sv').hidden=!(cam&&local.getVideoTracks().length);$('sv').play().catch(()=>{});$('wait').textContent='Menghubungkan ke recruiter…';$('wait').hidden=false;
+  join(id);
  wd=setInterval(watch,3000);
  rpoll=setInterval(async()=>{const r=await sb.rpc('screening_poll',{p_code:code});const d=r.data;if(!d||room!==id)return;if(d.status==='closed')leave('Sesi sudah selesai.');else if(d.status==='denied')leave('Recruiter mengeluarkan kamu dari sesi.');else if(d.status==='admitted'&&d.call_id&&d.call_id!==id)move(d.call_id);else if(d.status==='waiting'&&!live())wait('Recruiter belum membuka ruangan. Kamu akan tersambung otomatis.')},5000)}
+function join(id){entAt=Date.now();const ch=sb.channel('call:'+id,{config:{private:true,broadcast:{self:false},presence:{key:me}}});chan=ch;
+ ch.on('broadcast',{event:'sig'},({payload:p})=>{if(!p||p.to&&p.to!==me)return;sig(p)});ch.on('presence',{event:'sync'},()=>{if(chan===ch)presence()});
+ ch.subscribe(async st=>{if(chan!==ch)return;if(st==='SUBSCRIBED')await ch.track({at:Date.now(),name:$('nm').value.trim()});else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&room===id&&!live())setTimeout(()=>{if(chan===ch&&room===id&&!live())resub()},3000)})}
+/* Saluran sinyal dibuat ulang (tanpa keluar dari ruangan) kalau recruiter tidak terlihat atau saluran gagal tersambung. */
+function resub(){if(!room)return;const id=room;try{chan&&chan.untrack()}catch(e){}try{chan&&sb.removeChannel(chan)}catch(e){}chan=null;for(const P of pcs.values())try{P.pc.close()}catch(e){}pcs.clear();pend.clear();early.clear();join(id)}
+/* Suara recruiter diputar lewat elemen audio tersendiri. Kalau browser menahan suara, muncul tombol untuk menyalakannya. */
+function playA(){const a=$('ra');if(!a||!a.srcObject||!room)return;a.muted=false;a.volume=1;a.play().then(()=>{$('snd').hidden=true}).catch(()=>{$('snd').hidden=false});setTimeout(()=>{if(room&&a.srcObject&&a.paused&&a.srcObject.getAudioTracks().length)$('snd').hidden=false},1500)}
+['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(!room)return;const a=$('ra');if(a.srcObject&&a.paused)playA();const v=$('rv');if(v.srcObject&&v.paused)v.play().catch(()=>{})},{passive:true}));
+$('snd').onclick=playA;
+/* Mikrofon kamu: kalau terputus (dicabut, dipakai aplikasi lain) diambil lagi otomatis; kalau tidak menangkap suara, diberi tahu. */
+function micWatch(){const a=local&&local.getAudioTracks()[0];if(!a||a._w)return;a._w=1;
+ a.addEventListener('ended',async()=>{if(!local)return;try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});const n=s.getAudioTracks()[0];n.enabled=mic;try{local.removeTrack(a)}catch(e){}local.addTrack(n);
+  for(const P of pcs.values())for(const tr of P.pc.getTransceivers()){const k=tr.receiver.track&&tr.receiver.track.kind;if(tr.sender.track===a||(!tr.sender.track&&k==='audio'))await tr.sender.replaceTrack(n).catch(()=>{})}micWatch();bubble('Elite','Mikrofon tersambung lagi.')}
+  catch(e){bubble('Elite','Mikrofon terputus. Izinkan mikrofon lalu muat ulang halaman ini.')}});
+ a.addEventListener('mute',()=>setTimeout(()=>{if(a.muted&&a.readyState==='live'&&room)bubble('Elite','Mikrofon kamu tidak menangkap suara. Tutup aplikasi lain yang memakai mikrofon (WhatsApp, Zoom, dll).')},3000))}
+/* Kalau sudah tersambung tapi suara tidak mengalir, sambungan diperbaiki otomatis. */
+const HEAL=new Map();
+async function audioHeal(u,P){if(!P.cAt||Date.now()-P.cAt<8000||P.healAt&&Date.now()-P.healAt<20000)return;const a=local&&local.getAudioTracks()[0];
+ for(const tr of P.pc.getTransceivers()){const k=tr.receiver.track&&tr.receiver.track.kind;if(k==='audio'&&!tr.sender.track&&a&&a.readyState==='live'){await tr.sender.replaceTrack(a).catch(()=>{})}}
+ let rx=-1;try{(await P.pc.getStats()).forEach(r=>{if(r.type==='inbound-rtp'&&r.kind==='audio')rx=Math.max(rx,r.packetsReceived||0)})}catch(e){return}
+ if(rx>0)return;const hn=HEAL.get(u)||0;if(hn>=2)return;HEAL.set(u,hn+1);P.healAt=Date.now();if(me<u){reset(u);peer(u,true)}else send({t:'hi',to:u,heal:true})}
 function drop(){clearInterval(rpoll);clearInterval(wd);try{chan&&chan.untrack()}catch(e){}try{chan&&sb.removeChannel(chan)}catch(e){}chan=null;for(const P of pcs.values())try{P.pc.close()}catch(e){}pcs.clear();pend.clear();early.clear()}
 function move(id){drop();room=null;enter(id)}
 const fp=d=>(String(d&&d.sdp||'').match(/a=fingerprint:\S+ (\S+)/)||[])[1]||'';
 function reset(u){const P=pcs.get(u);if(P){try{P.pc.close()}catch(e){}pcs.delete(u)}}
 /* Kalau belum tersambung beberapa detik, sambungan dibuat ulang (atau recruiter diminta mengirim ulang tawaran). */
-function watch(){if(!room||!chan)return;const st=chan.presenceState();for(const u of Object.keys(st)){if(u===me||pend.has(u))continue;const P=pcs.get(u);if(P&&(P.pc.connectionState==='connected'||Date.now()-P.at<9000))continue;
+function watch(){if(!room||!chan)return;const st=chan.presenceState();if(!live()&&!Object.keys(st).some(k=>k!==me)&&Date.now()-entAt>20000){resub();return}for(const u of Object.keys(st)){if(u===me||pend.has(u))continue;const P=pcs.get(u);if(P&&P.pc.connectionState==='connected'){audioHeal(u,P);continue}if(P&&Date.now()-P.at<9000)continue;
  if(me<u){reset(u);peer(u,true)}else{if(P)P.at=Date.now();else peer(u,false);send({t:'hi',to:u})}}}
 /* Filter wajah dan latar virtual untuk video yang DIKIRIM (mirip "touch up" dan "virtual background" di Zoom): kamera digambar ulang lewat GPU (WebGL).
    Filter wajah: kulit dan bintik noise dihaluskan tipis tanpa mengaburkan tepi, bagian gelap diangkat, warna sedikit dihidupkan.
@@ -124,20 +143,21 @@ function presence(){const st=chan.presenceState();const ids=Object.keys(st).filt
 function peer(u,offerer){if(pcs.has(u))return Promise.resolve(pcs.get(u));if(pend.has(u))return pend.get(u);const pr=mk(u,offerer).finally(()=>{if(pend.get(u)===pr)pend.delete(u)});pend.set(u,pr);return pr}
 async function mk(u,offerer){const ch=chan,list=await ice();if(chan!==ch||!room)return null;const pc=new RTCPeerConnection({iceServers:list,bundlePolicy:'max-bundle'});const P={pc,u,queue:early.get(u)||[],remote:false,stream:new MediaStream(),at:Date.now()};early.delete(u);pcs.set(u,P);
  pc.onicecandidate=e=>{if(e.candidate)send({t:'ice',to:u,c:e.candidate.toJSON()})};
- pc.ontrack=e=>{if(!P.stream.getTracks().includes(e.track))P.stream.addTrack(e.track);$('rv').srcObject=P.stream;$('rv').play().catch(()=>{});e.track.onunmute=()=>{if(live())wait()}};
- pc.onconnectionstatechange=()=>{const cs=pc.connectionState;P.at=Date.now();if((cs==='disconnected'||cs==='failed')&&pcs.get(u)===P&&!live())wait('Sambungan ke recruiter terputus, menyambung lagi…');if(cs==='connected'){wait();hq(pc);if(!t0){t0=Date.now();tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000)}send({t:'state',to:u,cam:cam&&!!local.getVideoTracks().length,mic})}}
+ pc.ontrack=e=>{if(!P.stream.getTracks().includes(e.track))P.stream.addTrack(e.track);$('rv').muted=true;$('rv').srcObject=P.stream;$('rv').play().catch(()=>{});$('ra').srcObject=P.stream;playA();e.track.onunmute=()=>{if(live())wait()}};
+ pc.onconnectionstatechange=()=>{const cs=pc.connectionState;P.at=Date.now();if((cs==='disconnected'||cs==='failed')&&pcs.get(u)===P&&!live())wait('Sambungan ke recruiter terputus, menyambung lagi…');if(cs==='connected'){P.cAt=Date.now();wait();hq(pc);if(!t0){t0=Date.now();tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000)}send({t:'state',to:u,cam:cam&&!!local.getVideoTracks().length,mic})}}
  if(offerer){const a=local.getAudioTracks()[0],v=outV();pc.addTransceiver(a||'audio',{direction:'sendrecv',streams:[local]});pc.addTransceiver(v||'video',{direction:'sendrecv',streams:[local]});const o=await pc.createOffer();await pc.setLocalDescription(o);send({t:'offer',to:u,sdp:{type:pc.localDescription.type,sdp:pc.localDescription.sdp}})}return P}
 async function answer(P,sdp){try{await P.pc.setRemoteDescription(sdp);P.remote=true;const a=local.getAudioTracks()[0],v=outV();
   for(const tr of P.pc.getTransceivers()){const k=tr.receiver.track&&tr.receiver.track.kind;if(!tr.sender.track&&(k==='audio'||k==='video')){await tr.sender.replaceTrack(k==='audio'?a||null:v||null);tr.direction='sendrecv'}}
   const ans=await P.pc.createAnswer();await P.pc.setLocalDescription(ans);send({t:'answer',to:P.u,sdp:{type:P.pc.localDescription.type,sdp:P.pc.localDescription.sdp}});for(const c of P.queue.splice(0))try{await P.pc.addIceCandidate(c)}catch(e){}return true}catch(e){console.warn(e);return false}}
-async function sig(p){const t=p.t;if(t==='msg'){addMsg('Recruiter',p.text,p.at,false);return}if(t==='kick'){leave('Recruiter mengeluarkan kamu dari sesi.');return}if(t==='rec'){$('rtt').innerHTML=p.on?'Sesi screening <span class="rec"><i></i>Sedang direkam</span>':'Sesi screening';return}if(t==='state')return;let P=pcs.get(p.from);
+async function sig(p){const t=p.t;if(t==='msg'){addMsg('Recruiter',p.text,p.at,false);return}if(t==='kick'){leave('Recruiter mengeluarkan kamu dari sesi.');return}if(t==='rec'){$('rtt').innerHTML=p.on?'Sesi screening <span class="rec"><i></i>Sedang direkam</span>':'Sesi screening';return}if(t==='state'){if(p.mic===false&&rMic)bubble('Recruiter','Mikrofon recruiter sedang dimatikan.');else if(p.mic===true&&!rMic)bubble('Recruiter','Mikrofon recruiter menyala lagi.');rMic=p.mic!==false;return}let P=pcs.get(p.from);
+ if(t==='hi'){const u=p.from;if(!u||u===me||P&&((P.pc.connectionState==='connected'&&!p.heal)||Date.now()-P.at<8000)||pend.has(u))return;if(me<u){reset(u);peer(u,true)}else if(!P)peer(u,false);return}
  if(t==='offer'){if(P&&P.remote&&fp(p.sdp)!==fp(P.pc.remoteDescription)){reset(p.from);P=null}if(!P)P=await peer(p.from,false);if(!P)return;
   if(!(await answer(P,p.sdp))){reset(p.from);P=await peer(p.from,false);if(P)await answer(P,p.sdp)}return}
  if(!P){if(t==='ice'){if(!early.has(p.from))early.set(p.from,[]);early.get(p.from).push(p.c)}return}if(t==='answer'){if(P.pc.signalingState!=='have-local-offer')return;try{await P.pc.setRemoteDescription(p.sdp);P.remote=true;for(const c of P.queue.splice(0))try{await P.pc.addIceCandidate(c)}catch(e){}}catch(e){}return}
  if(t==='ice'){if(!P.remote){P.queue.push(p.c);return}try{await P.pc.addIceCandidate(p.c)}catch(e){}}}
 $('bm').onclick=()=>{mic=!mic;local.getAudioTracks().forEach(t=>t.enabled=mic);$('bm').classList.toggle('off',!mic);send({t:'state',cam:cam,mic})};
 $('bc').onclick=()=>{const v=local.getVideoTracks()[0];if(!v)return;cam=!cam;v.enabled=cam;if(LT)LT.track.enabled=cam;$('bc').classList.toggle('off',!cam);$('sv').hidden=!cam;send({t:'state',cam,mic})};
-function leave(t){if(LT){LT.stop();LT=null}clearInterval(tmr);clearInterval(rpoll);clearInterval(wd);room=null;openChat(false);try{chan&&chan.untrack()}catch(e){}for(const P of pcs.values())try{P.pc.close()}catch(e){}stopMedia();try{sb.removeAllChannels()}catch(e){}$('room').hidden=true;$('c1').hidden=false;$('form').hidden=true;$('ttl').textContent=t||'Kamu sudah keluar';$('sub').textContent='Terima kasih. Kamu boleh menutup halaman ini.'}
+function leave(t){if(LT){LT.stop();LT=null}$('snd').hidden=true;try{$('ra').srcObject=null}catch(e){}clearInterval(tmr);clearInterval(rpoll);clearInterval(wd);room=null;openChat(false);try{chan&&chan.untrack()}catch(e){}for(const P of pcs.values())try{P.pc.close()}catch(e){}stopMedia();try{sb.removeAllChannels()}catch(e){}$('room').hidden=true;$('c1').hidden=false;$('form').hidden=true;$('ttl').textContent=t||'Kamu sudah keluar';$('sub').textContent='Terima kasih. Kamu boleh menutup halaman ini.'}
 /* Tombol cerahkan: video kamu yang dikirim ke recruiter jadi lebih terang. */
 {const paint=()=>{const on=ltOn();$('bl').classList.toggle('on',on);$('bl').setAttribute('aria-pressed',String(on))};paint();$('bl').onclick=()=>{try{localStorage.setItem('es_bright',ltOn()?'':'1')}catch(e){}paint();ltApply()}}
 $('be').onclick=()=>leave();addEventListener('beforeunload',()=>{try{chan&&chan.untrack()}catch(e){}});
