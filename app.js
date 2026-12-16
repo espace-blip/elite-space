@@ -4025,7 +4025,7 @@ async function callHangup(missed,msg){if(!CALL)return;const c=CALL;if(c.state===
  const alone=!c.chan||Object.keys(c.chan.presenceState()).filter(k=>k!==callMe()).length===0;
  if(c.mine&&c.state==='ringing'||c.row.conv_type==='dm'||alone)sb.rpc('call_end',{p_id:c.id,p_missed:!!missed}).then(()=>{},()=>{});
  callClose(msg)}
-function callClose(msg){const c=CALL;if(!c)return;CALL_EARLY.clear();if(CALL_LT){CALL_LT.stop();CALL_LT=null}if(c.rec)try{scrRecStop(true,c)}catch(e){}CALL=null;callToneStop();clearTimeout(c.noAns);clearInterval(c.poll);clearInterval(c.timer);clearInterval(c.ping);clearInterval(c.qt);clearInterval(c.wt);
+function callClose(msg){const c=CALL;if(!c)return;if(c.scr&&c.met)setTimeout(()=>scrAfterCall(c.scr,c.title),400);CALL_EARLY.clear();if(CALL_LT){CALL_LT.stop();CALL_LT=null}if(c.rec)try{scrRecStop(true,c)}catch(e){}CALL=null;callToneStop();clearTimeout(c.noAns);clearInterval(c.poll);clearInterval(c.timer);clearInterval(c.ping);clearInterval(c.qt);clearInterval(c.wt);
  for(const P of c.pcs.values())try{P.pc.close()}catch(e){}
  if(c.local)c.local.getTracks().forEach(t=>t.stop());if(c.screen)c.screen.getTracks().forEach(t=>t.stop());
  if(c.chan){try{c.chan.untrack()}catch(e){}setTimeout(()=>{try{sb.removeChannel(c.chan)}catch(e){}},300)}
@@ -4230,18 +4230,47 @@ $('ckApi')&&$('ckApi').addEventListener('click',async e=>{const cp=e.target.clos
  b.disabled=false});
 
 /* ===== Screening kandidat: link tamu tanpa login + ruang tunggu ===== */
-const scrLink=code=>location.origin+'/s/'+code;
+const scrLink=code=>location.origin+'/s/'+code;let SCR_ROWS=new Map();
+const scrLocalVal=d=>{if(!d)return '';const t=new Date(d);return new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+/* Pop-up kecil untuk halaman Screening */
+function scrPop(title,body,btns){scrPopClose();const w=document.createElement('div');w.className='scrpop';w.id='scrPop';
+ w.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h3>${title}</h3><div class="pb">${body}</div><div class="pa">${btns.map((b,i)=>`<button type="button" class="btn${b.ghost?' ghost':''} sm" data-pi="${i}">${b.t}</button>`).join('')}</div></div>`;
+ w.addEventListener('click',e=>{if(e.target===w){scrPopClose();return}const b=e.target.closest('[data-pi]');if(b){const f=btns[+b.dataset.pi].f;if(f)f(b);else scrPopClose()}});
+ document.body.appendChild(w);const k=e=>{if(e.key==='Escape')scrPopClose()};w._k=k;document.addEventListener('keydown',k);return w}
+function scrPopClose(){const w=$('scrPop');if(!w)return;document.removeEventListener('keydown',w._k);w.remove()}
+/* Link yang masih terbuka tapi kemungkinan sudah selesai dipakai (sudah dimulai, jadwal lewat, atau tanpa jadwal) */
+async function scrStale(){const {data}=await sb.from('screenings').select('id,candidate,scheduled_at,call_id,created_at').eq('status','open').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(20);
+ const now=Date.now();return (data||[]).filter(r=>r.call_id||!r.scheduled_at||Date.parse(r.scheduled_at)<now)}
+const scrWhen=r=>r.call_id?cT('sudah dimulai','already started'):r.scheduled_at?cT('jadwal','scheduled')+' '+new Date(r.scheduled_at).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'}):cT('tanpa jadwal','no schedule');
 async function scrLoad(){const box=$('scrList');if(!box||!sb)return;box.innerHTML='<p class="note">'+cT('Memuat…','Loading…')+'</p>';
  const {data,error}=await sb.from('screenings').select('*').order('created_at',{ascending:false}).limit(30);if(error){box.innerHTML='<p class="note">'+cT('Gagal memuat.','Could not load.')+'</p>';return}
- const L=data||[];box.innerHTML=L.length?L.map(s=>{const open=s.status==='open'&&Date.parse(s.expires_at)>Date.now();const st=!open?(s.status==='ended'?cT('Selesai','Ended'):cT('Kedaluwarsa','Expired')):cT('Aktif','Active');
-  return `<div class="scr"><div><b>${esc(s.candidate)}</b><small>${s.scheduled_at?new Date(s.scheduled_at).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'}):cT('Tanpa jadwal','No schedule')} · ${st}</small></div><div class="sa">${open?`<button class="btn sm" type="button" data-scr="join" data-id="${esc(s.id)}">${cT('Masuk ruangan','Enter room')}</button><button class="btn ghost sm" type="button" data-scr="copy" data-code="${esc(s.code)}">${cT('Salin link','Copy link')}</button><button class="btn ghost sm" type="button" data-scr="end" data-id="${esc(s.id)}" style="color:var(--red)">${cT('Tutup','Close')}</button>`:''}</div>${open?`<div class="lk">${esc(scrLink(s.code))}</div>`:''}</div>`}).join(''):'<p class="note">'+cT('Belum ada sesi. Buat link pertama di atas.','No sessions yet. Create your first link above.')+'</p>'}
-$('scrForm').onsubmit=async e=>{e.preventDefault();const m=$('scrMsg'),n=$('scrName').value.trim();if(!n)return;m.textContent='';const at=$('scrAt').value?new Date($('scrAt').value).toISOString():null;
+ const L=data||[];SCR_ROWS=new Map(L.map(r=>[r.id,r]));box.innerHTML=L.length?L.map(s=>{const open=s.status==='open'&&Date.parse(s.expires_at)>Date.now();const st=!open?(s.status==='ended'?cT('Selesai','Ended'):cT('Kedaluwarsa','Expired')):cT('Aktif','Active');
+  return `<div class="scr"><div><b>${esc(s.candidate)}</b><small>${s.scheduled_at?new Date(s.scheduled_at).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'}):cT('Tanpa jadwal','No schedule')} · ${st}</small></div><div class="sa">${open?`<button class="btn sm" type="button" data-scr="join" data-id="${esc(s.id)}">${cT('Masuk ruangan','Enter room')}</button><button class="btn ghost sm" type="button" data-scr="copy" data-code="${esc(s.code)}">${cT('Salin link','Copy link')}</button><button class="btn ghost sm" type="button" data-scr="time" data-id="${esc(s.id)}">${cT('Ubah jadwal','Reschedule')}</button><button class="btn ghost sm" type="button" data-scr="end" data-id="${esc(s.id)}" style="color:var(--red)">${cT('Tutup','Close')}</button>`:''}</div>${open?`<div class="lk">${esc(scrLink(s.code))}</div>`:''}</div>`}).join(''):'<p class="note">'+cT('Belum ada sesi. Buat link pertama di atas.','No sessions yet. Create your first link above.')+'</p>'}
+$('scrForm').onsubmit=async e=>{e.preventDefault();const n=$('scrName').value.trim();if(!n)return;
+ let L=[];try{L=await scrStale()}catch(x){}if(!L.length){scrCreate();return}
+ const paint=()=>L.map(r=>`<div class="pr"><span><b>${esc(r.candidate)}</b><small>${scrWhen(r)}</small></span><button type="button" class="btn ghost sm" data-close="${esc(r.id)}" style="color:var(--red)">${cT('Tutup link','Close link')}</button></div>`).join('');
+ const w=scrPop(cT('Masih ada link screening yang aktif','You still have active screening links'),`<p>${cT('Kalau screening-nya sudah selesai, tutup linknya dulu supaya tidak dipakai lagi. Kalau memang belum screening, lanjut saja.','If the screening is done, close its link so it cannot be used again. If you have not screened yet, just continue.')}</p><div class="pl">${paint()}</div>`,
+  [{t:cT('Batal','Cancel'),ghost:true},{t:cT('Tetap buat link baru','Create new link anyway'),f:()=>{scrPopClose();scrCreate()}}]);
+ w.querySelector('.pl').addEventListener('click',async ev=>{const b=ev.target.closest('[data-close]');if(!b)return;b.disabled=true;const {error}=await sb.rpc('screening_end',{p_id:b.dataset.close});
+  if(error){b.disabled=false;toast(cT('Gagal menutup link.','Could not close the link.'));return}L=L.filter(r=>r.id!==b.dataset.close);scrLoad();
+  if(!L.length){scrPopClose();toast(cT('Link ditutup','Link closed'));scrCreate()}else w.querySelector('.pl').innerHTML=paint()})};
+async function scrCreate(){const m=$('scrMsg'),n=$('scrName').value.trim();if(!n)return;m.textContent='';const at=$('scrAt').value?new Date($('scrAt').value).toISOString():null;
  const {data,error}=await sb.rpc('screening_create',{p_candidate:n,p_scheduled:at,p_note:null});if(error){m.textContent=cT('Gagal membuat link.','Could not create the link.');m.className='lmsg err';return}
- $('scrName').value='';$('scrAt').value='';try{await navigator.clipboard.writeText(scrLink(data.code));m.textContent=cT('Link dibuat dan disalin. Kirim ke kandidat lewat WhatsApp.','Link created and copied. Send it to the candidate.')}catch(x){m.textContent=cT('Link dibuat.','Link created.')}m.className='lmsg ok';scrLoad()};
+ $('scrName').value='';$('scrAt').value='';try{await navigator.clipboard.writeText(scrLink(data.code));m.textContent=cT('Link dibuat dan disalin. Kirim ke kandidat lewat WhatsApp.','Link created and copied. Send it to the candidate.')}catch(x){m.textContent=cT('Link dibuat.','Link created.')}m.className='lmsg ok';scrLoad()}
 $('scrList').addEventListener('click',async e=>{const b=e.target.closest('[data-scr]');if(!b)return;const a=b.dataset.scr;
  if(a==='copy'){try{await navigator.clipboard.writeText(scrLink(b.dataset.code));toast(cT('Link disalin','Link copied'))}catch(x){toast(scrLink(b.dataset.code))}}
  else if(a==='end'){if(!confirm(cT('Tutup sesi ini? Link kandidat tidak berlaku lagi.','Close this session? The candidate link stops working.')))return;await sb.rpc('screening_end',{p_id:b.dataset.id});scrLoad()}
- else if(a==='join')scrHostStart(b.dataset.id,b)});
+ else if(a==='join')scrHostStart(b.dataset.id,b)
+ else if(a==='time'){const row=b.closest('.scr'),r=SCR_ROWS.get(b.dataset.id);if(!row||!r)return;const ex=row.querySelector('.rs');if(ex){ex.remove();return}
+  row.insertAdjacentHTML('beforeend',`<div class="rs"><input type="datetime-local" value="${scrLocalVal(r.scheduled_at)}" aria-label="${cT('Jadwal baru','New time')}"><button class="btn sm" type="button" data-scr="tsave" data-id="${esc(r.id)}">${cT('Simpan','Save')}</button>${r.scheduled_at?`<button class="btn ghost sm" type="button" data-scr="tclear" data-id="${esc(r.id)}">${cT('Hapus jadwal','Remove time')}</button>`:''}<button class="btn ghost sm" type="button" data-scr="tcancel">${cT('Batal','Cancel')}</button></div>`);
+  const i=row.querySelector('.rs input');try{i.focus();if(i.showPicker)i.showPicker()}catch(x){}}
+ else if(a==='tcancel'){const x=b.closest('.rs');if(x)x.remove()}
+ else if(a==='tsave'||a==='tclear'){const x=b.closest('.rs'),v=a==='tclear'?'':x.querySelector('input').value;if(a==='tsave'&&!v){toast(cT('Pilih tanggal dan jam dulu.','Pick a date and time first.'));return}
+  b.disabled=true;const {error}=await sb.rpc('screening_reschedule',{p_id:b.dataset.id,p_at:v?new Date(v).toISOString():null});
+  if(error){b.disabled=false;toast(cT('Jadwal gagal diubah.','Could not change the time.'));return}toast(v?cT('Jadwal diubah','Time updated'):cT('Jadwal dihapus','Time removed'));scrLoad()}});
+async function scrAfterCall(id,name){try{const {data:r}=await sb.from('screenings').select('id,status').eq('id',id).maybeSingle();if(!r||r.status!=='open'||CALL)return;
+ scrPop(cT('Screening sudah selesai?','Is the screening finished?'),`<p>${cT('Link screening untuk','The screening link for')} <b>${esc(name||'')}</b> ${cT('masih aktif. Tutup sekarang supaya tidak dipakai lagi?','is still active. Close it now so it cannot be used again?')}</p>`,
+  [{t:cT('Nanti','Later'),ghost:true},{t:cT('Tutup link','Close link'),f:async b=>{b.disabled=true;const {error}=await sb.rpc('screening_end',{p_id:id});scrPopClose();toast(error?cT('Gagal menutup link.','Could not close the link.'):cT('Link ditutup','Link closed'));try{scrLoad()}catch(x){}}}])}catch(e){}}
 async function scrHostStart(id,btn){if(CALL){toast(cT('Kamu masih di panggilan lain.','You are already in a call.'));return}
  if(!navigator.mediaDevices||!window.RTCPeerConnection){toast(cT('Browser ini belum mendukung panggilan.','This browser does not support calls.'));return}
  if(btn)btn.disabled=true;let local;try{local=await callMedia(true)}catch(e){callMediaErr(e);if(btn)btn.disabled=false;return}
@@ -4254,7 +4283,7 @@ async function scrHostStart(id,btn){if(CALL){toast(cT('Kamu masih di panggilan l
  if(CALL&&CALL.id===data.id&&!CALL.ping){const cid=data.id,pg=()=>sb.rpc('call_ping',{p_id:cid}).then(()=>{},()=>{});CALL.ping=setInterval(pg,15000)}}
 async function scrWaitPoll(){const c=CALL;if(!c||!c.scr)return;c.seen=c.seen||new Set();
  const {data,error}=await sb.rpc('screening_people',{p_id:c.scr});if(CALL!==c)return;
- if(!error){const L=data||[];const before=(c.wl||[]).length;c.wl=L.filter(g=>g.status==='waiting');c.al=L.filter(g=>g.status==='admitted');
+ if(!error){const L=data||[];const before=(c.wl||[]).length;c.wl=L.filter(g=>g.status==='waiting');c.al=L.filter(g=>g.status==='admitted');if(c.al.length)c.met=true;
   for(const g of c.al)if(g.guest&&!(CARDS.get(g.guest)||{}).name)CARDS.set(g.guest,{name:String(g.name).slice(0,60)+' ('+cT('Kandidat','Candidate')+')'});
   const fresh=c.wl.filter(g=>!c.seen.has(g.id));c.wl.forEach(g=>c.seen.add(g.id));
   if(fresh.length)scrWaitNotice(fresh);if(!c.wl.length)scrNoticeHide();
