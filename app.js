@@ -4148,7 +4148,7 @@ function ckRow(s){const exp=s.status==='open'&&Date.parse(s.expires_at)<Date.now
  const st=sub?cT('CV masuk','CV received')+' '+new Date(s.submitted_at).toLocaleDateString(LOC(),{dateStyle:'medium'}):exp?cT('Link kedaluwarsa','Link expired'):s.submitted_at?cT('Dibuka lagi, menunggu kandidat kirim ulang','Reopened, waiting for the candidate to send it again'):cT('Menunggu diisi kandidat','Waiting for the candidate');
  const mine=(me&&s.created_by===me.id)||ckAdmin();
  const meta=[s.position,CK_DEPT[s.department]].filter(Boolean).map(esc).join(' · ');
- const dr=sub?(s.drive_error?' · '+cT('Belum tersimpan di Drive','Not in Drive yet'):s.drive_synced_at?' · '+cT('Tersimpan di Drive','Saved to Drive'):''):'';
+ const dr=sub&&s.drive_error?' · '+cT('Belum tersimpan di Drive','Not in Drive yet'):'';
  const rec=s.created_by?`<span class="ckrec" style="--h:${ckHue(s.created_by)}">${esc(ckRecName(s.created_by))}</span>`:'';
  const M=(a,l,c)=>`<button type="button" data-ck="${a}" data-id="${esc(s.id)}"${c?` class="${c}"`:''}>${l}</button>`;
  const main=sub?`<button class="btn sm" type="button" data-ck="view" data-id="${esc(s.id)}">${cT('Lihat PDF','View PDF')}</button>`
@@ -4156,7 +4156,7 @@ function ckRow(s){const exp=s.status==='open'&&Date.parse(s.expires_at)<Date.now
   :`<button class="btn ghost sm" type="button" data-ck="copy" data-t="${esc(s.code||s.token)}">${cT('Salin link','Copy link')}</button>`;
  const items=(sub?M('docx',cT('Unduh Word','Download Word'))+M('pdf',cT('Unduh PDF','Download PDF'))+(mine?M('reopen',cT('Buka lagi','Reopen')):''):'')+(mine?M('del',cT('Hapus','Delete'),'dng'):'');
  const menu=items?`<details class="ckm"><summary class="btn ghost sm" aria-label="${cT('Menu lainnya','More')}">⋯</summary><div>${items}</div></details>`:'';
- return `<div class="scr"><div><b>${esc(s.candidate?String(s.candidate).toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):cT('Tanpa nama','No name'))}</b><small>${rec}${meta?meta+' · ':''}${st}${dr}</small></div><div class="sa">${main}${menu}</div></div>`}
+ return `<div class="scr"><div><b>${esc(s.candidate?String(s.candidate).toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):cT('Tanpa nama','No name'))}</b><small${sub?` title="${esc(st)}"`:''}>${rec}${sub?meta:(meta?meta+' · ':'')+st}${dr}</small></div><div class="sa">${main}${menu}</div></div>`}
 function ckRender(){const box=$('ckList');if(!box)return;const R=CK.rows;
  const grp=s=>CK_FIELD[s.division]?s.division:'none';const n={hospitality:0,manufacture:0,none:0};R.forEach(s=>n[grp(s)]++);
  const own=ckOwn();
