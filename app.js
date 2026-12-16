@@ -4238,7 +4238,7 @@ async function ckSum(id){const s=CK.rows.find(x=>x.id===id);if(!s)return;const d
  const meta=[s.position,CK_DEPT[s.department]].filter(Boolean).map(esc).join(' · ');
  $('ckSumH').innerHTML=`<span class="ckav${ckDone(s)?'':' w'}">${esc(ini)}</span><div><h3>${esc(nm)}</h3><div class="cksm">${rec}<span>${meta}</span></div></div>`;
  $('ckSumB').innerHTML='<p class="note" style="text-align:center;padding:24px 0">'+cT('Memuat…','Loading…')+'</p>';$('ckSumA').innerHTML='';CK.sum=id;if(!d.open)openD(d);
- const {data:r,error}=await sb.from('cv_requests').select('data,drive').eq('id',id).maybeSingle();if(CK.sum!==id||!d.open)return;
+ const {data:sm,error}=await sb.rpc('cv_summary',{p_id:id});const r=sm?{data:sm,drive:{folder:sm.folder}}:null;if(CK.sum!==id||!d.open)return;
  if(error||!r){$('ckSumB').innerHTML='<p class="note" style="text-align:center;padding:24px 0">'+cT('Gagal memuat.','Could not load.')+'</p>';return}
  const x=r.data||{};const rows=[];const add=(k,v)=>{if(v)rows.push(`<div><dt>${k}</dt><dd>${esc(String(v))}</dd></div>`)};
  const age=ckAge(x.birth_date);const bd=Date.parse(x.birth_date)?new Date(x.birth_date).toLocaleDateString(LOC(),{dateStyle:'medium'}):'';
