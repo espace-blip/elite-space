@@ -4253,6 +4253,8 @@ async function ckSum(id){const s=CK.rows.find(x=>x.id===id);if(!s)return;const d
  add('Email',x.email);add('HP',x.phone);
  if(s.submitted_at)add(cT('CV masuk','CV received'),new Date(s.submitted_at).toLocaleDateString(LOC(),{dateStyle:'medium'}));
  $('ckSumB').innerHTML=rows.length?`<dl class="ckdl">${rows.join('')}</dl>`:'<p class="note" style="text-align:center;padding:16px 0">'+cT('Kandidat belum mengisi data.','No details yet.')+'</p>';
+ sb.rpc('cv_screening',{p_id:id}).then(({data:S})=>{if(CK.sum!==id||!d.open||!Array.isArray(S)||!S.length)return;const x=S[0];
+  $('ckSumB').insertAdjacentHTML('beforeend',`<div class="cksc"><h4>${cT('Hasil screening','Screening result')}</h4>${x.score?`<p class="ckscs">${cT('Bahasa Inggris','English')} <b>${+x.score}/10</b>${x.reason?` · ${esc(x.reason)}`:''}</p>`:''}<ul>${(x.points||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul><small>${new Date(x.at).toLocaleDateString(LOC(),{dateStyle:'medium'})} · ${cT('Dibuat AI dari rekaman screening, bisa keliru.','Written by AI from the screening recording, may contain errors.')}</small></div>`)},()=>{});
  const fid=r.drive&&typeof r.drive.folder==='string'&&/^[\w-]{10,}$/.test(r.drive.folder)?r.drive.folder:'';const url=fid?'https://drive.google.com/drive/folders/'+fid:'';
  $('ckSumA').innerHTML=(ckDone(s)?`<button class="btn sm" type="button" data-ck="view" data-id="${esc(id)}">${cT('Lihat PDF','View PDF')}</button>`:'')+(url?`<a class="btn ghost sm" href="${url}" target="_blank" rel="noopener">${cT('Buka di Drive','Open in Drive')}</a><button class="btn ghost sm" type="button" data-cku="${url}">${cT('Salin link Drive','Copy Drive link')}</button>`:'')}
 $('ckSum').addEventListener('click',async e=>{const d=$('ckSum');if(e.target===d||e.target.closest('[data-cksx]')){d.close();return}
@@ -4280,7 +4282,35 @@ $('ckApi')&&$('ckApi').addEventListener('click',async e=>{const cp=e.target.clos
  b.disabled=false});
 
 /* ===== Screening kandidat: link tamu tanpa login + ruang tunggu ===== */
-const scrLink=code=>location.origin+'/s/'+code;let SCR_ROWS=new Map();
+const scrLink=code=>location.origin+'/s/'+code;let SCR_ROWS=new Map(),SCR_SUM=new Map();
+/* Pesan undangan siap kirim ke kandidat (selalu bahasa Indonesia, jam WIB) */
+function scrInvite(r){const tz={timeZone:'Asia/Jakarta'};let when='';
+ if(r.scheduled_at){const d=new Date(r.scheduled_at);when=`Jam: ${d.toLocaleTimeString('id-ID',{...tz,hour:'2-digit',minute:'2-digit',hour12:false}).replace(':','.')} WIB\nTanggal: ${d.toLocaleDateString('id-ID',{...tz,weekday:'long',day:'numeric',month:'long',year:'numeric'})}\n`}
+ return `Halo ${String(r.candidate||'').trim()},\n\nBerikut undangan screening interview Anda bersama Elite Space.\n\n${when}Link: ${scrLink(r.code)}\n\nMohon buka link 5 menit sebelumnya, di tempat yang tenang dengan kamera dan mikrofon aktif.\n\nTerima kasih, sampai jumpa!\n${myName()} – Elite Space`}
+/* Ringkasan screening otomatis: suara rekaman -> teks (Whisper) -> catatan singkat + skor bahasa Inggris */
+function scrSumHtml(L){if(!L||!L.length)return '';const x=L[0];
+ return `<details class="ssum"><summary>${cT('Hasil screening','Screening result')}${x.english_score?` · ${cT('Bahasa Inggris','English')} ${x.english_score}/10`:''}</summary><ul>${(x.points||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${x.english_reason?`<p>${esc(x.english_reason)}</p>`:''}<small>${cT('Dibuat AI dari rekaman, bisa keliru.','Written by AI from the recording, may contain errors.')}</small></details>`}
+function scrAiCap(ac,dest){const SR=16000,MIN=SR*60,MAX=20,ratio=ac.sampleRate/SR;const done=[];let cur=new Int16Array(MIN),pos=0,carry=0,full=false;
+ const src=ac.createMediaStreamSource(dest.stream),sp=ac.createScriptProcessor(4096,1,1),mute=ac.createGain();mute.gain.value=0;src.connect(sp);sp.connect(mute);mute.connect(ac.destination);
+ sp.onaudioprocess=e=>{if(full)return;const inp=e.inputBuffer.getChannelData(0);let x=carry;
+  for(;x<inp.length;x+=ratio){const i=x|0,j=Math.min(inp.length,(x+ratio)|0);let sm=0,n=0;for(let k=i;k<j;k++){sm+=inp[k];n++}const v=Math.max(-1,Math.min(1,n?sm/n:inp[i]));
+   cur[pos++]=v*32767;if(pos===MIN){done.push(cur);cur=new Int16Array(MIN);pos=0;if(done.length>=MAX){full=true;break}}}
+  carry=Math.max(0,x-inp.length)};
+ return {finish(){try{sp.disconnect();src.disconnect()}catch(e){}if(!full&&pos>SR*5)done.push(cur.slice(0,pos));return done}}}
+const scrWav=a=>{const n=a.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ new Int16Array(b,44).set(a);return new Blob([b],{type:'audio/wav'})};
+const scrB64=bl=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(bl)});
+async function scrAiCall(body){const {data:{session}}=await sb.auth.getSession();if(!session)throw {error:'unauthorized'};
+ const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/scr-ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:CFG.SUPABASE_ANON_KEY},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw j;return j}
+async function scrAiRun(scr,chunks,dur){if(!chunks||!chunks.length)return;
+ const loud=a=>{let s=0;for(let i=0;i<a.length;i+=8)s+=a[i]*a[i];return Math.sqrt(s/(a.length/8))/32768>0.004};
+ const L=chunks.filter(loud);if(!L.length)return;toast(cT('Membuat ringkasan screening… jangan tutup halaman.','Writing the screening summary… keep this page open.'));
+ try{const parts=[];for(let i=0;i<L.length;i++){const j=await scrAiCall({action:'transcribe',screening_id:scr,seq:i,audio:await scrB64(scrWav(L[i]))});if(j.text)parts.push(j.text)}
+  const t=parts.join('\n').trim();if(t.length<150){toast(cT('Ringkasan tidak dibuat: percakapannya terlalu pendek.','No summary: the conversation was too short.'));return}
+  await scrAiCall({action:'summarize',screening_id:scr,transcript:t,audio_s:Math.round(dur||0)});toast(cT('Ringkasan screening siap di halaman Screening.','The screening summary is ready on the Screening page.'));if(view==='screening')scrLoad()}
+ catch(e){toast(e&&e.error==='daily_limit'?cT('Kuota ringkasan AI hari ini habis. Coba lagi besok.','Today\'s AI summary quota is used up.'):cT('Ringkasan screening gagal dibuat.','Could not write the screening summary.'))}}
 const scrLocalVal=d=>{if(!d)return '';const t=new Date(d);return new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,16)};
 /* Pop-up kecil untuk halaman Screening */
 function scrPop(title,body,btns){scrPopClose();const w=document.createElement('div');w.className='scrpop';w.id='scrPop';
@@ -4294,8 +4324,9 @@ async function scrStale(){const {data}=await sb.from('screenings').select('id,ca
 const scrWhen=r=>r.call_id?cT('sudah dimulai','already started'):r.scheduled_at?cT('jadwal','scheduled')+' '+new Date(r.scheduled_at).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'}):cT('tanpa jadwal','no schedule');
 async function scrLoad(){const box=$('scrList');if(!box||!sb)return;box.innerHTML='<p class="note">'+cT('Memuat…','Loading…')+'</p>';
  const {data,error}=await sb.from('screenings').select('*').order('created_at',{ascending:false}).limit(30);if(error){box.innerHTML='<p class="note">'+cT('Gagal memuat.','Could not load.')+'</p>';return}
- const L=data||[];SCR_ROWS=new Map(L.map(r=>[r.id,r]));box.innerHTML=L.length?L.map(s=>{const open=s.status==='open'&&Date.parse(s.expires_at)>Date.now();const st=!open?(s.status==='ended'?cT('Selesai','Ended'):cT('Kedaluwarsa','Expired')):cT('Aktif','Active');
-  return `<div class="scr"><div><b>${esc(s.candidate)}</b><small>${s.scheduled_at?new Date(s.scheduled_at).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'}):cT('Tanpa jadwal','No schedule')} · ${st}</small></div><div class="sa">${open?`<button class="btn sm" type="button" data-scr="join" data-id="${esc(s.id)}">${cT('Masuk ruangan','Enter room')}</button><button class="btn ghost sm" type="button" data-scr="copy" data-code="${esc(s.code)}">${cT('Salin link','Copy link')}</button><button class="btn ghost sm" type="button" data-scr="time" data-id="${esc(s.id)}">${cT('Ubah jadwal','Reschedule')}</button><button class="btn ghost sm" type="button" data-scr="end" data-id="${esc(s.id)}" style="color:var(--red)">${cT('Tutup','Close')}</button>`:''}</div>${open?`<div class="lk">${esc(scrLink(s.code))}</div>`:''}</div>`}).join(''):'<p class="note">'+cT('Belum ada sesi. Buat link pertama di atas.','No sessions yet. Create your first link above.')+'</p>'}
+ const L=data||[];SCR_ROWS=new Map(L.map(r=>[r.id,r]));SCR_SUM=new Map();
+ if(L.length){try{const {data:S}=await sb.from('screening_summaries').select('screening_id,points,english_score,english_reason,created_at').in('screening_id',L.map(r=>r.id)).order('created_at',{ascending:false});for(const x of S||[]){if(!SCR_SUM.has(x.screening_id))SCR_SUM.set(x.screening_id,[]);SCR_SUM.get(x.screening_id).push(x)}}catch(e){}}box.innerHTML=L.length?L.map(s=>{const open=s.status==='open'&&Date.parse(s.expires_at)>Date.now();const st=!open?(s.status==='ended'?cT('Selesai','Ended'):cT('Kedaluwarsa','Expired')):cT('Aktif','Active');
+  return `<div class="scr"><div><b>${esc(s.candidate)}</b><small>${s.scheduled_at?new Date(s.scheduled_at).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'}):cT('Tanpa jadwal','No schedule')} · ${st}</small></div><div class="sa">${open?`<button class="btn sm" type="button" data-scr="join" data-id="${esc(s.id)}">${cT('Masuk ruangan','Enter room')}</button><button class="btn ghost sm" type="button" data-scr="copy" data-id="${esc(s.id)}">${cT('Salin pesan','Copy message')}</button><button class="btn ghost sm" type="button" data-scr="time" data-id="${esc(s.id)}">${cT('Ubah jadwal','Reschedule')}</button><button class="btn ghost sm" type="button" data-scr="end" data-id="${esc(s.id)}" style="color:var(--red)">${cT('Tutup','Close')}</button>`:''}</div>${open?`<div class="lk">${esc(scrLink(s.code))}</div>`:''}${scrSumHtml(SCR_SUM.get(s.id))}</div>`}).join(''):'<p class="note">'+cT('Belum ada sesi. Buat link pertama di atas.','No sessions yet. Create your first link above.')+'</p>'}
 $('scrForm').onsubmit=async e=>{e.preventDefault();const n=$('scrName').value.trim();if(!n)return;
  let L=[];try{L=await scrStale()}catch(x){}if(!L.length){scrCreate();return}
  const paint=()=>L.map(r=>`<div class="pr"><span><b>${esc(r.candidate)}</b><small>${scrWhen(r)}</small></span><button type="button" class="btn ghost sm" data-close="${esc(r.id)}" style="color:var(--red)">${cT('Tutup link','Close link')}</button></div>`).join('');
@@ -4306,9 +4337,9 @@ $('scrForm').onsubmit=async e=>{e.preventDefault();const n=$('scrName').value.tr
   if(!L.length){scrPopClose();toast(cT('Link ditutup','Link closed'));scrCreate()}else w.querySelector('.pl').innerHTML=paint()})};
 async function scrCreate(){const m=$('scrMsg'),n=$('scrName').value.trim();if(!n)return;m.textContent='';const at=$('scrAt').value?new Date($('scrAt').value).toISOString():null;
  const {data,error}=await sb.rpc('screening_create',{p_candidate:n,p_scheduled:at,p_note:null});if(error){m.textContent=cT('Gagal membuat link.','Could not create the link.');m.className='lmsg err';return}
- $('scrName').value='';$('scrAt').value='';try{await navigator.clipboard.writeText(scrLink(data.code));m.textContent=cT('Link dibuat dan disalin. Kirim ke kandidat lewat WhatsApp.','Link created and copied. Send it to the candidate.')}catch(x){m.textContent=cT('Link dibuat.','Link created.')}m.className='lmsg ok';scrLoad()}
+ $('scrName').value='';$('scrAt').value='';try{await navigator.clipboard.writeText(scrInvite(data));m.textContent=cT('Link dibuat dan pesan undangan tersalin. Tempel di WhatsApp kandidat.','Link created and the invitation message copied. Paste it into WhatsApp.')}catch(x){m.textContent=cT('Link dibuat.','Link created.')}m.className='lmsg ok';scrLoad()}
 $('scrList').addEventListener('click',async e=>{const b=e.target.closest('[data-scr]');if(!b)return;const a=b.dataset.scr;
- if(a==='copy'){try{await navigator.clipboard.writeText(scrLink(b.dataset.code));toast(cT('Link disalin','Link copied'))}catch(x){toast(scrLink(b.dataset.code))}}
+ if(a==='copy'){const r=SCR_ROWS.get(b.dataset.id);if(!r)return;try{await navigator.clipboard.writeText(scrInvite(r));toast(cT('Pesan tersalin','Message copied'))}catch(x){toast(scrLink(r.code))}}
  else if(a==='end'){if(!confirm(cT('Tutup sesi ini? Link kandidat tidak berlaku lagi.','Close this session? The candidate link stops working.')))return;await sb.rpc('screening_end',{p_id:b.dataset.id});scrLoad()}
  else if(a==='join')scrHostStart(b.dataset.id,b)
  else if(a==='time'){const row=b.closest('.scr'),r=SCR_ROWS.get(b.dataset.id);if(!row||!r)return;const ex=row.querySelector('.rs');if(ex){ex.remove();return}
@@ -4392,14 +4423,15 @@ async function scrRecToggle(){const c=CALL;if(!c||!c.scr)return;if(c.rec){scrRec
   if(lg.complete&&lg.naturalWidth){const lw=Math.round(LH*lg.naturalWidth/lg.naturalHeight);g.save();g.imageSmoothingQuality='high';g.drawImage(lg,1280-M-lw,M,lw,LH);g.restore()}};
  draw();const dt=setInterval(draw,40);
  const ac=new (window.AudioContext||window.webkitAudioContext)();const dest=ac.createMediaStreamDestination();const hooked=new Set();
- const hook=()=>{const add=st=>{if(!st||hooked.has(st.id))return;const a=st.getAudioTracks();if(!a.length)return;hooked.add(st.id);try{ac.createMediaStreamSource(new MediaStream(a)).connect(dest)}catch(e){}};add(c.local);[...c.pcs.values()].forEach(P=>add(P.stream))};hook();const ht=setInterval(hook,3000);
+ const hook=()=>{const add=st=>{if(!st||hooked.has(st.id))return;const a=st.getAudioTracks();if(!a.length)return;hooked.add(st.id);try{ac.createMediaStreamSource(new MediaStream(a)).connect(dest)}catch(e){}};add(c.local);[...c.pcs.values()].forEach(P=>add(P.stream))};hook();const ht=setInterval(hook,3000);let ai=null;try{ai=scrAiCap(ac,dest)}catch(e){}
  const out=new MediaStream([...cv.captureStream(25).getVideoTracks(),...dest.stream.getAudioTracks()]);
  const mt=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
  const rec=new MediaRecorder(out,mt?{mimeType:mt,videoBitsPerSecond:1800000}:{videoBitsPerSecond:1800000});const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
- c.rec={rec,chunks,t0:Date.now(),cleanup:()=>{clearInterval(dt);clearInterval(ht);try{ac.close()}catch(e){}rv.srcObject=null;sv.srcObject=null},mt:rec.mimeType||mt||'video/webm',scr:c.scr,title:c.title};
+ c.rec={rec,chunks,t0:Date.now(),cleanup:()=>{clearInterval(dt);clearInterval(ht);try{ac.close()}catch(e){}rv.srcObject=null;sv.srcObject=null},mt:rec.mimeType||mt||'video/webm',scr:c.scr,title:c.title,ai};
  c.rec.tk=setInterval(()=>{const e=$('callRecT');if(e&&c.rec)e.textContent=callDur(Date.now()-c.rec.t0)},1000);
  rec.start(4000);callSend({t:'rec',on:true});callUI();toast(cT('Rekaman dimulai. Jangan pindah tab selama merekam.','Recording started. Stay on this tab while recording.'))}
-function scrRecStop(silent,cc){const c=cc||CALL;if(!c||!c.rec)return;const R=c.rec;c.rec=null;clearInterval(R.tk);if(!cc)callUI();try{callSend({t:'rec',on:false})}catch(e){}
+function scrRecStop(silent,cc){const c=cc||CALL;if(!c||!c.rec)return;const R=c.rec;c.rec=null;clearInterval(R.tk);
+ if(R.ai){const ch=R.ai.finish();R.ai=null;setTimeout(()=>scrAiRun(R.scr,ch,(Date.now()-R.t0)/1000),600)}if(!cc)callUI();try{callSend({t:'rec',on:false})}catch(e){}
  R.rec.onstop=async()=>{R.cleanup();const blob=new Blob(R.chunks,{type:R.mt.split(';')[0]||'video/webm'});if(blob.size<2000){return}
   const ext=/mp4/.test(blob.type)?'mp4':'webm';const d=new Date(),p2=n=>String(n).padStart(2,'0');const name=`Screening - ${String(R.title).replace(/[\\/:*?"<>|]/g,'')} - ${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}.${p2(d.getMinutes())}.${ext}`;
   toast(cT('Mengunggah rekaman ke Google Drive… jangan tutup halaman.','Uploading the recording to Google Drive… keep this page open.'));
