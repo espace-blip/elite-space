@@ -1527,6 +1527,12 @@ dialog.ckdlg{width:min(980px,96vw)}.ckpv iframe{display:block;width:100%;height:
 #ckList .ckc small{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ckList .ckc .sa{margin-top:auto!important;padding-top:4px}
 :root:not([data-theme=dark]) .ckrec{color:hsl(var(--h) 80% 26%)!important;background:hsl(var(--h) 70% 50% / .2)!important;font-weight:800}
 #ckList .ckc small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%}#ckList .scr.ckc{height:100%}
+#ckList .ckc[data-sid]{cursor:pointer}
+dialog.cksum{width:min(520px,94vw);margin:auto}dialog.cksum[open]{animation:fxCk .18s ease both}.cksum .dlg{gap:14px;padding:20px}
+.cksh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.cksh2{display:flex;align-items:center;gap:12px;min-width:0}.cksh2 h3{margin:0;font-size:18px;line-height:1.25}
+.cksh2 .ckav{flex:0 0 48px;width:48px;height:48px;border-radius:12px;font-size:16px}.cksm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:var(--mute)}.cksm .ckrec{margin:0}
+.ckdl{margin:0;display:grid;gap:0;border-top:1px solid var(--line)}.ckdl>div{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.ckdl dt{color:var(--mute);font-size:13px}.ckdl dd{margin:0;font-size:14px;font-weight:600;word-break:break-word}
+@media(max-width:600px){.ckdl>div{grid-template-columns:1fr;gap:2px}}
 dialog.ckdlg{width:min(980px,96vw);margin:auto}dialog.ckdlg[open]{animation:fxCk .18s ease both}@keyframes fxCk{from{opacity:0}to{opacity:1}}
 .ckpv{min-height:min(72vh,1100px);min-height:min(72dvh,1100px);display:grid;align-items:center}@media(max-width:600px){.ckpv{min-height:62dvh}}
 #scrList .scr{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:var(--bg2)}#scrList .scr b{font-weight:800}#scrList .scr small{color:var(--mute);display:block}#scrList .scr .sa{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#scrList .scr .lk{grid-column:1/-1;font-size:12.5px;color:var(--mute);word-break:break-all;display:flex;gap:8px;align-items:center}@media(max-width:600px){#scrList .scr{grid-template-columns:1fr}#scrList .scr .sa{justify-content:flex-start}}
@@ -2075,7 +2081,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
 </div>
 
 <dialog id="payDlg" class="vdlg paydlg" aria-label="Pembayaran"><div class="dlg" id="payDlgB" data-nt></div></dialog>
-<dialog id="ckDlg" class="vdlg ckdlg" aria-label="Lihat CV"><div class="dlg"><div class="vdh"><div><h3 id="ckDlgT" data-nt>CV</h3><p class="note" id="ckDlgS" style="margin:4px 0 0" data-nt></p></div><button type="button" class="btn ghost sm x" data-ckx>Tutup</button></div><div class="ckpv" id="ckPv" data-nt></div><div class="ckacts" id="ckDlgA" data-nt></div></div></dialog>
+<dialog id="ckSum" class="vdlg cksum" aria-label="Ringkasan kandidat"><div class="dlg"><div class="cksh"><div class="cksh2" id="ckSumH" data-nt></div><button type="button" class="btn ghost sm x" data-cksx aria-label="Tutup">✕</button></div><div id="ckSumB" data-nt></div><div class="ckacts" id="ckSumA" data-nt></div></div></dialog><dialog id="ckDlg" class="vdlg ckdlg" aria-label="Lihat CV"><div class="dlg"><div class="vdh"><div><h3 id="ckDlgT" data-nt>CV</h3><p class="note" id="ckDlgS" style="margin:4px 0 0" data-nt></p></div><button type="button" class="btn ghost sm x" data-ckx>Tutup</button></div><div class="ckpv" id="ckPv" data-nt></div><div class="ckacts" id="ckDlgA" data-nt></div></div></dialog>
 <dialog id="kbDlg" class="vdlg" aria-label="Detail kandidat"><div class="dlg" id="kbDlgB" data-nt></div></dialog>
 <dialog id="vacDlg" class="vdlg"><div class="dlg" id="vacDlgB" data-nt></div></dialog>
 <dialog id="vacEd" class="vdlg"><form class="dlg" id="vacFrm" data-nt></form></dialog>
@@ -2126,7 +2132,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
 <div class="callov" id="callOv" role="dialog" aria-modal="true" aria-label="Panggilan" hidden data-nt></div>
-<script src="app.js?v=202612170050"></script>
+<script src="app.js?v=202612170110"></script>
 <script src="landing.js?v=202612121630"></script>
 <script src="landing3d.js?v=202612140300"></script><script src="landingfx.js?v=202612140300"></script>
 

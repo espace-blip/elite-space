@@ -4157,7 +4157,7 @@ function ckRow(s){const exp=s.status==='open'&&Date.parse(s.expires_at)<Date.now
  const items=(sub?M('docx',cT('Unduh Word','Download Word'))+M('pdf',cT('Unduh PDF','Download PDF'))+(mine?M('reopen',cT('Buka lagi','Reopen')):''):'')+(mine?M('del',cT('Hapus','Delete'),'dng'):'');
  const menu=items?`<details class="ckm"><summary class="btn ghost sm" aria-label="${cT('Menu lainnya','More')}">⋯</summary><div>${items}</div></details>`:'';
  const nm=s.candidate?String(s.candidate).toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):cT('Tanpa nama','No name');const ini=(String(s.candidate||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('')||'?').toUpperCase();
- return `<div class="scr ckc"${sub?` title="${esc(st)}"`:''}><div class="ckh"><span class="ckav${sub?'':' w'}">${esc(ini)}</span><div class="ckn"><b>${esc(nm)}</b>${rec}</div></div><small title="${meta}">${sub?meta:(meta?meta+' · ':'')+st}${dr}</small><div class="sa">${main}${menu}</div></div>`}
+ return `<div class="scr ckc" data-sid="${esc(s.id)}"${sub?` title="${esc(st)}"`:''}><div class="ckh"><span class="ckav${sub?'':' w'}">${esc(ini)}</span><div class="ckn"><b>${esc(nm)}</b>${rec}</div></div><small title="${meta}">${sub?meta:(meta?meta+' · ':'')+st}${dr}</small><div class="sa">${main}${menu}</div></div>`}
 function ckRender(){const box=$('ckList');if(!box)return;const R=CK.rows;
  const grp=s=>CK_FIELD[s.division]?s.division:'none';const n={hospitality:0,manufacture:0,none:0};R.forEach(s=>n[grp(s)]++);
  const own=ckOwn();
@@ -4229,6 +4229,36 @@ async function ckAct(b){const a=b.dataset.ck,id=b.dataset.id;
  catch(x){toast(x&&x.error==='not_submitted'?cT('Kandidat belum mengirim CV.','The candidate has not sent the CV yet.'):x&&x.error==='forbidden'?cT('Hanya pembuat link atau admin yang bisa menghapus.','Only the link creator or an admin can delete this.'):cT('Gagal. Coba lagi.','Failed. Try again.'))}
  b.disabled=false;b.textContent=t0}
 $('ckList').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(b)ckAct(b)});
+const ckAge=d=>{const t=Date.parse(d);if(!t)return'';const n=new Date(),b=new Date(t);let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a>0&&a<100?a:''};
+const ckYm=v=>{if(!v)return'';const m=String(v).match(/^(\d{4})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,1).toLocaleDateString(LOC(),{month:'short',year:'numeric'}):String(v)};
+async function ckSum(id){const s=CK.rows.find(x=>x.id===id);if(!s)return;const d=$('ckSum');
+ const nm=s.candidate?String(s.candidate).toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):cT('Tanpa nama','No name');
+ const ini=(String(s.candidate||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('')||'?').toUpperCase();
+ const rec=s.created_by?`<span class="ckrec" style="--h:${ckHue(s.created_by)}">${esc(ckRecName(s.created_by))}</span>`:'';
+ const meta=[s.position,CK_DEPT[s.department]].filter(Boolean).map(esc).join(' · ');
+ $('ckSumH').innerHTML=`<span class="ckav${ckDone(s)?'':' w'}">${esc(ini)}</span><div><h3>${esc(nm)}</h3><div class="cksm">${rec}<span>${meta}</span></div></div>`;
+ $('ckSumB').innerHTML='<p class="note" style="text-align:center;padding:24px 0">'+cT('Memuat…','Loading…')+'</p>';$('ckSumA').innerHTML='';CK.sum=id;if(!d.open)openD(d);
+ const {data:r,error}=await sb.from('cv_requests').select('data,drive').eq('id',id).maybeSingle();if(CK.sum!==id||!d.open)return;
+ if(error||!r){$('ckSumB').innerHTML='<p class="note" style="text-align:center;padding:24px 0">'+cT('Gagal memuat.','Could not load.')+'</p>';return}
+ const x=r.data||{};const rows=[];const add=(k,v)=>{if(v)rows.push(`<div><dt>${k}</dt><dd>${esc(String(v))}</dd></div>`)};
+ const age=ckAge(x.birth_date);const bd=Date.parse(x.birth_date)?new Date(x.birth_date).toLocaleDateString(LOC(),{dateStyle:'medium'}):'';
+ add(cT('Lahir','Born'),[x.birth_place,bd].filter(Boolean).join(', ')+(age?` (${age} ${cT('th','y')})`:''));
+ add(cT('Tinggi / berat','Height / weight'),[x.height?x.height+' cm':'',x.weight?x.weight+' kg':''].filter(Boolean).join(' · '));
+ add(cT('Jenis kelamin','Gender'),x.gender);add(cT('Kewarganegaraan','Nationality'),x.nationality);
+ const ed=(Array.isArray(x.education)?x.education:[]).filter(e=>e&&(e.institution||e.level));const e0=ed[0];
+ if(e0)add(cT('Pendidikan','Education'),[(e0.level==='other'?e0.level_other:String(e0.level||'').toUpperCase()),e0.institution,e0.major,e0.year].filter(Boolean).join(' · '));
+ const wk=(Array.isArray(x.work)?x.work:[]).filter(w=>w&&(w.company||w.position));
+ if(wk.length){const w=wk[0];add(cT('Pengalaman terakhir','Latest experience'),[w.position,w.company,w.country].filter(Boolean).join(' · ')+(w.start?` (${ckYm(w.start)} – ${w.present?cT('sekarang','now'):ckYm(w.end)})`:''));if(wk.length>1)add(cT('Total pengalaman','Experience'),wk.length+' '+cT('tempat kerja','workplaces'))}
+ else if(x.no_work)add(cT('Pengalaman','Experience'),cT('Belum ada','None yet'));
+ add('Email',x.email);add('HP',x.phone);
+ if(s.submitted_at)add(cT('CV masuk','CV received'),new Date(s.submitted_at).toLocaleDateString(LOC(),{dateStyle:'medium'}));
+ $('ckSumB').innerHTML=rows.length?`<dl class="ckdl">${rows.join('')}</dl>`:'<p class="note" style="text-align:center;padding:16px 0">'+cT('Kandidat belum mengisi data.','No details yet.')+'</p>';
+ const fid=r.drive&&typeof r.drive.folder==='string'&&/^[\w-]{10,}$/.test(r.drive.folder)?r.drive.folder:'';const url=fid?'https://drive.google.com/drive/folders/'+fid:'';
+ $('ckSumA').innerHTML=(ckDone(s)?`<button class="btn sm" type="button" data-ck="view" data-id="${esc(id)}">${cT('Lihat PDF','View PDF')}</button>`:'')+(url?`<a class="btn ghost sm" href="${url}" target="_blank" rel="noopener">${cT('Buka di Drive','Open in Drive')}</a><button class="btn ghost sm" type="button" data-cku="${url}">${cT('Salin link Drive','Copy Drive link')}</button>`:'')}
+$('ckSum').addEventListener('click',async e=>{const d=$('ckSum');if(e.target===d||e.target.closest('[data-cksx]')){d.close();return}
+ const u=e.target.closest('[data-cku]');if(u){try{await navigator.clipboard.writeText(u.dataset.cku);u.textContent=cT('Tersalin','Copied');setTimeout(()=>{u.textContent=cT('Salin link Drive','Copy Drive link')},1800)}catch(x){}return}
+ const b=e.target.closest('[data-ck]');if(b){d.close();ckAct(b)}});
+$('ckList').addEventListener('click',e=>{if(e.target.closest('button,a,details,summary,input,select'))return;const c=e.target.closest('.ckc[data-sid]');if(c)ckSum(c.dataset.sid)});
 /* API & webhook JSON (admin only) */
 const CKA={done:false};
 async function ckApiCall(action,extra){const {data:{session}}=await sb.auth.getSession();if(!session)throw {error:'unauthorized'};
