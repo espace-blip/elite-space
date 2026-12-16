@@ -1,6 +1,6 @@
 // Form CV kandidat (elitespace.id/cv#<code>): the candidate fills it, the CV is made in Elite's template on the recruiter's side.
 // Everything goes through the edge function "cv" with the secret token; uploads use one-time signed upload links.
-import { buildView, cleanData, missingFields, ageOn, needsFoodPhotos, isKitchen } from './cvformat.js?v=202612161245';
+import { buildView, cleanData, missingFields, ageOn, needsFoodPhotos, isKitchen } from './cvformat.js?v=202612161300';
 
 const $ = (i) => document.getElementById(i);
 const CFG = window.PLANNER_CONFIG || {};
@@ -102,7 +102,6 @@ function refresh() {
   $('food-sec').hidden = !needsFoodPhotos(d);
   $('food-t').textContent = kitchen || !needsFoodPhotos(d) ? 'Foto makanan' : 'Foto minuman';
   $('food-h').textContent = kitchen || !needsFoodPhotos(d) ? 'Foto masakan buatan kamu sendiri' : 'Foto minuman (kopi, cocktail, mocktail) buatan kamu sendiri';
-  $('religion_other').hidden = d.religion !== 'other';
   $('passport_no').disabled = d.passport_process;
   $('pp-req').hidden = d.passport_process;
   $('work').hidden = $('add-work').hidden = d.no_work;

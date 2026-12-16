@@ -67,8 +67,6 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
     <div><label class="f" for="birth_place">Tempat lahir <b>*</b></label><input type="text" id="birth_place" name="birth_place" maxlength="80" placeholder="Contoh: Manado"></div>
     <div><label class="f" for="birth_date">Tanggal lahir <b>*</b> <span id="age" style="font-weight:600;color:#7A6466"></span></label><input type="date" id="birth_date" name="birth_date" min="1950-01-01"></div>
     <div><span class="f" style="display:block;font-size:13px;font-weight:700;margin:0 0 5px">Jenis kelamin <b style="color:#C0392B">*</b></span><div class="rad"><label><input type="radio" name="gender" value="male">Laki-laki</label><label><input type="radio" name="gender" value="female">Perempuan</label></div></div>
-    <div><label class="f" for="religion">Agama <b>*</b></label><select id="religion" name="religion"><option value="">Pilih…</option><option value="islam">Islam</option><option value="christian">Kristen</option><option value="catholic">Katolik</option><option value="hindu">Hindu</option><option value="buddhist">Buddha</option><option value="confucian">Konghucu</option><option value="other">Lainnya</option></select>
-     <input type="text" id="religion_other" name="religion_other" maxlength="40" placeholder="Tulis agama" style="margin-top:8px" hidden></div>
     <div><label class="f">Tinggi / berat badan <b>*</b></label><div class="row"><input type="number" id="height" name="height" inputmode="numeric" min="100" max="250" placeholder="Tinggi (cm)"><input type="number" id="weight" name="weight" inputmode="numeric" min="30" max="300" placeholder="Berat (kg)"></div></div>
     <div><label class="f" for="marital">Status pernikahan <b>*</b></label><select id="marital" name="marital"><option value="">Pilih…</option><option value="single">Belum menikah</option><option value="married">Menikah</option><option value="divorced">Cerai</option><option value="widowed">Cerai mati</option></select></div>
     <div><label class="f" for="nationality">Kewarganegaraan <b>*</b></label><input type="text" id="nationality" name="nationality" maxlength="60" value="Indonesia"></div>
@@ -104,6 +102,14 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
    <p class="hint"><span id="food-h">Foto masakan buatan kamu sendiri</span>, <b>minimal 8 foto</b>. CV tidak bisa dikirim kalau kurang dari 8. Di CV, setiap foto dibuat ukuran 8,69 × 11,61 cm, 4 foto per halaman.</p>
    <div class="warn"><b>Kirim foto portrait (tegak), jangan landscape (miring).</b> Foto akan dipotong otomatis jadi kotak tegak, jadi taruh makanan atau minuman di tengah foto. Paling rapi kalau jumlahnya kelipatan 4.</div>
    <div class="thumbs" data-kind="food"></div><label class="pick"><input type="file" accept="image/*" multiple data-up="food">+ Upload foto</label>
+  </section>
+
+  <section class="card">
+   <h2><i>&#9993;</i>Kontak</h2><p class="hint">Wajib diisi. Hanya untuk data internal Elite, <b>tidak dicantumkan di CV</b>.</p>
+   <div class="grid">
+    <div><label class="f" for="email">Email <b>*</b></label><input type="email" id="email" name="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="nama@email.com"></div>
+    <div><label class="f" for="phone">Nomor HP / WhatsApp <b>*</b></label><input type="tel" id="phone" name="phone" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="Contoh: 0812 3456 7890"></div>
+   </div>
   </section>
 
   <section class="card">
@@ -152,4 +158,4 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-<script type="module" src="cv.js?v=202612161245"></script></body></html>
+<script type="module" src="cv.js?v=202612161300"></script></body></html>

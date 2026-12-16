@@ -70,7 +70,7 @@ export function textsToTranslate(d) {
   const put = (k, v) => { v = s(v); if (v) o[k] = v; };
   if (!(isKitchen(d) && KITCHEN_ROLES[d.kitchen_role])) put('position', d.position);
   put('birth_place', d.birth_place);
-  put('nationality', d.nationality); if (d.religion === 'other') put('religion_other', d.religion_other);
+  put('nationality', d.nationality);
   (d.education || []).forEach((e, i) => { put(`e${i}_inst`, e.institution); put(`e${i}_major`, e.major); if (e.level === 'other') put(`e${i}_level`, e.level_other); });
   (d.work || []).forEach((w, i) => {
     put(`w${i}_company`, w.company); put(`w${i}_country`, w.country); put(`w${i}_info`, w.info);
@@ -109,7 +109,6 @@ export function buildView(d, en = {}, now = new Date()) {
     ['Place, Date of Birth', [place, longDate(d.birth_date)].filter(Boolean).join(', ')],
     ['Age', age != null ? `${age} years old` : ''],
     ['Gender', GENDER[d.gender] || s(d.gender)],
-    ['Religion', RELIGION[d.religion] || titleCase(T('religion_other', d.religion_other || d.religion))],
     ['Height/Weight', h || w ? `${h ? h + 'Cm' : '-'}/${w ? w + 'Kg' : '-'}` : ''],
     ['Marital Status', MARITAL[d.marital] || s(d.marital)],
     ['Nationality', nameCase(T('nationality', d.nationality || 'Indonesia'))],
@@ -162,6 +161,13 @@ export const FOOD_MIN = 8;
 export const FILE_MAX = { photo: 1, passport: 4, reference: 8, certificate: 12, food: 24 };
 
 const str = (v, n = 200) => s(v).slice(0, n);
+// Contact details are kept for Elite's own records only and never go on the CV.
+export const isEmail = (v) => /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(s(v));
+export function cleanPhone(v) {
+  const t = s(v).replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
+  const n = t.replace(/\D/g, '').length;
+  return n >= 8 && n <= 15 ? t : '';
+}
 const pick = (v, map) => (Object.prototype.hasOwnProperty.call(map, v) ? v : '');
 const ymd = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '');
 const ym = (v) => (/^\d{4}-\d{2}$/.test(String(v || '')) ? String(v) : '');
@@ -177,9 +183,10 @@ export function cleanData(d) {
     department: d.field === 'manufacture' ? '' : pick(d.department, DEPTS),
     kitchen_role: d.field === 'manufacture' ? '' : pick(d.kitchen_role, { ...KITCHEN_ROLES, other: '' }),
     name: str(d.name, 120), birth_place: str(d.birth_place, 80), birth_date: ymd(d.birth_date),
-    gender: pick(d.gender, GENDER), religion: pick(d.religion, { ...RELIGION, other: '' }), religion_other: str(d.religion_other, 40),
+    gender: pick(d.gender, GENDER),
     height: int(d.height, 250), weight: int(d.weight, 300), marital: pick(d.marital, MARITAL),
     nationality: str(d.nationality, 60), passport_no: str(d.passport_no, 20).replace(/[^A-Za-z0-9]/g, ''), passport_process: !!d.passport_process,
+    email: isEmail(d.email) ? s(d.email).toLowerCase().slice(0, 120) : '', phone: cleanPhone(d.phone),
     no_work: !!d.no_work,
     education: (Array.isArray(d.education) ? d.education : []).slice(0, 6).map((e) => ({
       level: pick(e && e.level, level), level_other: str(e && e.level_other, 80), institution: str(e && e.institution, 120),
@@ -204,7 +211,7 @@ export function missingFields(d, files) {
   if (isKitchen(d)) need(d.kitchen_role, 'Posisi kitchen'); 
   need(d.position || (isKitchen(d) && d.kitchen_role && d.kitchen_role !== 'other'), 'Posisi yang dilamar');
   need(d.name, 'Nama'); need(d.birth_place, 'Tempat lahir'); need(d.birth_date && ageOn(d.birth_date) != null, 'Tanggal lahir');
-  need(d.gender, 'Jenis kelamin'); need(d.religion && (d.religion !== 'other' || d.religion_other), 'Agama');
+  need(d.gender, 'Jenis kelamin');
   need(d.height, 'Tinggi badan'); need(d.weight, 'Berat badan'); need(d.marital, 'Status pernikahan'); need(d.nationality, 'Kewarganegaraan');
   need(d.passport_process || d.passport_no, 'Nomor paspor');
   need((d.education || []).some((e) => e.institution && e.level), 'Pendidikan');
@@ -215,6 +222,7 @@ export function missingFields(d, files) {
     need(w.position, `Posisi (pengalaman ${n})`);
   });
   need(d.no_work || (d.work || []).length, 'Pengalaman kerja');
+  need(d.email, 'Email (valid)'); need(d.phone, 'Nomor HP');
   need(count('photo'), 'Foto full body');
   need(d.passport_process || count('passport'), 'Foto/scan paspor');
   if (needsFoodPhotos(d) && count('food') < FOOD_MIN) need(false, `Foto ${isKitchen(d) ? 'makanan' : 'minuman'} minimal ${FOOD_MIN} (sekarang ${count('food')})`);
