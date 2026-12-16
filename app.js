@@ -4117,7 +4117,7 @@ const ckKey=v=>String(v||'').trim().replace(/\s+/g,' ').toLowerCase();
 const ckFold=v=>ckKey(v).normalize('NFD').replace(/[̀-ͯ]/g,'');
 const ckAdmin=()=>!!(profile&&profile.is_admin);
 const ckOwn=()=>!ckAdmin()&&profile&&CK_FIELD[profile.division]?profile.division:null;
-function ckFormSetup(){const w=$('ckFieldW'),own=ckOwn();if(!w)return;w.hidden=!ckAdmin();
+function ckFormSetup(){const w=$('ckFieldW'),own=ckOwn();if(!w)return;w.hidden=!ckAdmin();ckApiInit();
  $('ckFieldNote').hidden=!own;if(own)$('ckFieldNote').textContent=cT('Link otomatis masuk bidang '+CK_FIELD[own]+'.','Links go to '+CK_FIELD[own]+' automatically.')}
 async function ckLoad(){const box=$('ckList');if(!box||!sb)return;ckFormSetup();if(!CK.rows.length)box.innerHTML='<p class="note">'+cT('Memuat…','Loading…')+'</p>';
  const {data,error}=await sb.from('cv_requests').select('id,code,token,created_by,candidate,position,department,division,status,expires_at,submitted_at,created_at,drive_synced_at,drive_error').order('created_at',{ascending:false}).limit(500);
@@ -4191,6 +4191,26 @@ async function ckAct(b){const a=b.dataset.ck,id=b.dataset.id;
  catch(x){toast(x&&x.error==='not_submitted'?cT('Kandidat belum mengirim CV.','The candidate has not sent the CV yet.'):x&&x.error==='forbidden'?cT('Hanya pembuat link atau admin yang bisa menghapus.','Only the link creator or an admin can delete this.'):cT('Gagal. Coba lagi.','Failed. Try again.'))}
  b.disabled=false;b.textContent=t0}
 $('ckList').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(b)ckAct(b)});
+/* API & webhook JSON (admin only) */
+const CKA={done:false};
+async function ckApiCall(action,extra){const {data:{session}}=await sb.auth.getSession();if(!session)throw {error:'unauthorized'};
+ const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/cv',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:CFG.SUPABASE_ANON_KEY},body:JSON.stringify({action,...(extra||{})})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw {error:j.error||'http'};return j}
+function ckApiShow(j){$('ckHook').value=j.webhook_url||'';$('ckApiUrl').value=j.endpoint||'';
+ const L=j.last;$('ckHookInfo').innerHTML=j.webhook_url?(cT('Kunci tanda tangan webhook','Webhook signing secret')+': <code>'+esc(j.webhook_secret)+'</code> <button class="btn ghost sm" type="button" data-ckcp="'+esc(j.webhook_secret)+'">'+cT('Salin','Copy')+'</button><br>'+cT('Header','Header')+' <code>X-Elite-Signature: sha256=…</code> (HMAC-SHA256 '+cT('dari isi JSON','of the JSON body')+').'+(L?'<br>'+cT('Kiriman terakhir','Last send')+': '+esc(new Date(L.at).toLocaleString())+' · '+(L.ok?cT('berhasil','delivered'):cT('gagal','failed'))+' ('+esc(String(L.status||L.error||'-'))+')':'')):cT('Belum ada alamat webhook.','No webhook address yet.');
+ $('ckKeyOff').hidden=!j.has_key;$('ckKeyInfo').innerHTML=j.has_key?cT('Kunci aktif, berakhiran','Active key ending in')+' <code>…'+esc(j.key_hint)+'</code>, '+cT('dibuat','made')+' '+esc(new Date(j.key_made_at).toLocaleString())+'. '+cT('Kirim di header','Send it in the header')+' <code>X-API-Key</code>.':cT('Belum ada kunci API.','No API key yet.')}
+async function ckApiInit(){const box=$('ckApi');if(!box)return;box.hidden=!ckAdmin();if(!ckAdmin()||CKA.done)return;CKA.done=true;
+ try{ckApiShow(await ckApiCall('api_get'))}catch(x){CKA.done=false;$('ckApiMsg').textContent=cT('Pengaturan API gagal dimuat.','Could not load the API settings.')}}
+$('ckApi')&&$('ckApi').addEventListener('click',async e=>{const cp=e.target.closest('[data-ckcp]');if(cp){try{await navigator.clipboard.writeText(cp.dataset.ckcp);toast(cT('Disalin','Copied'))}catch(x){}return}
+ const b=e.target.closest('button');if(!b||!b.id)return;const m=$('ckApiMsg');m.textContent='';b.disabled=true;
+ try{if(b.id==='ckHookSave'){ckApiShow(await ckApiCall('api_save',{webhook_url:$('ckHook').value.trim()}));m.textContent=cT('Tersimpan.','Saved.')}
+  else if(b.id==='ckHookTest'){const r=await ckApiCall('api_test');m.textContent=r.ok?cT('Tes terkirim, sistem tujuan menjawab ','Test delivered, the other system answered ')+r.status+'.':cT('Tes gagal','Test failed')+' ('+(r.status||r.error||'-')+').';ckApiShow(await ckApiCall('api_get'))}
+  else if(b.id==='ckKeyNew'){if(!confirm(cT('Buat kunci API baru? Kunci lama langsung tidak berlaku.','Make a new API key? The old key stops working at once.'))){b.disabled=false;return}
+   const r=await ckApiCall('api_key');ckApiShow(r);$('ckKeyInfo').innerHTML=cT('Kunci baru (hanya tampil sekali, simpan sekarang)','New key (shown once, save it now)')+': <code>'+esc(r.key)+'</code> <button class="btn ghost sm" type="button" data-ckcp="'+esc(r.key)+'">'+cT('Salin','Copy')+'</button>'}
+  else if(b.id==='ckKeyOff'){if(!confirm(cT('Matikan kunci API? Sistem lain tidak bisa mengambil data lagi.','Turn off the API key? Other systems can no longer read the data.'))){b.disabled=false;return}ckApiShow(await ckApiCall('api_key_off'))}}
+ catch(x){m.textContent=x&&x.error==='bad_url'?cT('Alamat harus https dan alamat publik.','The address must be a public https address.'):x&&x.error==='no_webhook'?cT('Simpan alamat webhook dulu.','Save a webhook address first.'):cT('Gagal. Coba lagi.','Failed. Try again.')}
+ b.disabled=false});
+
 /* ===== Screening kandidat: link tamu tanpa login + ruang tunggu ===== */
 const scrLink=code=>location.origin+'/s/'+code;
 async function scrLoad(){const box=$('scrList');if(!box||!sb)return;box.innerHTML='<p class="note">'+cT('Memuat…','Loading…')+'</p>';

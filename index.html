@@ -1989,6 +1989,13 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
     <div class="seg cktabs" id="ckTabs" role="tablist" aria-label="Bidang" data-nt></div>
     <div class="cktool"><input type="search" id="ckQ" placeholder="Cari nama kandidat" aria-label="Cari nama kandidat" autocomplete="off"><div class="vchips ckpos" id="ckPosF" role="group" aria-label="Posisi" data-nt></div></div>
     <div id="ckList" data-nt></div></div>
+   <div class="panel" id="ckApi" style="margin-top:18px" hidden><h3>API &amp; webhook (JSON)</h3><p class="note" style="margin-top:0">Khusus admin. Kirim data CV kandidat dalam format JSON ke sistem lain. Isinya termasuk email dan nomor HP kandidat, jadi pakai hanya untuk sistem milik Elite.</p>
+    <div class="lform"><label>Alamat webhook (https). Tiap CV yang dikirim kandidat langsung dikirim ke sini.<input id="ckHook" type="url" maxlength="500" autocomplete="off" placeholder="https://sistem-anda.com/webhook/cv"></label>
+     <div class="dact" style="justify-content:flex-start"><button class="btn sm" type="button" id="ckHookSave">Simpan alamat</button><button class="btn ghost sm" type="button" id="ckHookTest">Tes kirim</button></div>
+     <p class="note" id="ckHookInfo" style="overflow-wrap:anywhere"></p>
+     <label>Alamat API (untuk mengambil data)<input id="ckApiUrl" readonly></label>
+     <div class="dact" style="justify-content:flex-start"><button class="btn ghost sm" type="button" id="ckKeyNew">Buat kunci API baru</button><button class="btn ghost sm dng" type="button" id="ckKeyOff" hidden>Matikan kunci</button></div>
+     <p class="note" id="ckKeyInfo" style="overflow-wrap:anywhere"></p><p class="lmsg" id="ckApiMsg" role="status"></p></div></div>
   </section>
   <section id="v-screening" hidden>
    <div class="panel"><h3>Screening kandidat</h3><p class="note" style="margin-top:0">Buat link video call untuk kandidat. Kandidat tidak perlu login atau daftar: cukup buka link, isi nama, lalu kamu terima dari ruang tunggu.</p>
@@ -2083,7 +2090,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
 <div class="callov" id="callOv" role="dialog" aria-modal="true" aria-label="Panggilan" hidden data-nt></div>
-<script src="app.js?v=202612161300"></script>
+<script src="app.js?v=202612161400"></script>
 <script src="landing.js?v=202612121630"></script>
 <script src="landing3d.js?v=202612140300"></script><script src="landingfx.js?v=202612140300"></script>
 
