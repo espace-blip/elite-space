@@ -326,6 +326,12 @@ function thumbs() {
     });
   });
 }
+function withTimeout(pr, ms) { return Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]); }
+async function clearPhotos(keep) {
+  for (const g of files.filter((x) => x.kind === 'photo' && x !== keep && x.path)) { try { await withTimeout(call('remove', { path: g.path }), 15000); } catch { /* the server replaces it anyway */ } }
+  files = files.filter((x) => x.kind !== 'photo' || x === keep);
+  try { const st = await withTimeout(call('info', {}), 15000); if (st && Array.isArray(st.files)) for (const g of st.files.filter((x) => x.kind === 'photo')) await withTimeout(call('remove', { path: g.path }), 15000).catch(() => {}); } catch { /* no list action: fine */ }
+}
 async function upload(kind, list) {
   const warnLandscape = [];
   for (const file of list) {
@@ -335,16 +341,23 @@ async function upload(kind, list) {
     for (const p of parts) {
       if (p.landscape) warnLandscape.push(file.name);
       const f = { kind, path: '', url: URL.createObjectURL(p.blob), busy: true };
-      if (kind === 'photo') files = files.filter((g) => g.kind !== 'photo');
       files.push(f); thumbs(); busy++; sendState();
+      let s = null;
       try {
-        const s = await call('upload', { kind });
-        const { error } = await sb.storage.from('cv-files').uploadToSignedUrl(s.path, s.token, p.blob, { contentType: 'image/jpeg' });
-        if (error) throw error;
+        // only one full-body photo: clear an old or stuck one first, so it doesn't count toward the limit
+        if (kind === 'photo') await clearPhotos(f);
+        s = await withTimeout(call('upload', { kind }), 30000);
+        let ok = false, last = null;
+        for (let i = 0; i < 2 && !ok; i++) {
+          try { const { error } = await withTimeout(sb.storage.from('cv-files').uploadToSignedUrl(s.path, s.token, p.blob, { contentType: 'image/jpeg' }), 45000); if (error && !(i > 0 && /exist|duplicate|409/i.test(String(error.message || error.statusCode || '')))) throw error; ok = true; }
+          catch (x) { last = x; }
+        }
+        if (!ok) throw last || new Error('upload');
         f.path = s.path; f.busy = false;
       } catch (e) {
         files = files.filter((g) => g !== f);
-        alert(e.message === 'too_many' ? 'Jumlah file untuk bagian ini sudah maksimal.' : 'Upload gagal. Cek internet kamu lalu coba lagi.');
+        if (s && s.path) call('remove', { path: s.path }).catch(() => {});
+        alert(e.message === 'too_many' ? 'Jumlah file untuk bagian ini sudah maksimal. Hapus dulu foto yang lama.' : 'Upload gagal, coba lagi. Pastikan internet kamu stabil.');
       }
       busy--; thumbs(); sendState();
     }
