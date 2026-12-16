@@ -1513,14 +1513,14 @@ dialog.ckdlg{width:min(980px,96vw)}.ckpv iframe{display:block;width:100%;height:
 #ckList .ckc small{margin:0!important;font-size:12.5px!important;color:var(--mute);flex:1}
 #ckList .ckc .sa{display:flex;justify-content:stretch!important;gap:8px;margin-top:2px}#ckList .ckc .sa>.btn{flex:1}
 #ckList .ckc .ckrec{margin:0}
-#ckList{grid-template-columns:repeat(auto-fill,minmax(220px,270px))!important;justify-content:start;gap:14px!important}
-#ckList .scr.ckc{align-items:center!important;text-align:center;justify-content:space-between;min-height:250px;padding:20px 16px 16px!important}
+#ckList{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:14px!important}
+#ckList .scr.ckc{align-items:center!important;text-align:center;justify-content:flex-start!important;min-height:0!important;gap:10px!important;padding:18px 16px 16px!important}
 #ckList .ckh{flex-direction:column;gap:10px;width:100%}#ckList .ckn{align-items:center!important;width:100%}
 #ckList .ckav{flex:0 0 auto;width:54px;height:54px;border-radius:14px;font-size:17px}
 #ckList .ckn b{font-size:15.5px!important}
-#ckList .ckc small{flex:0 0 auto;text-align:center}
+#ckList .ckc small{flex:0 0 auto!important;text-align:center}#ckList .ckc .sa{margin-top:2px!important}
 #ckList .ckc .sa{justify-content:center!important;width:100%}#ckList .ckc .sa>.btn{flex:1}
-@media(max-width:600px){#ckList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#ckList .scr.ckc{min-height:220px;padding:16px 12px 12px!important}}
+@media(max-width:600px){#ckList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#ckList .scr.ckc{padding:14px 12px 12px!important}}
 dialog.ckdlg{width:min(980px,96vw);margin:auto}dialog.ckdlg[open]{animation:fxCk .18s ease both}@keyframes fxCk{from{opacity:0}to{opacity:1}}
 .ckpv{min-height:min(72vh,1100px);min-height:min(72dvh,1100px);display:grid;align-items:center}@media(max-width:600px){.ckpv{min-height:62dvh}}
 #scrList .scr{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:var(--bg2)}#scrList .scr b{font-weight:800}#scrList .scr small{color:var(--mute);display:block}#scrList .scr .sa{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#scrList .scr .lk{grid-column:1/-1;font-size:12.5px;color:var(--mute);word-break:break-all;display:flex;gap:8px;align-items:center}@media(max-width:600px){#scrList .scr{grid-template-columns:1fr}#scrList .scr .sa{justify-content:flex-start}}
@@ -2120,7 +2120,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
 <div class="callov" id="callOv" role="dialog" aria-modal="true" aria-label="Panggilan" hidden data-nt></div>
-<script src="app.js?v=202612162300"></script>
+<script src="app.js?v=202612162350"></script>
 <script src="landing.js?v=202612121630"></script>
 <script src="landing3d.js?v=202612140300"></script><script src="landingfx.js?v=202612140300"></script>
 
