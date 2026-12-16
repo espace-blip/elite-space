@@ -1490,7 +1490,12 @@ body.ready .boot{transform:scale(1.08)}
 
 #ckList .scr{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:var(--bg2)}#ckList .scr b{font-weight:800}#ckList .scr small{color:var(--mute);display:block;margin-top:2px}#ckList .scr .sa{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#ckList .scr .lk{grid-column:1/-1;font-size:12.5px;color:var(--mute);word-break:break-all}.scr .rs{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.scr .rs input{flex:1 1 200px;min-width:0}.scrpop{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}.scrpop .box{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:440px;width:100%;max-height:85vh;overflow:auto}.scrpop h3{margin:0 0 8px}.scrpop p{margin:0 0 12px;color:var(--mute)}.scrpop .pr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.scrpop .pr small{display:block;color:var(--mute)}.scrpop .pa{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}#ckList .note{margin-top:14px}
 .cktabs{margin:4px 0 0;flex-wrap:wrap}.cktabs small{font-weight:800;opacity:.6;margin-left:2px}
-.cktool{display:flex;flex-direction:column;gap:6px;margin-top:12px}.cktool input{width:100%;max-width:420px}.ckpos{margin:4px 0 0}
+.cktool{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.cktool input{flex:1 1 220px;max-width:340px}.cktool select{width:auto;flex:0 1 200px;min-width:150px}
+.ckst{margin-top:12px}.ckst button small{opacity:.7}
+.ckrec{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;color:hsl(var(--h) 70% 72%);background:hsl(var(--h) 60% 50% / .16);margin-right:6px;vertical-align:1px}
+.ckm{position:relative}.ckm>summary{list-style:none;cursor:pointer;min-width:38px;text-align:center;font-weight:800;letter-spacing:1px}.ckm>summary::-webkit-details-marker{display:none}
+.ckm>div{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;min-width:170px;padding:6px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ckm>div button{border:0;background:none;color:var(--ink);text-align:left;padding:9px 10px;border-radius:8px;font:600 14px "Manrope",sans-serif;cursor:pointer}.ckm>div button:hover{background:var(--line)}.ckm>div button.dng{color:var(--red)}
 .cklnk{border:0;background:none;color:var(--blue);font:700 13px "Manrope",sans-serif;cursor:pointer;padding:0 4px;text-decoration:underline}
 dialog.ckdlg{width:min(980px,96vw)}.ckpv iframe{display:block;width:100%;height:min(72vh,1100px);height:min(72dvh,1100px);border:1px solid var(--line);border-radius:12px;background:#fff}.ckacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:600px){#ckList .scr{grid-template-columns:1fr}#ckList .scr .sa{justify-content:flex-start}.ckpv iframe{height:62dvh}}
@@ -1983,11 +1988,12 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
    <div id="kbList" data-nt></div>
   </section>
   <section id="v-cvkandidat" hidden>
-   <div class="panel"><h3>CV Kandidat</h3><p class="note" style="margin-top:0">Buat link form untuk kandidat. Kandidat mengisi data diri, pendidikan, pengalaman kerja, lalu upload paspor, work reference, sertifikat (dan foto makanan untuk kitchen). CV jadi otomatis dalam format Elite, bahasa Inggris, bisa diunduh Word atau PDF. Link mengikuti bidang recruiter yang membuatnya, Hospitality atau Manufacture. Recruiter hanya melihat link dan CV di bidangnya sendiri, admin melihat semuanya. Salinan CV dan dokumen juga tersimpan di folder khusus di Google Drive admin.</p>
+   <div class="panel"><h3>CV Kandidat</h3><p class="note" style="margin-top:0">Buat link form untuk kandidat. Kandidat mengisi data diri, pendidikan, pengalaman kerja, lalu upload paspor, work reference, sertifikat (dan foto makanan untuk kitchen). CV jadi otomatis dalam format Elite, bahasa Inggris, bisa diunduh Word atau PDF. Link mengikuti bidang recruiter yang membuatnya, Hospitality atau Manufacture. Semua recruiter bisa melihat kandidat semua bidang. Buka lagi dan Hapus hanya untuk kandidat milik sendiri (admin bisa semua). Salinan CV dan dokumen juga tersimpan di folder khusus di Google Drive admin.</p>
     <form class="lform" id="ckForm"><label>Nama kandidat<input id="ckName" maxlength="120" required autocomplete="off" placeholder="Contoh: Siti Aminah"></label><label>Posisi (opsional)<input id="ckPos" maxlength="120" autocomplete="off" placeholder="Contoh: Line Cook"></label><label>Departemen (opsional)<select id="ckDept"><option value="">Biar kandidat yang pilih</option><option value="kitchen">Kitchen</option><option value="service">F&amp;B Service</option><option value="housekeeping">Housekeeping</option><option value="front_office">Front Office</option><option value="spa">Spa &amp; Wellness</option><option value="other">Lainnya</option></select></label><label id="ckFieldW" hidden>Bidang<select id="ckField"><option value="">Biar kandidat yang pilih</option><option value="hospitality">Hospitality</option><option value="manufacture">Manufacture</option></select></label><p class="note" id="ckFieldNote" hidden style="margin:0"></p><button class="btn" type="submit">Buat link CV</button><p class="lmsg" id="ckMsg" role="status"></p></form></div>
    <div class="panel" style="margin-top:18px"><h3>CV kandidat</h3>
     <div class="seg cktabs" id="ckTabs" role="tablist" aria-label="Bidang" data-nt></div>
-    <div class="cktool"><input type="search" id="ckQ" placeholder="Cari nama kandidat" aria-label="Cari nama kandidat" autocomplete="off"><div class="vchips ckpos" id="ckPosF" role="group" aria-label="Posisi" data-nt></div></div>
+    <div class="seg ckst" id="ckSt" role="tablist" aria-label="Status" data-nt></div>
+    <div class="cktool"><input type="search" id="ckQ" placeholder="Cari nama kandidat" aria-label="Cari nama kandidat" autocomplete="off"><select id="ckPosF" aria-label="Posisi" data-nt></select><select id="ckRecF" aria-label="Recruiter" data-nt></select></div>
     <div id="ckList" data-nt></div></div>
    <div class="panel" id="ckApi" style="margin-top:18px" hidden><h3>API &amp; webhook (JSON)</h3><p class="note" style="margin-top:0">Khusus admin. Kirim data CV kandidat dalam format JSON ke sistem lain. Isinya termasuk email dan nomor HP kandidat, jadi pakai hanya untuk sistem milik Elite.</p>
     <div class="lform"><label>Alamat webhook (https). Tiap CV yang dikirim kandidat langsung dikirim ke sini.<input id="ckHook" type="url" maxlength="500" autocomplete="off" placeholder="https://sistem-anda.com/webhook/cv"></label>
@@ -2090,7 +2096,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
 <div class="callov" id="callOv" role="dialog" aria-modal="true" aria-label="Panggilan" hidden data-nt></div>
-<script src="app.js?v=202612161600"></script>
+<script src="app.js?v=202612161700"></script>
 <script src="landing.js?v=202612121630"></script>
 <script src="landing3d.js?v=202612140300"></script><script src="landingfx.js?v=202612140300"></script>
 
