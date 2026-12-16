@@ -4285,6 +4285,7 @@ const scrLink=code=>location.origin+'/s/'+code;let SCR_ROWS=new Map();
 function scrInvite(r){const tz={timeZone:'Asia/Jakarta'};let when='';
  if(r.scheduled_at){const d=new Date(r.scheduled_at);when=`Jam: ${d.toLocaleTimeString('id-ID',{...tz,hour:'2-digit',minute:'2-digit',hour12:false}).replace(':','.')} WIB\nTanggal: ${d.toLocaleDateString('id-ID',{...tz,weekday:'long',day:'numeric',month:'long',year:'numeric'})}\n`}
  return `Halo ${String(r.candidate||'').trim()},\n\nBerikut undangan screening interview Anda bersama Elite Space.\n\n${when}Link: ${scrLink(r.code)}\n\nMohon buka link 5 menit sebelumnya, di tempat yang tenang dengan kamera dan mikrofon aktif.\n\nTerima kasih, sampai jumpa!\n${myName()} – Elite Space`}
+const scrLocalVal=d=>{if(!d)return '';const t=new Date(d);return new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,16)};
 /* Pop-up kecil untuk halaman Screening */
 function scrPop(title,body,btns){scrPopClose();const w=document.createElement('div');w.className='scrpop';w.id='scrPop';
  w.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h3>${title}</h3><div class="pb">${body}</div><div class="pa">${btns.map((b,i)=>`<button type="button" class="btn${b.ghost?' ghost':''} sm" data-pi="${i}">${b.t}</button>`).join('')}</div></div>`;
