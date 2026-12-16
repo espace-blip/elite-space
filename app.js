@@ -4216,7 +4216,7 @@ async function ckView(id){const s=CK.rows.find(x=>x.id===id);const d=$('ckDlg');
 $('ckDlg').addEventListener('click',e=>{if(e.target.closest('[data-ckx]')){ckDlgClose();return}const dl=e.target.closest('[data-ckdl]');if(dl&&CK.url){ckSave(CK.url,dl.dataset.ckdl);return}const b=e.target.closest('[data-ck]');if(b)ckAct(b)});
 async function ckAct(b){const a=b.dataset.ck,id=b.dataset.id;
  if(a==='view'){ckView(id);return}
- if(a==='copy'){try{await navigator.clipboard.writeText(ckLink(b.dataset.t));toast(cT('Link disalin','Link copied'))}catch(x){toast(ckLink(b.dataset.t))}return}
+ if(a==='copy'){const r=CK.rows.find(x=>(x.code||x.token)===b.dataset.t)||{};const nm=String(r.candidate||'').trim().split(/\s+/)[0]||'';const msg=`Hello${nm?' '+nm.charAt(0).toUpperCase()+nm.slice(1).toLowerCase():''},\n\nHere is your CV form link with Elite International Recruitment.\n\nLink: ${ckLink(b.dataset.t)}\n\nPlease fill it in completely, including your passport and photos.\n\nThank you!\n${myName()} – Elite International Recruitment`;try{await navigator.clipboard.writeText(msg);toast(cT('Pesan tersalin','Message copied'))}catch(x){toast(ckLink(b.dataset.t))}return}
  if(a==='reopen'){if(!confirm(cT('Buka lagi form ini supaya kandidat bisa mengubah datanya? Data kandidat tetap tersimpan. Selama dibuka, CV tidak bisa diunduh sampai kandidat mengirim ulang.','Reopen this form so the candidate can change it? Their data is kept. While it is open, the CV cannot be downloaded until they send it again.')))return;
   const {error}=await sb.from('cv_requests').update({status:'open',expires_at:new Date(Date.now()+14*864e5).toISOString(),updated_at:new Date().toISOString()}).eq('id',id);if(error)toast(cT('Gagal membuka lagi','Could not reopen'));ckLoad();return}
  if(a==='extend'){const {error}=await sb.from('cv_requests').update({expires_at:new Date(Date.now()+14*864e5).toISOString(),updated_at:new Date().toISOString()}).eq('id',id);if(error)toast(cT('Gagal memperpanjang','Could not extend'));ckLoad();return}
@@ -4283,8 +4283,8 @@ $('ckApi')&&$('ckApi').addEventListener('click',async e=>{const cp=e.target.clos
 const scrLink=code=>location.origin+'/s/'+code;let SCR_ROWS=new Map();
 /* Pesan undangan siap kirim ke kandidat (selalu bahasa Indonesia, jam WIB) */
 function scrInvite(r){const tz={timeZone:'Asia/Jakarta'};let when='';
- if(r.scheduled_at){const d=new Date(r.scheduled_at);when=`Jam: ${d.toLocaleTimeString('id-ID',{...tz,hour:'2-digit',minute:'2-digit',hour12:false}).replace(':','.')} WIB\nTanggal: ${d.toLocaleDateString('id-ID',{...tz,weekday:'long',day:'numeric',month:'long',year:'numeric'})}\n`}
- return `Halo ${String(r.candidate||'').trim()},\n\nBerikut undangan screening interview Anda bersama Elite Space.\n\n${when}Link: ${scrLink(r.code)}\n\nMohon buka link 5 menit sebelumnya, di tempat yang tenang dengan kamera dan mikrofon aktif.\n\nTerima kasih, sampai jumpa!\n${myName()} – Elite Space`}
+ if(r.scheduled_at){const d=new Date(r.scheduled_at);when=`Time: ${d.toLocaleTimeString('en-GB',{...tz,hour:'2-digit',minute:'2-digit',hour12:false})} WIB (Jakarta time)\nDate: ${d.toLocaleDateString('en-GB',{...tz,weekday:'long',day:'numeric',month:'long',year:'numeric'})}\n`}
+ return `Hello ${String(r.candidate||'').trim()},\n\nHere is your screening interview invitation with Elite International Recruitment.\n\n${when}Link: ${scrLink(r.code)}\n\nPlease open the link 5 minutes early, in a quiet place with your camera and microphone on.\n\nThank you, see you soon!\n${myName()} – Elite International Recruitment`}
 const scrLocalVal=d=>{if(!d)return '';const t=new Date(d);return new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,16)};
 /* Pop-up kecil untuk halaman Screening */
 function scrPop(title,body,btns){scrPopClose();const w=document.createElement('div');w.className='scrpop';w.id='scrPop';
