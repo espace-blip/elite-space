@@ -1,6 +1,6 @@
 // Form CV kandidat (elitespace.id/cv#<code>): the candidate fills it, the CV is made in Elite's template on the recruiter's side.
 // Everything goes through the edge function "cv" with the secret token; uploads use one-time signed upload links.
-import { buildView, cleanData, missingFields, ageOn, needsFoodPhotos, isKitchen } from './cvformat.js?v=202612151730';
+import { buildView, cleanData, missingFields, ageOn, needsFoodPhotos, isKitchen } from './cvformat.js?v=202612161245';
 
 const $ = (i) => document.getElementById(i);
 const CFG = window.PLANNER_CONFIG || {};
@@ -264,15 +264,46 @@ async function formalPhoto(img) {
   }
   return out;
 }
+/* passport: find the machine-readable lines (MRZ, the "<<<" rows) and turn them to the bottom, so the page stands upright */
+function turn(c, q) {   // q quarter turns clockwise
+  q = ((q % 4) + 4) % 4; if (!q) return c;
+  const o = document.createElement('canvas'); o.width = q % 2 ? c.height : c.width; o.height = q % 2 ? c.width : c.height;
+  const g = o.getContext('2d'); g.translate(o.width / 2, o.height / 2); g.rotate(q * Math.PI / 2); g.drawImage(c, -c.width / 2, -c.height / 2);
+  return o;
+}
+function mrzTurns(c) {   // quarter turns that bring the MRZ to the bottom; 0 when unsure
+  const r = 320 / Math.max(c.width, c.height), W = Math.max(1, Math.round(c.width * r)), H = Math.max(1, Math.round(c.height * r));
+  const s = document.createElement('canvas'); s.width = W; s.height = H; const g = s.getContext('2d'); g.drawImage(c, 0, 0, W, H);
+  const d = g.getImageData(0, 0, W, H).data, dark = (x, y) => { const i = (y * W + x) * 4; return d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114 < 110; };
+  const band = (x0, x1, y0, y1, along) => { let n = 0, m = 0;
+    if (along === 'x') for (let y = y0; y < y1; y++) { let p = null; for (let x = x0; x < x1; x++) { const v = dark(x, y); if (p !== null && v !== p) n++; p = v; } m += x1 - x0; }
+    else for (let x = x0; x < x1; x++) { let p = null; for (let y = y0; y < y1; y++) { const v = dark(x, y); if (p !== null && v !== p) n++; p = v; } m += y1 - y0; }
+    return m ? n / m : 0; };
+  const t = 0.14, sc = { 0: band(0, W, Math.floor(H * (1 - t)), H, 'x'), 2: band(0, W, 0, Math.ceil(H * t), 'x'), 1: band(Math.floor(W * (1 - t)), W, 0, H, 'y'), 3: band(0, Math.ceil(W * t), 0, H, 'y') };
+  const best = Object.entries(sc).sort((a, b) => b[1] - a[1]);
+  return best[0][1] >= 0.02 && best[0][1] >= best[1][1] * 1.6 ? +best[0][0] : 0;
+}
+function reviewPassport(c) {   // the candidate checks (and turns) each passport picture before it goes up
+  return new Promise((res) => {
+    let cur = c; const show = () => { $('pp-img').src = cur.toDataURL('image/jpeg', 0.7); };
+    show(); $('pp-rev').hidden = false;
+    $('pp-rot').onclick = () => { cur = turn(cur, 1); show(); };
+    $('pp-cancel').onclick = () => { $('pp-rev').hidden = true; res(null); };
+    $('pp-use').onclick = () => { $('pp-rev').hidden = true; res(cur); };
+  });
+}
 async function prepare(kind, file) {   // → [{blob, landscape}]
   if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
     if (kind === 'food' || kind === 'photo') throw new Error('Untuk foto, pilih file gambar (JPG/PNG), bukan PDF.');
-    return Promise.all((await pdfPages(file)).map(async (c) => ({ blob: await toJpeg(c, 0.85) })));
+    const pages = await pdfPages(file);
+    if (kind === 'passport') { const out = []; for (const c of pages) { const u = await reviewPassport(turn(c, mrzTurns(c))); if (u) out.push({ blob: await toJpeg(u, 0.85) }); } return out; }
+    return Promise.all(pages.map(async (c) => ({ blob: await toJpeg(c, 0.85) })));
   }
   const img = await loadImage(file);
   const landscape = (img.naturalWidth || img.width) > (img.naturalHeight || img.height) * 1.05;
   if (kind === 'food') return [{ blob: await toJpeg(drawCover(img, FOOD_W, FOOD_H), 0.88), landscape }];
   if (kind === 'photo') return [{ blob: await toJpeg(await formalPhoto(img), 0.9) }];
+  if (kind === 'passport') { const c = drawFit(img, 2000), u = await reviewPassport(turn(c, mrzTurns(c))); return u ? [{ blob: await toJpeg(u, 0.85) }] : []; }
   return [{ blob: await toJpeg(drawFit(img, 2000), 0.85) }];
 }
 
@@ -374,6 +405,10 @@ async function init() {
   F.addEventListener('change', changed);
   $('add-edu').onclick = () => { addItem('edu'); changed(); };
   $('add-work').onclick = () => { addItem('work'); changed(); };
+  const ppIn = document.querySelector('input[data-up=passport]'); let ppOk = false;   // the passport rules come first, then the file picker
+  ppIn.addEventListener('click', (e) => { if (ppOk) { ppOk = false; return; } e.preventDefault(); $('pp-info').hidden = false; });
+  $('pp-no').onclick = () => { $('pp-info').hidden = true; };
+  $('pp-go').onclick = () => { $('pp-info').hidden = true; ppOk = true; ppIn.click(); };
   document.querySelectorAll('input[data-up]').forEach((inp) => inp.addEventListener('change', (ev) => {
     ev.stopPropagation();
     const list = [...inp.files]; inp.value = '';

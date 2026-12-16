@@ -38,6 +38,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
 .send{height:48px;padding:0 26px;border:0;border-radius:999px;background:linear-gradient(135deg,#D58683,#B5524F);color:#fff;font:800 15.5px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}.send:disabled{opacity:.55;cursor:default}
 .miss{background:#FFF5F4;border:1px solid #F2C9C5;color:#8A2A22;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:0 0 14px}.miss ul{margin:4px 0 0 18px;padding:0}
 .done{text-align:center;padding:40px 18px}.done h1{font-size:22px;margin:8px 0}.done p{color:#7A6466}
+.dlg{position:fixed;inset:0;background:rgba(30,15,16,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.dlg>div{background:#fff;border-radius:16px;max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:18px}.dlg h2{font-size:17px;margin:0 0 8px}.dlg ul{margin:6px 0 10px 18px;padding:0;font-size:13.5px}.dlg img{display:block;width:100%;border-radius:10px;border:1px solid #EADBDA;margin:6px 0}.dlg .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.dlg button{height:40px;padding:0 16px;border-radius:999px;border:1px solid #D9C6C5;background:#fff;font:700 14px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}.dlg button.go{background:#2B1B1C;color:#fff;border-color:#2B1B1C}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="top"></div>
@@ -93,7 +94,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
 
   <section class="card">
    <h2><i>5</i>Dokumen</h2><p class="hint">Foto atau scan yang jelas, satu halaman per file. Bisa foto (JPG/PNG) atau PDF.</p>
-   <div class="up"><h3>Paspor <span id="pp-req" style="color:#C0392B">*</span></h3><p class="hint">Halaman data diri paspor.</p><div class="thumbs" data-kind="passport"></div><label class="pick"><input type="file" accept="image/*,application/pdf" multiple data-up="passport">+ Upload paspor</label></div>
+   <div class="up"><h3>Paspor <span id="pp-req" style="color:#C0392B">*</span></h3><p class="hint">Cukup <b>halaman data diri</b> paspor (yang ada foto kamu), foto tegak dan tidak miring. Cover dan halaman lain tidak usah.</p><div class="thumbs" data-kind="passport"></div><label class="pick"><input type="file" accept="image/*,application/pdf" multiple data-up="passport">+ Upload paspor</label></div>
    <div class="up"><h3>Work reference / surat pengalaman kerja</h3><div class="thumbs" data-kind="reference"></div><label class="pick"><input type="file" accept="image/*,application/pdf" multiple data-up="reference">+ Upload work reference</label></div>
    <div class="up"><h3>Sertifikat lainnya</h3><div class="thumbs" data-kind="certificate"></div><label class="pick"><input type="file" accept="image/*,application/pdf" multiple data-up="certificate">+ Upload sertifikat</label></div>
   </section>
@@ -111,6 +112,18 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
   </section>
  </form>
 </main>
+<div class="dlg" id="pp-info" hidden><div>
+ <h2>Sebelum upload paspor</h2>
+ <ul><li>Yang dibutuhkan <b>hanya halaman data diri</b> (halaman yang ada foto kamu).</li><li><b>Cover paspor dan halaman lain tidak usah</b> diupload.</li><li>Foto harus <b>tegak, tidak miring</b>, terang, dan semua tulisan terbaca jelas.</li></ul>
+ <p class="hint" style="margin:0">Contoh yang benar:</p><img src="contoh-paspor.jpg?v=1" alt="Contoh foto halaman data diri paspor">
+ <div class="row"><button type="button" id="pp-no">Batal</button><button type="button" class="go" id="pp-go">Saya mengerti, pilih foto</button></div>
+</div></div>
+<div class="dlg" id="pp-rev" hidden><div>
+ <h2>Cek foto paspor</h2><p class="hint" style="margin:0">Pastikan tulisannya tegak (tidak miring atau terbalik). Kalau belum, tekan Putar.</p>
+ <img id="pp-img" alt="Foto paspor">
+ <div class="row"><button type="button" id="pp-rot">&#8635; Putar</button><button type="button" id="pp-cancel">Batal</button><button type="button" class="go" id="pp-use">Pakai foto ini</button></div>
+</div></div>
+
 <div class="foot" id="foot" hidden><div><span id="saved">Tersimpan otomatis</span><button class="send" id="send" type="button">Kirim CV</button></div></div>
 
 <template id="t-edu"><div class="item"><p class="no"></p><button type="button" class="del">Hapus</button><div class="grid">
@@ -139,4 +152,4 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}input:focus,select:fo
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-<script type="module" src="cv.js?v=202612151730"></script></body></html>
+<script type="module" src="cv.js?v=202612161245"></script></body></html>
