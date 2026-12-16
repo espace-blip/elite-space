@@ -79,3 +79,7 @@ html.es-navhide .bfab{transform:translateY(calc(100% + 96px))!important}
 .es-rn>i{display:flex;flex-direction:column;font-style:normal}
 .es-rn>i>span{height:1.2em;line-height:1.2em}
 }
+
+/* menu samping: latar tidak memudar (tanpa bayangan kotak saat pindah menu), hanya pil yang bergerak */
+.side button,.side .ngh{transition:color .15s,transform .28s var(--spring,cubic-bezier(.34,1.56,.64,1))!important}
+.side .es-pill{transition:none}
