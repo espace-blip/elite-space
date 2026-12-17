@@ -258,7 +258,7 @@ const norm=d=>{const ig=d.integ&&typeof d.integ==='object'?d.integ:{};const o={o
   return {id:String(r.id).slice(0,80),pf:r.pf==='tt'||r.pf==='st'?r.pf:'ig',brand:String(r.brand||'').slice(0,40),handle:String(r.handle||'').replace(/^@/,'').slice(0,60),start:r.start,end:r.end,lang:r.lang==='id'?'id':'en',m,auto:a,shots:(Array.isArray(r.shots)?r.shots:[]).filter(x=>x&&x.id&&!/^local-/.test(x.id)).slice(0,12).map(x=>({id:String(x.id).slice(0,120),slot:['followers','views','type','profile','content','engage','other'].includes(x.slot)?x.slot:'other',name:String(x.name||'').slice(0,200)})),by:String(r.by||'').slice(0,80),at:String(r.at||'').slice(0,40)}});
  const K=d.kit&&typeof d.kit==='object'?d.kit:{};o.kit={color:/^#[0-9a-f]{6}$/i.test(K.color)?K.color:'#b3231f',logo:/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(K.logo||'')&&K.logo.length<250000?K.logo:''};
  const AS=(v,n)=>String(v==null?'':v).slice(0,n);const ANUM=v=>v!==''&&v!=null&&isFinite(+v)&&+v>=0?+v:undefined;const APATH=/^[0-9a-f-]{36}\/[A-Za-z0-9_\-\/.]{1,120}$/;
- o.adr=(Array.isArray(d.adr)?d.adr:[]).filter(r=>r&&typeof r==='object'&&r.id).slice(0,2000).map(r=>({id:AS(r.id,80),acc:AS(r.acc,60).replace(/^@/,''),pf:['meta','tiktok','google','other'].includes(r.pf)?r.pf:'meta',purpose:r.purpose==='bill'?'bill':'topup',no:AS(r.no,40),date:/^\d{4}-\d\d-\d\d$/.test(r.date)?r.date:'',time:/^\d\d:\d\d$/.test(r.time)?r.time:'',amount:ANUM(r.amount),cur:r.cur==='USD'?'USD':'IDR',
+ o.adr=(Array.isArray(d.adr)?d.adr:[]).filter(r=>r&&typeof r==='object'&&r.id).slice(0,2000).map(r=>({id:AS(r.id,80),acc:AS(r.acc,60).replace(/^@/,''),pf:['meta','tiktok','google','promote','other'].includes(r.pf)?r.pf:'meta',purpose:r.purpose==='bill'?'bill':'topup',no:AS(r.no,40),date:/^\d{4}-\d\d-\d\d$/.test(r.date)?r.date:'',time:/^\d\d:\d\d$/.test(r.time)?r.time:'',amount:ANUM(r.amount),cur:r.cur==='USD'?'USD':'IDR',
   name:AS(r.name,80),bank:AS(r.bank,60),rek:AS(r.rek,40),ref:AS(r.ref,60),note:AS(r.note,300),proof:APATH.test(r.proof||'')?r.proof:'',lang:r.lang==='en'?'en':'id',by:AS(r.by,80),at:AS(r.at,40),auto:r.auto&&typeof r.auto==='object'?Object.fromEntries(Object.keys(r.auto).filter(k=>/^[a-z]{2,8}$/.test(k)).map(k=>[k,1])):{}}));
  const ADK=['spend','results','cpr','reach','impr','clicks','ctr','cpc','cpm','freq','vviews','lpv','clicksAll'];
  o.adrep=(Array.isArray(d.adrep)?d.adrep:[]).filter(r=>r&&typeof r==='object'&&r.id&&/^\d{4}-\d\d-\d\d$/.test(r.start)&&/^\d{4}-\d\d-\d\d$/.test(r.end)).slice(0,1000).map(r=>{const m={},a={};ADK.forEach(k=>{const v=ANUM(r.m&&r.m[k]);if(v!==undefined)m[k]=v;if(r.auto&&r.auto[k])a[k]=1});
@@ -268,7 +268,7 @@ const norm=d=>{const ig=d.integ&&typeof d.integ==='object'?d.integ:{};const o={o
   posts:(Array.isArray(r.posts)?r.posts:[]).filter(q=>q&&typeof q==='object').slice(0,20).map(q=>{const m={},a={};PPK.forEach(k=>{const v=ANUM(q.m&&q.m[k]);if(v!==undefined)m[k]=v;if(q.auto&&q.auto[k])a[k]=1});
    return {id:AS(q.id||uid('pq'),80),type:['feed','reels','carousel','story'].includes(q.type)?q.type:'feed',date:/^\d{4}-\d\d-\d\d$/.test(q.date)?q.date:'',link:/^https?:\/\/\S{3,300}$/.test(q.link||'')?q.link:'',m,auto:a,shots:(Array.isArray(q.shots)?q.shots:[]).filter(x=>APATH.test(x)).slice(0,6)}})}))}
  o.adacc=(()=>{const seen=new Set();return (Array.isArray(d.adacc)?d.adacc:[]).map(a=>AS(a,60).trim().replace(/^@/,'')).filter(a=>{const k=a.toLowerCase();if(!a||seen.has(k))return false;seen.add(k);return true}).slice(0,300)})();
- o.adpay=(Array.isArray(d.adpay)?d.adpay:[]).filter(x=>x&&typeof x==='object'&&x.id&&(x.name||x.rek)).slice(0,300).map(x=>({id:AS(x.id,80),name:AS(x.name,80),bank:AS(x.bank,60),rek:AS(x.rek,40),acc:AS(x.acc,60).replace(/^@/,''),pf:['meta','tiktok','google','other'].includes(x.pf)?x.pf:'',used:AS(x.used,40)}));
+ o.adpay=(Array.isArray(d.adpay)?d.adpay:[]).filter(x=>x&&typeof x==='object'&&x.id&&(x.name||x.rek)).slice(0,300).map(x=>({id:AS(x.id,80),name:AS(x.name,80),bank:AS(x.bank,60),rek:AS(x.rek,40),acc:AS(x.acc,60).replace(/^@/,''),pf:['meta','tiktok','google','promote','other'].includes(x.pf)?x.pf:'',used:AS(x.used,40)}));
  {const K=d.adkit&&typeof d.adkit==='object'?d.adkit:{};o.adkit={color:/^#[0-9a-f]{6}$/i.test(K.color)?K.color:'#B31F24',logo:/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(K.logo||'')&&K.logo.length<250000?K.logo:'',company:AS(K.company,80),addr:AS(K.addr,160),sign:AS(K.sign,60)}}
  o.moments=(Array.isArray(d.moments)?d.moments:[]).filter(m=>m&&m.id&&/^\d{4}-\d\d-\d\d$/.test(m.date)).map(m=>({id:String(m.id).slice(0,80),date:m.date,name:String(m.name||'Momen').slice(0,80),note:String(m.note||'').slice(0,300),by:String(m.by||'').slice(0,80)}));
  return o};
@@ -1807,7 +1807,7 @@ async function inlineImgs(root){await Promise.all([...root.querySelectorAll('img
 async function pageToJpeg(html,css,scale,W=1123,H=794){const tmp=document.createElement('div');tmp.innerHTML=html;await inlineImgs(tmp);
  const pg=tmp.firstElementChild;if(pg){pg.style.transform='none';pg.style.position='static'}
  const xhtml=new XMLSerializer().serializeToString(tmp);
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px;height:${H}px;background:#fff"><style>${css.replace(/<\/style/gi,'')}</style>${xhtml}</div></foreignObject></svg>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px;height:${H}px;background:#fff"><style><![CDATA[${css.replace(/<\/style/gi,'').replace(/\]\]>/g,'')}]]></style>${xhtml}</div></foreignObject></svg>`;
  const img=new Image();img.decoding='sync';const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
  await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej({error:'render'});img.src=url});
  const cv=document.createElement('canvas');cv.width=W*scale;cv.height=H*scale;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
@@ -2650,7 +2650,7 @@ function chatEnter(){if(lastRV!=='chat'&&innerWidth<=900)$('chatP').classList.re
 /* ---------- Advertising: receipt iklan & Report Ads ---------- */
 VIEWS.push('adreceipt','adreport');
 /* Membaca teks OCR bukti transfer bank / e-wallet Indonesia */
-const TX_BANKS=[[/bank central asia|\bbca\b/,'BCA'],[/syariah indonesia|\bbsi\b/,'BSI'],[/mandiri/,'Bank Mandiri'],[/bank negara indonesia|\bbni\b/,'BNI'],[/bank rakyat indonesia|\bbri\b|brimo/,'BRI'],
+const TX_BANKS=[[/bank central asia|\bbca\b/,'BCA'],[/syariah indonesia|\bbsi\b/,'BSI'],[/mandir[il1]?\b|mandiri/,'Bank Mandiri'],[/bank negara indonesia|\bbni\b/,'BNI'],[/bank rakyat indonesia|\bbri\b|brimo/,'BRI'],
  [/cimb/,'CIMB Niaga'],[/permata/,'Bank Permata'],[/danamon/,'Bank Danamon'],[/tabungan negara|\bbtn\b/,'BTN'],[/\bjago\b/,'Bank Jago'],[/sea ?bank/,'SeaBank'],[/jenius|btpn/,'Jenius / BTPN'],
  [/\bocbc\b/,'OCBC'],[/maybank/,'Maybank'],[/panin/,'Panin Bank'],[/bank mega\b/,'Bank Mega'],[/\bdbs\b/,'DBS'],[/\buob\b/,'UOB'],[/\bhsbc\b/,'HSBC'],[/citi ?bank/,'Citibank'],[/\bbjb\b/,'Bank BJB'],
  [/bank dki/,'Bank DKI'],[/\bblu\b/,'blu by BCA Digital'],[/allo ?bank/,'Allo Bank'],[/bank neo|neo ?commerce/,'Bank Neo Commerce'],[/muamalat/,'Bank Muamalat'],[/sinarmas/,'Bank Sinarmas'],[/bukopin/,'KB Bukopin'],
@@ -2673,8 +2673,11 @@ function txDate(line){const l=line.toLowerCase();let m,y,mo,d;
 function txTime(s){const m=String(s).match(/(?:^|[^\d.,:])([01]?\d|2[0-3])[:.]([0-5]\d)(?:[:.]([0-5]\d))?\s*(am|pm)?(?![\d.,])/i);if(!m)return null;let h=+m[1];const ap=(m[4]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;return `${txP2(h)}:${m[2]}`}
 const TX_RCPT=/^(nama penerima|nama tujuan|rekening tujuan|ke rekening|penerima|tujuan|kepada|ke|to|recipient|beneficiary(?: name)?|destination)\b\s*[:\-–]?\s*/i;
 const TX_SEND=/^(sumber dana|rekening sumber|dari rekening|dari|pengirim|from|sender|source of fund|source)\b/i;
-const TX_STOP=/^(sumber|dari|pengirim|from|sender|nominal|jumlah|amount|biaya|fee|admin|total|berita|catatan|keterangan|pesan|note|remark|no\.?\s*ref|nomor ref|ref|reference|id transaksi|transaction|no\.?\s*transaksi|waktu|tanggal|date|time|jenis|metode|status|kode)\b/i;
-function txParse(text){const L=String(text||'').replace(/[“”«»•|]/g,' ').split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);const R={};
+const TX_STOP=/^(beneficiary bank|charge|corporate name|transaction type|sumber|dari|pengirim|from|sender|nominal|jumlah|amount|biaya|fee|admin|total|berita|catatan|keterangan|pesan|note|remark|no\.?\s*ref|nomor ref|ref|reference|id transaksi|transaction|no\.?\s*transaksi|waktu|tanggal|date|time|jenis|metode|status|kode)\b/i;
+/* salah baca OCR yang sering muncul: titik dua terbaca ©/®/¢/;, huruf l terbaca 1/I di label */
+const txClean=l=>l.replace(/\s+/g,' ').trim().replace(/^([A-Za-z][A-Za-z ./]{1,40}?)\s*(?:[©®¢§;]|:\s*[©®¢§])\s*/,'$1 : ').replace(/\s[©®¢§]\s/g,' : ').replace(/\bdeta[il1I|][l1I|]\b/gi,'Detail').replace(/\bmandir\b/gi,'Mandiri').replace(/\bbenef[il1]ciary\b/gi,'Beneficiary');
+function txParse(text){const L=String(text||'').replace(/[“”«»•|]/g,' ').split(/\r?\n/).map(txClean).filter(Boolean);const R={};
+ if(/paid\s*promo/i.test(L.join(' ')))R.pf='promote';
  // nominal
  const money=[];L.forEach((l,i)=>{const re=/(rp\.?|idr|usd|us\$|\$)\s*([\d][\d.,\s]*\d|\d)/ig;let m;while((m=re.exec(l))){const v=txMoney(m[2]);if(v)money.push({i,v,cur:/usd|\$/i.test(m[1])?'USD':'IDR',l:l.toLowerCase()})}});
  const lab=money.find(x=>/nominal|jumlah|amount|transfer/.test(x.l)&&!/biaya|admin|fee|charge/.test(x.l));
@@ -2737,7 +2740,7 @@ function adParse(text){const L=String(text||'').split(/\r?\n/).map(l=>l.replace(
 const adkit=()=>{if(!S.adkit||typeof S.adkit!=='object')S.adkit={color:'#B31F24',logo:'',company:'',addr:'',sign:''};return S.adkit};
 const adLogo=()=>adkit().logo||kit().logo||'';const adCol=()=>adkit().color||'#B31F24';
 const adrs=()=>Array.isArray(S.adr)?S.adr:(S.adr=[]);const adreps=()=>Array.isArray(S.adrep)?S.adrep:(S.adrep=[]);
-const ADPF={meta:['Meta Ads','Meta Ads'],tiktok:['TikTok Ads','TikTok Ads'],google:['Google Ads','Google Ads'],other:['Lainnya','Other']};
+const ADPF={meta:['Meta Ads','Meta Ads'],tiktok:['TikTok Ads','TikTok Ads'],google:['Google Ads','Google Ads'],promote:['Paid Promote','Paid Promote'],other:['Lainnya','Other']};
 const adPfName=(k,lang)=>(ADPF[k]||ADPF.other)[lang==='en'?1:0];
 const AD_DAYS={id:['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']};
 const AD_MON={id:['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
@@ -2786,9 +2789,10 @@ $('adColor').addEventListener('input',e=>{adkit().color=e.target.value;rcPreview
 let RC=null,rcDirty=false,rcBusy=false;
 function rcNextNo(date){const d=adD(date)||new Date();const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0');const pre=`RCPT/${y}/${m}/`;let n=0;adrs().forEach(r=>{if(String(r.no).startsWith(pre)){const k=parseInt(String(r.no).slice(pre.length),10);if(k>n)n=k}});return pre+String(n+1).padStart(3,'0')}
 function rcNew(){const last=[...adrs()].sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0];const d=iso(today);
- return {id:uid('rc'),acc:last?last.acc:'',pf:last?last.pf:'meta',purpose:last?last.purpose:'topup',no:rcNextNo(d),date:d,time:'',amount:undefined,cur:last?last.cur:'IDR',name:last?last.name:'',bank:last?last.bank:'',rek:last?last.rek:'',ref:'',note:'',proof:'',lang:last?last.lang:(LANG==='en'?'en':'id'),by:last&&last.by?last.by:myName(),at:new Date().toISOString(),auto:{},_new:true}}
+ return {id:uid('rc'),acc:last?last.acc:'',pf:last?last.pf:'meta',purpose:last?last.purpose:'topup',no:rcNextNo(d),date:d,time:'',amount:undefined,cur:last?last.cur:'IDR',name:'',bank:'',rek:'',ref:'',note:'',proof:'',lang:last?last.lang:(LANG==='en'?'en':'id'),by:last&&last.by?last.by:myName(),at:new Date().toISOString(),auto:{},_new:true}}
 function rcFileName(r){return `@${r.acc||'akun'} - ${adLong(r.date,r.lang)||adLong(iso(today),r.lang)}`}
-function rcHTML(r){const en=r.lang==='en',col=adCol(),k=adkit(),logo=adLogo();const src=r._img||(r.proof?ADURL[r.proof]:'');
+const RC_CO='PT. Tenriawaru Elit Internasional',RC_LOGO='elite-logo-kop.png';
+function rcHTML(r){const en=r.lang==='en',col=adCol(),k0=adkit(),own=!!(k0.company||k0.logo),k={...k0,company:k0.company||(own?'':RC_CO)},logo=adLogo()||(own?'':RC_LOGO);const src=r._img||(r.proof?ADURL[r.proof]:'');
  const row=(l,v)=>v?`<div class="rc-row"><span>${l}</span><b>${esc(v)}</b></div>`:'';const tm=r.time?(en?r.time:r.time.replace(':','.')):'';
  const when=r.date?(en?`Transferred on <b>${esc(adLong(r.date,'en'))}</b>${tm?` at <b>${esc(tm)} WIB</b>`:''}`:`Ditransfer pada <b>${esc(adLong(r.date,'id'))}</b>${tm?` pukul <b>${esc(tm)} WIB</b>`:''}`):(en?'Transfer date not filled in yet':'Tanggal transfer belum diisi');
  const purp=r.purpose==='bill'?(en?'Ad bill payment':'Pembayaran tagihan iklan'):(en?'Ad balance top-up':'Isi saldo iklan');
@@ -2845,13 +2849,23 @@ $('rcForm').addEventListener('input',e=>{const t=e.target;if(!RC||t.id==='rcAcc'
  if(t.id==='rcPf')r._pfTouched=1;if(t.id==='rcName'||t.id==='rcRek'||t.id==='rcBank')setTimeout(rcPayUI,0);
  if(t.id==='rcDate'&&r._new&&/^RCPT\//.test(r.no)){r.no=rcNextNo(r.date);$('rcNo').value=r.no}
  const k=Object.keys(RCF).find(x=>RCF[x]===t.id);if(k&&r.auto){delete r.auto[k];const l=t.closest('label');if(l)l.classList.remove('auto')}rcSetDirty()});
+const rcNameKey=s=>String(s||'').toUpperCase().replace(/[^A-Z]/g,'');
+function rcLev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+/* OCR sering salah 1-2 huruf pada nama akun (careerbali -> careerball): cocokkan ke akun loker yang ada */
+function rcAccFix(note){const A=adAccAll();let acc='';const out=String(note).replace(/@?[a-z0-9_]+(?:[._][a-z0-9_]+)+/gi,w=>{const raw=w.replace(/^@/,'').toLowerCase();let best='',bd=9;A.forEach(a=>{const k=accKey(a);const d=k===raw?0:rcLev(raw,k);if(d<bd){bd=d;best=a}});if(best&&bd<=Math.min(2,Math.floor(raw.length/5))){acc=acc||best;return (w[0]==='@'?'@':'')+best}return w});return {note:out,acc}}
 async function rcIngest(file){if(!file)return;const en=LANG==='en';if(!RC){if(!planGate(2,'Receipt iklan'))return;RC=rcNew();rcDirty=false;renderRC()}const r=RC;
  let blob;try{blob=await adCompress(file,1600,.85)}catch(e){toast(en?'Could not read that image':'Gambar tidak bisa dibaca');return}
  if(r._img&&/^blob:/.test(r._img))URL.revokeObjectURL(r._img);r._img=URL.createObjectURL(blob);r._blob=blob;rcProofUI(en?'Reading the proof of transfer…':'Membaca bukti transfer…');rcSetDirty();
- try{const w=await loadOCR();const {canvas}=await prepImage(file);const {data}=await w.recognize(canvas);const P=txParse(data.text);let n=0;r.auto=r.auto||{};const pay=rcPayMatch(r)||(P.rek&&rcPayMatch({rek:P.rek},true));if(pay){if(!rcPayMatch(r))rcPayApply(pay);['name','bank','rek'].forEach(k=>delete P[k])}
-  ['amount','date','time','name','bank','rek','ref','note'].forEach(k=>{if(P[k]==null||P[k]==='')return;if(k==='note'&&r.note&&!r.auto.note)return;if(k==='date'||k==='time'||k==='amount'||k==='ref'||!r[k]||r.auto[k]||r._new){r[k]=P[k];r.auto[k]=1;n++}});
+ try{const w=await loadOCR();const {canvas}=await prepImage(file);const {data}=await w.recognize(canvas);const P=txParse(data.text);let n=0;r.auto=r.auto||{};const warn=[];
+  if(P.note){const fx=rcAccFix(P.note);P.note=fx.note;if(fx.acc&&!r.acc){r.acc=fx.acc;r.auto.acc=1}}
+  if(P.rek){const same=rekKey(P.rek)===rekKey(r.rek);if(!same&&r.rek&&!r._new)warn.push(en?'The account number on the proof differs from this receipt':'No. rekening di bukti transfer beda dengan kuitansi ini');
+   const pay=rcPayMatch({rek:P.rek,acc:r.acc})||rcPayMatch({rek:P.rek},true);if(!same){r.name='';r.bank=''}
+   if(pay){if(!P.name)P.name=pay.name;if(!P.bank)P.bank=pay.bank;if(P.name&&pay.name&&rcNameKey(P.name)!==rcNameKey(pay.name))warn.push(en?`Saved recipient for this account is ${pay.name}`:`Penerima tersimpan untuk rekening ini: ${pay.name}`)}}
+  else{const pay=rcPayMatch(r);if(pay){['name','bank','rek'].forEach(k=>delete P[k])}else warn.push(en?'Recipient account not read. Choose a saved recipient or fill it in.':'Rekening penerima tidak terbaca. Pilih penerima tersimpan atau isi manual.')}
+  if(P.pf&&!r._pfTouched&&r.pf!==P.pf){r.pf=P.pf;r.auto.pf=1;n++}
+  ['amount','date','time','name','bank','rek','ref','note'].forEach(k=>{if(P[k]==null||P[k]==='')return;if(k==='note'&&r.note&&!r.auto.note&&!r._new)return;if(k==='date'||k==='time'||k==='amount'||k==='ref'||k==='name'||k==='bank'||k==='rek'||!r[k]||r.auto[k]||r._new){r[k]=P[k];r.auto[k]=1;n++}});
   if(P.cur&&r.auto.amount)r.cur=P.cur;if(r.auto.date&&r._new&&/^RCPT\//.test(r.no))r.no=rcNextNo(r.date);
-  if(RC===r){rcForm();rcProofUI(n?(en?`${n} details read automatically. Check the yellow boxes.`:`${n} data terbaca otomatis. Cek kotak kuning.`):(en?'Nothing could be read automatically. Fill in manually.':'Tidak ada data yang terbaca. Isi manual.'));rcSetDirty()}}
+  if(RC===r){rcForm();rcProofUI((n?(en?`${n} details read automatically. Check the yellow boxes.`:`${n} data terbaca otomatis. Cek kotak kuning.`):(en?'Nothing could be read automatically. Fill in manually.':'Tidak ada data yang terbaca. Isi manual.'))+(warn.length?' '+warn.join('. ')+'.':''));rcSetDirty()}}
  catch(e){if(RC===r)rcProofUI(en?'Could not read automatically. Fill in manually.':'Gagal dibaca otomatis. Isi manual.')}}
 $('rcFile').onchange=e=>{const f=e.target.files[0];e.target.value='';rcIngest(f)};
 adDrop($('rcDrop'),f=>rcIngest(f[0]));

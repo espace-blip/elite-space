@@ -1,6 +1,6 @@
 // Elite Space service worker: makes the site installable and opens the last loaded version when offline.
 // Pages and scripts are always fetched fresh first (network-first), so updates uploaded to GitHub show up right away.
-const CACHE = 'elite-v110';
+const CACHE = 'elite-v111';
 // Berkas latar virtual (MediaPipe, ±15 MB) disimpan terpisah dan tidak dihapus saat versi situs naik, supaya cukup diunduh sekali
 const MPC = 'elite-mp-1';
 const MP = /^https:\/\/cdn\.jsdelivr\.net\/npm\/@mediapipe\/tasks-vision@1\.4\.0\/|\/vendor\/selfie_(segmenter|multiclass_256x256)\.tflite$/;

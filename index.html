@@ -973,7 +973,7 @@ h1,h2,h3,.mhead h1{font-family:"Plus Jakarta Sans","Manrope",sans-serif;letter-s
 .pfd-ck svg path,.pfd-i.just .pfd-ck svg path{stroke-dasharray:none!important;stroke-dashoffset:0!important;transition:none!important}
 .pfd-i:active .pfd-ck{transform:none!important}
 
-:root[data-theme=dark]{--blue:#FF6F74}:root[data-theme=dark] [style*="#B31F24"]:not(.btn):not(button){color:#FF9DA0!important}
+:root[data-theme=dark]{--blue:#FF6F74}:root[data-theme=dark] [style*="#B31F24"]:not(.btn):not(button):not(.rc-page):not(.rc-page *):not(.rp-page):not(.rp-page *){color:#FF9DA0!important}
 :root[data-theme=dark] .side .nnew,:root[data-theme=dark] .bfab{background:linear-gradient(100deg,#B31F24 0%,#C99A2E 100%)!important}
 :root[data-theme=dark] [style*="background:#111111"],:root[data-theme=dark] [style*="background: #111111"]{background:#F5E6E6!important;color:#1F1012!important}
 
@@ -1846,7 +1846,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
      <div class="panel"><h3>2. Detail pembayaran</h3><p class="note" style="margin-top:0">Kotak kuning diisi otomatis dari bukti transfer. Cek lagi sebelum diunduh.</p>
       <div class="adpay"><label>Penerima tersimpan<select id="rcPayee" data-nt></select></label><button type="button" class="btn ghost sm" id="rcPaySave" hidden>Simpan sebagai penerima</button><button type="button" class="btn ghost sm" id="rcPayDel" style="color:var(--red)" hidden>Hapus dari daftar</button><p class="note" id="rcPayHint" data-nt></p></div>
       <div class="igrow adform" id="rcForm">
-       <label>Akun loker<select id="rcAcc" data-nt></select></label><label>Platform<select id="rcPf"><option value="meta">Meta Ads</option><option value="tiktok">TikTok Ads</option><option value="google">Google Ads</option><option value="other">Lainnya</option></select></label>
+       <label>Akun loker<select id="rcAcc" data-nt></select></label><label>Platform<select id="rcPf"><option value="meta">Meta Ads</option><option value="tiktok">TikTok Ads</option><option value="google">Google Ads</option><option value="promote">Paid Promote</option><option value="other">Lainnya</option></select></label>
        <label>Keperluan<select id="rcPurpose"><option value="topup">Top up saldo iklan</option><option value="bill">Pembayaran tagihan iklan</option></select></label><label data-k="date">Tanggal transfer<input type="date" id="rcDate"></label><label data-k="time">Jam transfer<input type="time" id="rcTime"></label>
        <label data-k="amount">Nominal<div class="adamt"><select id="rcCur" aria-label="Mata uang"><option value="IDR">Rp</option><option value="USD">US$</option></select><input id="rcAmt" inputmode="decimal" autocomplete="off" placeholder="0"></div></label>
        <label data-k="name">Nama penerima<input id="rcName" maxlength="80" autocomplete="off"></label><label data-k="bank">Bank penerima<input id="rcBank" maxlength="60" list="rcBanks" autocomplete="off"></label><label data-k="rek">No. rekening penerima<input id="rcRek" maxlength="40" inputmode="numeric" autocomplete="off"></label>
@@ -2136,7 +2136,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
 <div class="callov" id="callOv" role="dialog" aria-modal="true" aria-label="Panggilan" hidden data-nt></div>
-<script src="app.js?v=202612170835"></script>
+<script src="app.js?v=202612171500"></script>
 <script src="landing.js?v=202612121630"></script>
 <script src="landing3d.js?v=202612140300"></script><script src="landingfx.js?v=202612140300"></script>
 
