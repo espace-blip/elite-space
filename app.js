@@ -849,7 +849,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if
  if(e.target.closest('.langT'))setLang(LANG==='en'?'id':'en',{remote:true})});
 const smsg=(id,t,k)=>{const m=$(id);m.textContent=t||'';m.className='lmsg'+(k?' '+k:'')};
 let lastRV='';
-function renderSettings(fresh){renderBrandNames();renderPwa();renderAvatarSet();if(!me||!fresh)return;$('setName').value=(profile&&profile.name)||(me.user_metadata&&me.user_metadata.name)||'';$('setEmailCur').textContent=me.email;
+function renderSettings(fresh){renderBrandNames();if(fresh)try{ckUseInit()}catch(x){}renderPwa();renderAvatarSet();if(!me||!fresh)return;$('setName').value=(profile&&profile.name)||(me.user_metadata&&me.user_metadata.name)||'';$('setEmailCur').textContent=me.email;
  ['msgName','msgEmail','msgPass'].forEach(i=>smsg(i,''))}
 function renderBrandNames(){const box=$('brList');if(!box)return;const en=LANG==='en';
  box.innerHTML=S.order.map((b,i)=>`<form class="brrow" data-bri="${i}" style="display:flex;gap:8px;align-items:center"><input value="${esc(b)}" maxlength="40" required aria-label="${en?'Account name':'Nama akun'}" style="flex:1" data-nt><button class="btn sm">${en?'Rename':'Simpan'}</button>${S.order.length>1?`<button type="button" class="btn ghost sm" data-brdel="${i}" style="color:var(--blue)">${en?'Delete':'Hapus'}</button>`:''}</form>`).join('')}
@@ -4296,7 +4296,7 @@ function ckUseShow(j){const f=v=>Number(v||0).toLocaleString('id-ID'),S=j.stats|
  $('ckUseRe').onclick=()=>{$('ckUseBody').innerHTML='<p class="note">'+cT('Memuat…','Loading…')+'</p>';ckUseInit()}}
 async function ckUseInit(){const box=$('ckUse');if(!box)return;box.hidden=!ckAdmin();if(!ckAdmin())return;
  try{ckUseShow(await ckApiCall('api_ai'))}catch(x){$('ckUseBody').innerHTML='<p class="note">'+cT('Data pemakaian gagal dimuat.','Could not load usage.')+'</p>'}}
-async function ckApiInit(){ckUseInit();const box=$('ckApi');if(!box)return;box.hidden=!ckAdmin();if(!ckAdmin()||CKA.done)return;CKA.done=true;
+async function ckApiInit(){const box=$('ckApi');if(!box)return;box.hidden=!ckAdmin();if(!ckAdmin()||CKA.done)return;CKA.done=true;
  try{ckApiShow(await ckApiCall('api_get'))}catch(x){CKA.done=false;$('ckApiMsg').textContent=cT('Pengaturan API gagal dimuat.','Could not load the API settings.')}}
 $('ckApi')&&$('ckApi').addEventListener('click',async e=>{const cp=e.target.closest('[data-ckcp]');if(cp){try{await navigator.clipboard.writeText(cp.dataset.ckcp);toast(cT('Disalin','Copied'))}catch(x){}return}
  const b=e.target.closest('button');if(!b||!b.id)return;const m=$('ckApiMsg');m.textContent='';b.disabled=true;

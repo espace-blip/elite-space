@@ -2018,6 +2018,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
      <form class="lform" id="fPass"><label>Password sekarang<input type="password" id="setPassCur" required autocomplete="current-password"></label><label>Password baru<input type="password" id="setPassNew" required minlength="8" autocomplete="new-password"></label><label>Ulangi password baru<input type="password" id="setPassNew2" required minlength="8" autocomplete="new-password"></label><button class="btn sm" style="justify-self:start">Simpan password</button><p class="lmsg" id="msgPass" role="status"></p></form></div>
    </div>
    <div class="panel" style="margin-top:18px"><h3>Nama akun / brand</h3><p class="note" style="margin-top:0">Nama yang muncul di pilihan akun di sidebar (di bawah workspace). Mengganti nama tidak menghapus konten, Report Live, report, maupun link approval di dalamnya. Tombol Hapus menghapus akun beserta kontennya. Berlaku untuk semua anggota workspace.</p><div id="brList" style="display:grid;gap:10px;max-width:560px"></div><p class="lmsg" id="msgBr" role="status"></p></div>
+   <div class="panel" id="ckUse" style="margin-top:18px" hidden><h3>Kondisi website</h3><p class="note" style="margin-top:0">Khusus admin. Hanya membaca, tidak mengubah apa pun.</p><div id="ckUseBody"><p class="note">Memuat…</p></div></div>
   </section>
   <section id="v-kebutuhan" hidden>
    <div class="panel"><div class="vhead"><div><h3 id="kbTitle">Project</h3><p class="note" style="margin:4px 0 0">Kandidat per posisi di tiap hotel, dibaca dari Google Sheets-mu. Edit tetap di Sheets.</p></div>
@@ -2034,7 +2035,6 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
     <div class="seg ckst" id="ckSt" role="tablist" aria-label="Status" data-nt></div>
     <div class="cktool"><input type="search" id="ckQ" placeholder="Cari nama kandidat" aria-label="Cari nama kandidat" autocomplete="off"><select id="ckPosF" aria-label="Posisi" data-nt></select><select id="ckRecF" aria-label="Recruiter" data-nt></select></div>
     <div id="ckList" data-nt></div></div>
-   <div class="panel" id="ckUse" style="margin-top:18px" hidden><h3>Pantau Elite Space</h3><p class="note" style="margin-top:0">Khusus admin. Hanya membaca, tidak mengubah apa pun.</p><div id="ckUseBody"><p class="note">Memuat…</p></div></div>
    <div class="panel" id="ckApi" style="margin-top:18px" hidden><h3>API &amp; webhook (JSON)</h3><p class="note" style="margin-top:0">Khusus admin. Kirim data CV kandidat dalam format JSON ke sistem lain. Isinya termasuk email dan nomor HP kandidat, jadi pakai hanya untuk sistem milik Elite.</p>
     <div class="lform"><label>Alamat webhook (https). Tiap CV yang dikirim kandidat langsung dikirim ke sini.<input id="ckHook" type="url" maxlength="500" autocomplete="off" placeholder="https://sistem-anda.com/webhook/cv"></label>
      <div class="dact" style="justify-content:flex-start"><button class="btn sm" type="button" id="ckHookSave">Simpan alamat</button><button class="btn ghost sm" type="button" id="ckHookTest">Tes kirim</button></div>
@@ -2136,7 +2136,7 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
 <div class="callov" id="callOv" role="dialog" aria-modal="true" aria-label="Panggilan" hidden data-nt></div>
-<script src="app.js?v=202612170800"></script>
+<script src="app.js?v=202612170835"></script>
 <script src="landing.js?v=202612121630"></script>
 <script src="landing3d.js?v=202612140300"></script><script src="landingfx.js?v=202612140300"></script>
 
