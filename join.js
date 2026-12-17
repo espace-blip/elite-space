@@ -14,11 +14,30 @@ async function init(){if(!code)return fail('Link tidak valid','Minta link baru k
  $('nm').value=data.candidate||'';$('form').hidden=false;chk()}
 const chk=()=>{$('go').disabled=!($('nm').value.trim()&&$('cs').checked)};$('nm').oninput=chk;$('cs').onchange=chk;
 $('go').onclick=async()=>{$('go').disabled=true;msg('');
- try{local=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}})}
- catch(e){try{local=await navigator.mediaDevices.getUserMedia({audio:true});cam=false}catch(e2){msg('Izinkan akses mikrofon dan kamera di browser, lalu coba lagi.');$('go').disabled=false;return}}
+ let camErr=null;const AC={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+ /* kamera dicoba beberapa cara (kualitas tinggi, biasa, apa saja); kalau tetap gagal, masuk dengan suara saja dan kamera bisa dicoba lagi */
+ for(const v of [{facingMode:'user',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},{facingMode:'user'},true]){try{local=await navigator.mediaDevices.getUserMedia({audio:AC,video:v});break}catch(e){camErr=e;if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))break}}
+ if(!local){try{local=await navigator.mediaDevices.getUserMedia({audio:AC})}catch(e2){msg('Izinkan akses mikrofon dan kamera di browser, lalu coba lagi.');$('go').disabled=false;return}
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});local.addTrack(s.getVideoTracks()[0]);camErr=null}catch(e){camErr=e}}
+ cam=!!local.getVideoTracks().length;if(cam)vidWatch(local.getVideoTracks()[0]);
  const {data,error}=await sb.rpc('screening_join',{p_code:code,p_name:$('nm').value.trim(),p_consent:true});
  if(error){msg('Gagal meminta masuk. Coba lagi.');$('go').disabled=false;return}
- $('form').hidden=true;waitLoop(data)};
+ $('form').hidden=true;waitLoop(data);if(!cam)camNote(camErr,true)};
+/* Kamera belum menyala: kandidat diberi tahu alasannya dan tombol untuk mencoba lagi; recruiter dapat pesan otomatis supaya tahu. */
+function camWhy(e){const n=e&&e.name;return n==='NotAllowedError'||n==='SecurityError'?'izin kamera ditolak di browser':n==='NotReadableError'||n==='AbortError'||n==='TrackStartError'?'kamera sedang dipakai aplikasi lain':n==='NotFoundError'||n==='OverconstrainedError'||n==='DevicesNotFoundError'?'kamera tidak ditemukan di perangkat ini':'kamera tidak bisa dibuka'}
+function camNote(e,tellHost){const why=camWhy(e);const fix=e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?' Buka pengaturan situs di browser, izinkan Kamera, lalu ketuk Nyalakan kamera.':e&&(e.name==='NotReadableError'||e.name==='AbortError')?' Tutup aplikasi lain yang memakai kamera (WhatsApp, Zoom, dll), lalu ketuk Nyalakan kamera.':' Ketuk Nyalakan kamera untuk mencoba lagi.';
+ addMsg('Elite','Kamera kamu belum menyala ('+why+'). Recruiter tetap bisa mendengar suaramu.'+fix,Date.now(),false);camBtn(true);
+ if(tellHost)sb.rpc('screening_chat_send',{p_code:code,p_body:'(Pesan otomatis) Kamera kandidat belum menyala: '+why+'.'}).then(r=>{if(r&&!r.error)after=Math.max(after,Number(r.data)||0)},()=>{})}
+function camBtn(on){let b=$('camre');if(!on){if(b)b.remove();return}if(b||room)return;b=document.createElement('button');b.type='button';b.id='camre';b.className='pri';b.textContent='Nyalakan kamera';b.style.marginTop='14px';b.onclick=()=>camOn();$('sub').insertAdjacentElement('afterend',b)}
+/* Nyalakan atau ambil ulang kamera tanpa keluar dari sesi: kamera baru langsung dikirim ke recruiter. */
+let camBusy=false;
+async function camOn(quiet){if(camBusy||!local)return;camBusy=true;try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}}).catch(()=>navigator.mediaDevices.getUserMedia({video:true}));const n=s.getVideoTracks()[0];
+  for(const o of local.getVideoTracks()){try{o.stop()}catch(e){}local.removeTrack(o)}local.addTrack(n);vidWatch(n);cam=true;n.enabled=true;$('bc').classList.remove('off');camBtn(false);
+  if(waiting){$('pvv').srcObject=local;$('pv').classList.add('on')}if(room){$('sv').hidden=false;ltApply();send({t:'state',cam:true,mic})}
+  if(!quiet)addMsg('Elite','Kamera sudah menyala.',Date.now(),false)}
+ catch(e){if(!quiet)camNote(e,false)}finally{camBusy=false}}
+function vidWatch(v){if(!v||v._w)return;v._w=1;v.addEventListener('ended',()=>{if(!local||!local.getVideoTracks().includes(v)||!cam)return;if(document.hidden)return;setTimeout(()=>{if(local&&(waiting||room)&&cam)camOn(true)},500)})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!local||!cam||!(waiting||room))return;const v=local.getVideoTracks()[0];if(!v||v.readyState==='ended')camOn(true)});
 function waitLoop(d){waiting=true;$('ttl').textContent='Tunggu sebentar, recruiter akan segera menerima kamu';$('sub').innerHTML='Kamu ada di ruang tunggu. Jangan tutup halaman ini <span class="dots">…</span>';
  if(local&&local.getVideoTracks().length){$('pvv').srcObject=local;$('pv').classList.add('on')}$('wchat').classList.add('on');
  const step=async d=>{if(!d)return;if(d.status==='admitted'){clearInterval(poll);waiting=false;$('pv').classList.remove('on');$('wchat').classList.remove('on');return enter(d.call_id)}
@@ -102,7 +121,7 @@ function vidLight(src,onSlow,o){try{o=o||{lt:true};const v=document.createElemen
  const tx=tex(0),tm=tex(1),tb=tex(2);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
  /* blur latar: kamera diperkecil 1/14 lalu dikaburkan bolak-balik di dua tekstur kecil */
  const fb=[0,1].map(()=>{const t=tex(3),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return {t,f}});gl.bindFramebuffer(gl.FRAMEBUFFER,null);
- const coarse=matchMedia('(pointer:coarse)').matches,segIv=coarse?100:66;let dead=false,n=0,bad=0,lt=o.lt!==false,bg=o.bg||null,segOk=false,segErr=false,segBusy=false,segT=0,mk=false,mw=0,mh=0,bw=0,bh=0,bgDirty=true;
+ const coarse=matchMedia('(pointer:coarse)').matches,segIv=coarse?100:66,born=Date.now();let dead=false,n=0,tot=0,bad=0,lt=o.lt!==false,bg=o.bg||null,segOk=false,segErr=false,segBusy=false,segT=0,mk=false,mw=0,mh=0,bw=0,bh=0,bgDirty=true;
  const onMask=m=>{segBusy=false;if(dead||!m.w||!bg)return;mw=m.w;mh=m.h;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tm);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,mw,mh,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,new Uint8Array(m.buf));mk=true};
  const bgPaint=()=>{bgDirty=false;if(!bg||bg==='blur'||!cv.width)return;const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');const iw=bg.naturalWidth||bg.videoWidth||bg.width,ih=bg.naturalHeight||bg.videoHeight||bg.height;if(!iw||!ih)return;const k=Math.max(c.width/iw,c.height/ih);x.drawImage(bg,(c.width-iw*k)/2,(c.height-ih*k)/2,iw*k,ih*k);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tb);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,c)};
  const segLoad=()=>{if(segOk||segErr||!bg)return;if(typeof createImageBitmap!=='function'||typeof Worker!=='function'){segErr=true;o.onBgErr&&o.onBgErr();return}mpSeg().then(()=>{if(dead)return;segOk=true;MP_CB=onMask},e=>{segErr=true;o.onBgErr&&o.onBgErr(e)})};segLoad();
@@ -114,9 +133,9 @@ function vidLight(src,onSlow,o){try{o=o||{lt:true};const v=document.createElemen
     let md=bg&&mk?(bg==='blur'?1:2):0;if(md===2&&bgDirty)bgPaint();
     if(md===1&&bp){gl.useProgram(bp);gl.viewport(0,0,bw,bh);let srcT=tx;for(let p=0;p<5;p++){const F=fb[p&1];gl.bindFramebuffer(gl.FRAMEBUFFER,F.f);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,srcT);gl.uniform2f(ud,p?2/bw:1/bw,p?2/bh:1/bh);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);srcT=F.t}
      gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,fb[0].t)}
-    gl.useProgram(pr);gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(upx,1/w,1/h);gl.uniform2f(ump,mw?1.5/mw:0,mh?1.5/mh:0);gl.uniform1f(ult,lt?1:0);gl.uniform1f(unt,bg||coarse?4:8);gl.uniform1f(umd,md);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);n++}catch(e){}}
+    gl.useProgram(pr);gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(upx,1/w,1/h);gl.uniform2f(ump,mw?1.5/mw:0,mh?1.5/mh:0);gl.uniform1f(ult,lt?1:0);gl.uniform1f(unt,bg||coarse?4:8);gl.uniform1f(umd,md);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);n++;tot++}catch(e){}}
   if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(draw);else setTimeout(draw,33)};
- const chk=setInterval(()=>{if(dead){clearInterval(chk);return}const r=n/2;n=0;if(document.hidden||!v.videoWidth||!src.enabled||src.muted||src.readyState!=='live'){bad=0;return}const sf=(src.getSettings&&src.getSettings().frameRate)||30;if(r<Math.min(15,sf*.6))bad++;else bad=0;if(bad>=2){clearInterval(chk);onSlow&&onSlow()}},2000);
+ const chk=setInterval(()=>{if(dead){clearInterval(chk);return}if(!tot&&Date.now()-born>5000&&!document.hidden&&src.enabled&&src.readyState==='live'){clearInterval(chk);onSlow&&onSlow();return}const r=n/2;n=0;if(document.hidden||!v.videoWidth||!src.enabled||src.muted||src.readyState!=='live'){bad=0;return}const sf=(src.getSettings&&src.getSettings().frameRate)||30;if(r<Math.min(15,sf*.6))bad++;else bad=0;if(bad>=2){clearInterval(chk);onSlow&&onSlow()}},2000);
  cv.width=2;cv.height=2;const out=cv.captureStream(30).getVideoTracks()[0];if(!out)return null;draw();
  return {track:out,src,get bgReady(){return !!(segOk&&mk)},set(p){if('lt'in p)lt=!!p.lt;if('bg'in p&&(p.bg||null)!==bg){const was=bg;bg=p.bg||null;bgDirty=true;if(!was)mk=false;segLoad()}},stop(){dead=true;if(MP_CB===onMask)MP_CB=null;try{out.stop()}catch(e){}v.srcObject=null}}}catch(e){return null}}
 let LT=null,ltSlow=false;const ltOn=()=>{try{return localStorage.getItem('es_bright')==='1'}catch(e){return false}};
@@ -147,7 +166,7 @@ async function mk(u,offerer){const ch=chan,list=await ice();if(chan!==ch||!room)
  pc.onconnectionstatechange=()=>{const cs=pc.connectionState;P.at=Date.now();if((cs==='disconnected'||cs==='failed')&&pcs.get(u)===P&&!live())wait('Sambungan ke recruiter terputus, menyambung lagi…');if(cs==='connected'){P.cAt=Date.now();wait();hq(pc);if(!t0){t0=Date.now();tmr=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000)}send({t:'state',to:u,cam:cam&&!!local.getVideoTracks().length,mic})}}
  if(offerer){const a=local.getAudioTracks()[0],v=outV();pc.addTransceiver(a||'audio',{direction:'sendrecv',streams:[local]});pc.addTransceiver(v||'video',{direction:'sendrecv',streams:[local]});const o=await pc.createOffer();await pc.setLocalDescription(o);send({t:'offer',to:u,sdp:{type:pc.localDescription.type,sdp:pc.localDescription.sdp}})}return P}
 async function answer(P,sdp){try{await P.pc.setRemoteDescription(sdp);P.remote=true;const a=local.getAudioTracks()[0],v=outV();
-  for(const tr of P.pc.getTransceivers()){const k=tr.receiver.track&&tr.receiver.track.kind;if(!tr.sender.track&&(k==='audio'||k==='video')){await tr.sender.replaceTrack(k==='audio'?a||null:v||null);tr.direction='sendrecv'}}
+  for(const tr of P.pc.getTransceivers()){const k=tr.receiver.track&&tr.receiver.track.kind;if(k==='audio'||k==='video'){if(!tr.sender.track)await tr.sender.replaceTrack(k==='audio'?a||null:v||null);tr.direction='sendrecv'}}
   const ans=await P.pc.createAnswer();await P.pc.setLocalDescription(ans);send({t:'answer',to:P.u,sdp:{type:P.pc.localDescription.type,sdp:P.pc.localDescription.sdp}});for(const c of P.queue.splice(0))try{await P.pc.addIceCandidate(c)}catch(e){}return true}catch(e){console.warn(e);return false}}
 async function sig(p){const t=p.t;if(t==='msg'){addMsg('Recruiter',p.text,p.at,false);return}if(t==='kick'){leave('Recruiter mengeluarkan kamu dari sesi.');return}if(t==='rec'){$('rtt').innerHTML=p.on?'Sesi screening <span class="rec"><i></i>Sedang direkam</span>':'Sesi screening';return}if(t==='state'){if(p.mic===false&&rMic)bubble('Recruiter','Mikrofon recruiter sedang dimatikan.');else if(p.mic===true&&!rMic)bubble('Recruiter','Mikrofon recruiter menyala lagi.');rMic=p.mic!==false;return}let P=pcs.get(p.from);
  if(t==='hi'){const u=p.from;if(!u||u===me||P&&((P.pc.connectionState==='connected'&&!p.heal)||Date.now()-P.at<8000)||pend.has(u))return;if(me<u){reset(u);peer(u,true)}else if(!P)peer(u,false);return}
@@ -156,7 +175,7 @@ async function sig(p){const t=p.t;if(t==='msg'){addMsg('Recruiter',p.text,p.at,f
  if(!P){if(t==='ice'){if(!early.has(p.from))early.set(p.from,[]);early.get(p.from).push(p.c)}return}if(t==='answer'){if(P.pc.signalingState!=='have-local-offer')return;try{await P.pc.setRemoteDescription(p.sdp);P.remote=true;for(const c of P.queue.splice(0))try{await P.pc.addIceCandidate(c)}catch(e){}}catch(e){}return}
  if(t==='ice'){if(!P.remote){P.queue.push(p.c);return}try{await P.pc.addIceCandidate(p.c)}catch(e){}}}
 $('bm').onclick=()=>{mic=!mic;local.getAudioTracks().forEach(t=>t.enabled=mic);$('bm').classList.toggle('off',!mic);send({t:'state',cam:cam,mic})};
-$('bc').onclick=()=>{const v=local.getVideoTracks()[0];if(!v)return;cam=!cam;v.enabled=cam;if(LT)LT.track.enabled=cam;$('bc').classList.toggle('off',!cam);$('sv').hidden=!cam;send({t:'state',cam,mic})};
+$('bc').onclick=()=>{const v=local.getVideoTracks()[0];if(!v||v.readyState==='ended'){camOn();return}cam=!cam;v.enabled=cam;if(LT)LT.track.enabled=cam;$('bc').classList.toggle('off',!cam);$('sv').hidden=!cam;send({t:'state',cam,mic})};
 function leave(t){if(LT){LT.stop();LT=null}$('snd').hidden=true;try{$('ra').srcObject=null}catch(e){}clearInterval(tmr);clearInterval(rpoll);clearInterval(wd);room=null;openChat(false);try{chan&&chan.untrack()}catch(e){}for(const P of pcs.values())try{P.pc.close()}catch(e){}stopMedia();try{sb.removeAllChannels()}catch(e){}$('room').hidden=true;$('c1').hidden=false;$('form').hidden=true;$('ttl').textContent=t||'Kamu sudah keluar';$('sub').textContent='Terima kasih. Kamu boleh menutup halaman ini.'}
 /* Tombol cerahkan: video kamu yang dikirim ke recruiter jadi lebih terang. */
 {const paint=()=>{const on=ltOn();$('bl').classList.toggle('on',on);$('bl').setAttribute('aria-pressed',String(on))};paint();$('bl').onclick=()=>{try{localStorage.setItem('es_bright',ltOn()?'':'1')}catch(e){}paint();ltApply()}}
