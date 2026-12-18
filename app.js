@@ -3819,6 +3819,12 @@ const cT=(id,en)=>LANG==='en'?en:id;
 let CALL=null,CALL_ICE=null,CALL_RING=null;const CALL_EARLY=new Map();
 const callMe=()=>me&&me.id;
 const callName=uid=>{const c=cardOf(uid)||{};return c.name||cT('Anggota','Member')};
+/* Catatan teknis screening (sisi recruiter): status sambungan, jalur, dan jumlah paket suara/video, supaya penyebab masalah bisa dicari. */
+function callDiag(ev,data,c){c=c||CALL;if(!c||!c.scr)return;try{sb.rpc('scr_log',{p_call:c.id,p_role:'host',p_ev:ev,p_data:data||{},p_ua:navigator.userAgent.slice(0,200)}).then(()=>{},()=>{})}catch(e){}}
+async function callPath(pc){const o={};try{const S=await pc.getStats();let pair=null;S.forEach(r=>{if(r.type==='transport'&&r.selectedCandidatePairId)pair=S.get(r.selectedCandidatePairId)||pair});if(!pair)S.forEach(r=>{if(r.type==='candidate-pair'&&(r.selected||r.nominated&&r.state==='succeeded')&&!pair)pair=r});
+ if(pair){const l=S.get(pair.localCandidateId),m=S.get(pair.remoteCandidateId);o.lt=l&&l.candidateType;o.lp=l&&(l.relayProtocol||l.protocol);o.rt=m&&m.candidateType;if(pair.currentRoundTripTime!=null)o.rtt=Math.round(pair.currentRoundTripTime*1000)}
+ S.forEach(r=>{if(r.type==='inbound-rtp'&&!r.isRemote){o['in_'+r.kind]=(o['in_'+r.kind]||0)+(r.packetsReceived||0);o['lost_'+r.kind]=(o['lost_'+r.kind]||0)+(r.packetsLost||0);if(r.kind==='video'){o.fdec=(o.fdec||0)+(r.framesDecoded||0);if(r.frameWidth)o.vw=r.frameWidth}}
+  if(r.type==='outbound-rtp'&&!r.isRemote){o['out_'+r.kind]=(o['out_'+r.kind]||0)+(r.packetsSent||0);if(r.kind==='video'){o.fsent=(o.fsent||0)+(r.framesSent||0);if(r.frameWidth)o.ow=r.frameWidth;if(r.qualityLimitationReason&&r.qualityLimitationReason!=='none')o.ql=r.qualityLimitationReason}}})}catch(e){o.err=String(e).slice(0,80)}return o}
 async function callIceServers(){if(CALL_ICE&&Date.now()-CALL_ICE.t<6*36e5)return CALL_ICE.list;let list=[{urls:['stun:stun.cloudflare.com:3478']}];
  try{const {data:{session}}=await sb.auth.getSession();if(session){const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/turn-cred',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:CFG.SUPABASE_ANON_KEY},body:'{}'});if(r.ok){const j=await r.json();if(Array.isArray(j.iceServers)&&j.iceServers.length)list=j.iceServers}}}catch(e){}
  CALL_ICE={t:Date.now(),list};return list}
@@ -3898,14 +3904,14 @@ const CALL_HEAL=new Map();
 async function callAudHeal(uid,P,offerer){if(!P.cAt||Date.now()-P.cAt<8000||P.healAt&&Date.now()-P.healAt<20000)return;const a=CALL&&CALL.local&&CALL.local.getAudioTracks()[0];
  for(const tr of P.pc.getTransceivers()){const k=tr.receiver.track&&tr.receiver.track.kind;if(k==='audio'&&!tr.sender.track&&a&&a.readyState==='live')await tr.sender.replaceTrack(a).catch(()=>{})}
  let rx=-1;try{(await P.pc.getStats()).forEach(r=>{if(r.type==='inbound-rtp'&&r.kind==='audio')rx=Math.max(rx,r.packetsReceived||0)})}catch(e){return}
- if(rx>0||!CALL||CALL.pcs.get(uid)!==P)return;const k=CALL.id+':'+uid,n=CALL_HEAL.get(k)||0;if(n>=2)return;CALL_HEAL.set(k,n+1);P.healAt=Date.now();if(offerer){callDrop(uid);callPeer(uid,true)}else callSend({t:'hi',to:uid,heal:true})}
+ if(rx>0||!CALL||CALL.pcs.get(uid)!==P)return;const k=CALL.id+':'+uid,n=CALL_HEAL.get(k)||0;if(n>=2)return;CALL_HEAL.set(k,n+1);P.healAt=Date.now();callDiag('heal',{to:uid.slice(0,8),n:n+1});if(offerer){callDrop(uid);callPeer(uid,true)}else callSend({t:'hi',to:uid,heal:true})}
 async function callPeer(uid,offerer){const ice=await callIceServers();if(!CALL||CALL.pcs.has(uid))return;const pc=new RTCPeerConnection({iceServers:ice,bundlePolicy:'max-bundle'});
  const P={pc,uid,stream:new MediaStream(),queue:CALL_EARLY.get(uid)||[],remoteSet:false,cam:CALL.row.video,mic:true,at:Date.now()};CALL_EARLY.delete(uid);CALL.pcs.set(uid,P);
  /* Kalau belum tersambung 9 detik: pihak penawar membuat ulang sambungan, pihak lain meminta tawaran baru. */
- P.wd=setInterval(()=>{if(!CALL||CALL.pcs.get(uid)!==P){clearInterval(P.wd);return}if(pc.connectionState==='connected'){callAudHeal(uid,P,offerer);return}if(Date.now()-P.at<9000)return;P.at=Date.now();if(offerer){callDrop(uid);callPeer(uid,true)}else callSend({t:'hi',to:uid})},3000);
+ P.wd=setInterval(()=>{if(!CALL||CALL.pcs.get(uid)!==P){clearInterval(P.wd);return}if(pc.connectionState==='connected'){callAudHeal(uid,P,offerer);return}if(Date.now()-P.at<(pc.connectionState==='disconnected'?15000:9000))return;callDiag('retry',{to:uid.slice(0,8),st:pc.connectionState,off:offerer});P.at=Date.now();if(offerer){callDrop(uid);callPeer(uid,true)}else callSend({t:'hi',to:uid})},3000);
  pc.onicecandidate=e=>{if(e.candidate)callSend({t:'ice',to:uid,c:e.candidate.toJSON()})};
- pc.ontrack=e=>{if(!P.stream.getTracks().includes(e.track))P.stream.addTrack(e.track);e.track.onunmute=()=>callUI();e.track.onmute=()=>callUI();callUI()};
- pc.onconnectionstatechange=()=>{const s=pc.connectionState;P.at=Date.now();if(s==='connected'){P.cAt=P.cAt||Date.now();callMicWatch();callHQ(pc);if(CALL&&CALL.state==='ringing'){callToneStop();clearTimeout(CALL.noAns)}if(CALL&&CALL.state!=='live'){CALL.state='live';CALL.t0=CALL.t0||Date.now();callTick()}if(CALL&&!CALL.ping){const cid=CALL.id;const pg=()=>sb.rpc('call_ping',{p_id:cid}).then(()=>{},()=>{});pg();CALL.ping=setInterval(pg,15000)}callSend({t:'state',to:uid,cam:CALL.cam,mic:CALL.mic})}
+ pc.ontrack=e=>{callDiag('track',{to:uid.slice(0,8),k:e.track.kind,m:e.track.muted});if(!P.stream.getTracks().includes(e.track))P.stream.addTrack(e.track);e.track.onunmute=()=>callUI();e.track.onmute=()=>callUI();callUI()};
+ pc.onconnectionstatechange=()=>{const s=pc.connectionState;P.at=Date.now();callDiag('pc',{to:uid.slice(0,8),st:s});if(s==='connected'&&CALL&&CALL.scr&&!P.dg){const c0=CALL;setTimeout(()=>{if(pc.connectionState==='connected')callPath(pc).then(o=>callDiag('path',{to:uid.slice(0,8),...o},c0))},8000);P.dg=setInterval(()=>{if(pc.connectionState==='closed'||CALL!==c0){clearInterval(P.dg);return}if(pc.connectionState==='connected')callPath(pc).then(o=>callDiag('stats',{to:uid.slice(0,8),...o},c0))},60000)}if(s==='connected'){P.cAt=P.cAt||Date.now();callMicWatch();callHQ(pc);if(CALL&&CALL.state==='ringing'){callToneStop();clearTimeout(CALL.noAns)}if(CALL&&CALL.state!=='live'){CALL.state='live';CALL.t0=CALL.t0||Date.now();callTick()}if(CALL&&!CALL.ping){const cid=CALL.id;const pg=()=>sb.rpc('call_ping',{p_id:cid}).then(()=>{},()=>{});pg();CALL.ping=setInterval(pg,15000)}callSend({t:'state',to:uid,cam:CALL.cam,mic:CALL.mic})}
   if(s==='failed'&&offerer){pc.restartIce&&pc.restartIce();callOffer(P,true)}callUI()};
  if(offerer){const a=CALL.local.getAudioTracks()[0],v=callVidOut();pc.addTransceiver(a||'audio',{direction:'sendrecv',streams:[CALL.local]});pc.addTransceiver(v||'video',{direction:'sendrecv',streams:[CALL.local]});callOffer(P)}
  callUI()}
@@ -4039,7 +4045,7 @@ async function callHangup(missed,msg){if(!CALL)return;const c=CALL;if(c.state===
  const alone=!c.chan||Object.keys(c.chan.presenceState()).filter(k=>k!==callMe()).length===0;
  if(c.mine&&c.state==='ringing'||c.row.conv_type==='dm'||alone)sb.rpc('call_end',{p_id:c.id,p_missed:!!missed}).then(()=>{},()=>{});
  callClose(msg)}
-function callClose(msg){const c=CALL;if(!c)return;if(c.scr&&c.met)setTimeout(()=>scrAfterCall(c.scr,c.title),400);CALL_EARLY.clear();if(CALL_LT){CALL_LT.stop();CALL_LT=null}if(c.rec)try{scrRecStop(true,c)}catch(e){}CALL=null;callToneStop();clearTimeout(c.noAns);clearInterval(c.poll);clearInterval(c.timer);clearInterval(c.ping);clearInterval(c.qt);clearInterval(c.wt);
+function callClose(msg){const c=CALL;if(!c)return;callDiag('leave',{t:String(msg||'').slice(0,60)},c);if(c.scr&&c.met)setTimeout(()=>scrAfterCall(c.scr,c.title),400);CALL_EARLY.clear();if(CALL_LT){CALL_LT.stop();CALL_LT=null}if(c.rec)try{scrRecStop(true,c)}catch(e){}CALL=null;callToneStop();clearTimeout(c.noAns);clearInterval(c.poll);clearInterval(c.timer);clearInterval(c.ping);clearInterval(c.qt);clearInterval(c.wt);
  for(const P of c.pcs.values())try{P.pc.close()}catch(e){}
  if(c.local)c.local.getTracks().forEach(t=>t.stop());if(c.screen)c.screen.getTracks().forEach(t=>t.stop());
  if(c.chan){try{c.chan.untrack()}catch(e){}setTimeout(()=>{try{sb.removeChannel(c.chan)}catch(e){}},300)}
@@ -4375,7 +4381,7 @@ async function scrHostStart(id,btn){if(CALL){toast(cT('Kamu masih di panggilan l
  if(error||!data){local.getTracks().forEach(t=>t.stop());toast(cT('Ruangan gagal dibuka.','Could not open the room.'));return}
  const {data:sc}=await sb.from('screenings').select('candidate').eq('id',id).maybeSingle();
  CALL={id:data.id,row:data,title:(sc&&sc.candidate)||cT('Screening','Screening'),video:true,local,pcs:new Map(),mic:true,cam:!!local.getVideoTracks().length,mine:true,state:'connecting',t0:0,peers:{},timer:null,scr:id};
- callUI();CALL.chan=await callJoin(data,false);CALL.wt=setInterval(scrWaitPoll,2500);scrWaitPoll();
+ callUI();callDiag('join',{cam:CALL.cam,mic:!!local.getAudioTracks().length,w:screen.width,h:screen.height});CALL.chan=await callJoin(data,false);CALL.wt=setInterval(scrWaitPoll,2500);scrWaitPoll();
  /* Ruangan tetap ditandai hidup selama recruiter menunggu, supaya tidak ditutup otomatis sebelum kandidat tersambung. */
  if(CALL&&CALL.id===data.id&&!CALL.ping){const cid=data.id,pg=()=>sb.rpc('call_ping',{p_id:cid}).then(()=>{},()=>{});CALL.ping=setInterval(pg,15000)}}
 async function scrWaitPoll(){const c=CALL;if(!c||!c.scr)return;c.seen=c.seen||new Set();
