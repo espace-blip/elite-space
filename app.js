@@ -4172,13 +4172,14 @@ function ckRow(s){const exp=s.status==='open'&&Date.parse(s.expires_at)<Date.now
  const menu=items?`<details class="ckm"><summary class="btn ghost sm" aria-label="${cT('Menu lainnya','More')}">⋯</summary><div>${items}</div></details>`:'';
  const nm=s.candidate?String(s.candidate).toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):cT('Tanpa nama','No name');const ini=(String(s.candidate||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('')||'?').toUpperCase();
  return `<div class="scr ckc" data-sid="${esc(s.id)}"${sub?` title="${esc(st)}"`:''}><div class="ckh"><span class="ckav${sub?'':' w'}">${esc(ini)}</span><div class="ckn"><b>${esc(nm)}</b>${rec}</div></div><small title="${meta}">${sub?meta:(meta?meta+' · ':'')+st}${dr}</small><div class="sa">${main}${menu}</div></div>`}
-/* admin: resend every CV that failed to reach Web 2, one after another */
+/* admin: send every finished CV that is not in Web 2 yet (never sent or failed), one after another */
+const ckW2Need=s=>ckDone(s)&&s.web2_status!=='sent';
 function ckW2Bar(box){let el=$('ckW2');if(!ckAdmin()||!box){if(el)el.hidden=true;return}
  if(!el){el=document.createElement('div');el.id='ckW2';el.className='ckw2';box.before(el);el.addEventListener('click',e=>{if(e.target.closest('[data-w2all]'))ckW2All()})}
- if(CK.w2run){el.hidden=false;el.innerHTML=`<span>${cT('Mengirim ulang ke Web 2','Resending to Web 2')} ${CK.w2run.i}/${CK.w2run.n}…</span>`;return}
- const n=CK.rows.filter(s=>ckDone(s)&&s.web2_status==='failed').length;el.hidden=!n;
- el.innerHTML=n?`<span>${n} ${cT('CV gagal terkirim ke Web 2','CVs failed to reach Web 2')}</span><button class="btn sm" type="button" data-w2all>${cT('Kirim ulang semua','Resend all')}</button>`:''}
-async function ckW2All(){if(CK.w2run)return;const ids=CK.rows.filter(s=>ckDone(s)&&s.web2_status==='failed').map(s=>s.id);if(!ids.length)return;
+ if(CK.w2run){el.hidden=false;el.innerHTML=`<span>${cT('Mengirim ke Web 2','Sending to Web 2')} ${CK.w2run.i}/${CK.w2run.n}…</span>`;return}
+ const n=CK.rows.filter(ckW2Need).length;el.hidden=!n;
+ el.innerHTML=n?`<span>${n} ${cT('CV belum masuk Web 2','CVs not in Web 2 yet')}</span><button class="btn sm" type="button" data-w2all>${cT('Kirim semua','Send all')}</button>`:''}
+async function ckW2All(){if(CK.w2run)return;const ids=CK.rows.filter(ckW2Need).map(s=>s.id);if(!ids.length)return;
  CK.w2run={i:0,n:ids.length};let ok=0,bad=0,off=false;
  for(const id of ids){CK.w2run.i++;ckW2Bar($('ckList'));try{const r=await ckCall('web2',id);const j=await r.json().catch(()=>({}));j.ok?ok++:bad++}catch(x){bad++;if(x&&x.error==='web2_off'){off=true;break}}}
  CK.w2run=null;toast(off?cT('Pengiriman ke Web 2 belum diatur.','Sending to Web 2 is not set up yet.'):ok+' '+cT('terkirim ke Web 2','sent to Web 2')+(bad?' · '+bad+' '+cT('gagal','failed'):''));ckLoad()}
