@@ -4152,7 +4152,7 @@ const ckOwn=()=>!ckAdmin()&&profile&&CK_FIELD[profile.division]?profile.division
 function ckFormSetup(){const w=$('ckFieldW'),own=ckOwn();if(!w)return;w.hidden=!ckAdmin();ckApiInit();
  $('ckFieldNote').hidden=!own;if(own)$('ckFieldNote').textContent=cT('Link otomatis masuk bidang '+CK_FIELD[own]+'.','Links go to '+CK_FIELD[own]+' automatically.')}
 async function ckLoad(){const box=$('ckList');if(!box||!sb)return;ckFormSetup();if(!CK.rows.length)box.innerHTML='<p class="note">'+cT('Memuat…','Loading…')+'</p>';
- const {data,error}=await sb.from('cv_requests').select('id,code,token,created_by,candidate,position,department,division,status,expires_at,submitted_at,created_at,drive_synced_at,drive_error'+(ckAdmin()?',web2_status':'')).order('created_at',{ascending:false}).limit(500);
+ const {data,error}=await sb.from('cv_requests').select('id,code,token,created_by,candidate,position,department,division,status,expires_at,submitted_at,created_at,drive_synced_at,drive_error'+(ckAdmin()?',web2_status,has_contact':'')).order('created_at',{ascending:false}).limit(500);
  if(error){box.innerHTML='<p class="note">'+cT('Gagal memuat.','Could not load.')+'</p>';$('ckTabs').innerHTML='';$('ckPosF').innerHTML='';return}
  CK.rows=data||[];ckRender();const ids=[...new Set(CK.rows.map(r=>r.created_by).filter(Boolean))].filter(i=>!(CK.names||{})[i]);if(ids.length){const {data:ps}=await sb.rpc('cv_recruiter_names');CK.names=Object.assign(CK.names||{},Object.fromEntries((ps||[]).map(x=>[x.id,x.name||''])));ckRender()}}
 const ckHue=id=>{let h=0;for(const c of String(id||''))h=(h*31+c.charCodeAt(0))%360;return h};
@@ -4172,8 +4172,8 @@ function ckRow(s){const exp=s.status==='open'&&Date.parse(s.expires_at)<Date.now
  const menu=items?`<details class="ckm"><summary class="btn ghost sm" aria-label="${cT('Menu lainnya','More')}">⋯</summary><div>${items}</div></details>`:'';
  const nm=s.candidate?String(s.candidate).toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):cT('Tanpa nama','No name');const ini=(String(s.candidate||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('')||'?').toUpperCase();
  return `<div class="scr ckc" data-sid="${esc(s.id)}"${sub?` title="${esc(st)}"`:''}><div class="ckh"><span class="ckav${sub?'':' w'}">${esc(ini)}</span><div class="ckn"><b>${esc(nm)}</b>${rec}</div></div><small title="${meta}">${sub?meta:(meta?meta+' · ':'')+st}${dr}</small><div class="sa">${main}${menu}</div></div>`}
-/* admin: send every finished CV that is not in Web 2 yet (never sent or failed), one after another */
-const ckW2Need=s=>ckDone(s)&&s.web2_status!=='sent';
+/* admin: send every finished CV with phone and email that is not in Web 2 yet (never sent or failed), one after another */
+const ckW2Need=s=>ckDone(s)&&s.web2_status!=='sent'&&s.has_contact===true;
 function ckW2Bar(box){let el=$('ckW2');if(!ckAdmin()||!box){if(el)el.hidden=true;return}
  if(!el){el=document.createElement('div');el.id='ckW2';el.className='ckw2';box.before(el);el.addEventListener('click',e=>{if(e.target.closest('[data-w2all]'))ckW2All()})}
  if(CK.w2run){el.hidden=false;el.innerHTML=`<span>${cT('Mengirim ke Web 2','Sending to Web 2')} ${CK.w2run.i}/${CK.w2run.n}…</span>`;return}
