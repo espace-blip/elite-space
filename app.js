@@ -4183,6 +4183,12 @@ async function ckW2All(){if(CK.w2run)return;const ids=CK.rows.filter(ckW2Need).m
  CK.w2run={i:0,n:ids.length};let ok=0,bad=0,off=false;
  for(const id of ids){CK.w2run.i++;ckW2Bar($('ckList'));try{const r=await ckCall('web2',id);const j=await r.json().catch(()=>({}));j.ok?ok++:bad++}catch(x){bad++;if(x&&x.error==='web2_off'){off=true;break}}}
  CK.w2run=null;toast(off?cT('Pengiriman ke Web 2 belum diatur.','Sending to Web 2 is not set up yet.'):ok+' '+cT('terkirim ke Web 2','sent to Web 2')+(bad?' · '+bad+' '+cT('gagal','failed'):''));ckLoad()}
+/* card grid helpers shared by CV Kandidat and Sesi screening: 3 rows per page, page buttons under the grid */
+function ckPer(box){const w=box.clientWidth||window.innerWidth;const cols=window.innerWidth<=600?2:Math.max(1,Math.floor((w+14)/234));return cols*3}
+function ckPgEl(box,id,go){let el=$(id);if(!el){el=document.createElement('nav');el.id=id;el.className='ckpg';el.setAttribute('aria-label','Halaman');box.after(el);el.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b||b.disabled)return;go(+b.dataset.pg);box.scrollIntoView({block:'nearest',behavior:'smooth'})})}return el}
+function ckPgPaint(el,pg,np){if(np<2){el.innerHTML='';return}const B=(p,l,on,dis)=>`<button type="button" data-pg="${p}"${on?' class="on" aria-current="page"':''}${dis?' disabled':''}>${l}</button>`;const out=[B(pg-1,'‹',0,pg===1)];
+ const pages=[...new Set([1,np,pg-1,pg,pg+1].filter(p=>p>=1&&p<=np))].sort((a,b)=>a-b);let prev=0;for(const p of pages){if(p-prev>1)out.push('<span>…</span>');out.push(B(p,p,p===pg));prev=p}
+ out.push(B(pg+1,'›',0,pg===np));el.innerHTML=out.join('')}
 function ckRender(){const box=$('ckList');if(!box)return;const R=CK.rows;
  ckW2Bar(box);
  const grp=s=>CK_FIELD[s.division]?s.division:'none';const n={hospitality:0,manufacture:0,none:0};R.forEach(s=>n[grp(s)]++);
@@ -4209,13 +4215,10 @@ function ckRender(){const box=$('ckList');if(!box)return;const R=CK.rows;
  const q=ckFold(CK.q);const hit=s=>!q||ckFold(s.candidate).includes(q);
  const L=inSt.filter(s=>(!CK.pos||ckKey(s.position)===CK.pos)&&hit(s));
  const sig=[CK.tab,CK.st,CK.rec,CK.pos,CK.q].join('|');if(sig!==CK.sig){CK.sig=sig;CK.pg=1}
- let pgEl=$('ckPg');if(!pgEl){pgEl=document.createElement('nav');pgEl.id='ckPg';pgEl.className='ckpg';pgEl.setAttribute('aria-label','Halaman');box.after(pgEl);pgEl.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b||b.disabled)return;CK.pg=+b.dataset.pg;ckRender();box.scrollIntoView({block:'nearest',behavior:'smooth'})})}
+ const pgEl=ckPgEl(box,'ckPg',p=>{CK.pg=p;ckRender()});
  pgEl.innerHTML='';
- if(L.length){const w=box.clientWidth||window.innerWidth;const cols=window.innerWidth<=600?2:Math.max(1,Math.floor((w+14)/234));const per=cols*3;const np=Math.ceil(L.length/per);CK.pg=Math.min(Math.max(1,CK.pg||1),np);
-  box.innerHTML=L.slice((CK.pg-1)*per,CK.pg*per).map(ckRow).join('');
-  if(np>1){const B=(p,l,on,dis)=>`<button type="button" data-pg="${p}"${on?' class="on" aria-current="page"':''}${dis?' disabled':''}>${l}</button>`;const out=[B(CK.pg-1,'‹',0,CK.pg===1)];
-   const pages=[...new Set([1,np,CK.pg-1,CK.pg,CK.pg+1].filter(p=>p>=1&&p<=np))].sort((a,b)=>a-b);let prev=0;for(const p of pages){if(p-prev>1)out.push('<span>…</span>');out.push(B(p,p,p===CK.pg));prev=p}
-   out.push(B(CK.pg+1,'›',0,CK.pg===np));pgEl.innerHTML=out.join('')}
+ if(L.length){const per=ckPer(box);const np=Math.ceil(L.length/per);CK.pg=Math.min(Math.max(1,CK.pg||1),np);
+  box.innerHTML=L.slice((CK.pg-1)*per,CK.pg*per).map(ckRow).join('');ckPgPaint(pgEl,CK.pg,np);
   return}
  let msg=!inTab.length?(CK.tab==='none'?cT('Tidak ada link di sini.','Nothing here.'):cT('Belum ada CV di ','No CVs in ')+esc(lab(CK.tab))+'. '+cT('CV muncul di sini setelah kandidat memilih bidang ini.','A CV shows here once the candidate picks this field.')):!inSt.length?(CK.st==='sub'?cT('Belum ada CV masuk.','No CVs in yet.'):cT('Tidak ada link yang menunggu.','No links waiting.')):cT('Tidak ada kandidat yang cocok.','No matching candidates.');
  if(q){const o=tabs.filter(t=>t!==CK.tab).map(t=>[t,R.filter(s=>grp(s)===t&&hit(s)).length]).filter(x=>x[1]);if(o.length)msg+=' '+o.map(([t,c])=>`<button type="button" class="cklnk" data-ckt="${t}">${cT('Ada '+c+' di '+lab(t),c+' in '+lab(t))}</button>`).join(' ')}
@@ -4224,8 +4227,8 @@ $('ckTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ckt]');
 $('ckSt').addEventListener('click',e=>{const b=e.target.closest('[data-cks]');if(!b)return;CK.st=b.dataset.cks;CK.pos='';ckRender()});
 $('ckPosF').addEventListener('change',e=>{CK.pos=e.target.value;ckRender()});
 $('ckRecF').addEventListener('change',e=>{CK.rec=e.target.value;CK.pos='';ckRender()});
-let ckRz=0,ckW=window.innerWidth;window.addEventListener('resize',()=>{clearTimeout(ckRz);ckRz=setTimeout(()=>{if(Math.abs(window.innerWidth-ckW)<40)return;ckW=window.innerWidth;const v=$('v-cvkandidat');if(v&&!v.hidden&&v.offsetParent)ckRender()},250)});
-document.addEventListener('click',e=>{document.querySelectorAll('#ckList details.ckm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('[data-ck]'))d.open=false})});
+let ckRz=0,ckW=window.innerWidth;window.addEventListener('resize',()=>{clearTimeout(ckRz);ckRz=setTimeout(()=>{if(Math.abs(window.innerWidth-ckW)<40)return;ckW=window.innerWidth;const v=$('v-cvkandidat');if(v&&!v.hidden&&v.offsetParent)ckRender();const vs=$('v-screening');if(vs&&!vs.hidden&&vs.offsetParent&&SCR.rows.length)scrRender()},250)});
+document.addEventListener('click',e=>{document.querySelectorAll('#ckList details.ckm[open],#scrList details.ckm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('[data-ck]'))d.open=false})});
 $('ckQ').addEventListener('input',e=>{CK.q=e.target.value;ckRender()});
 $('ckForm').onsubmit=async e=>{e.preventDefault();const m=$('ckMsg'),n=$('ckName').value.trim();if(!n)return;m.textContent='';
  const fld=ckAdmin()&&CK_FIELD[$('ckField').value]?$('ckField').value:null;
@@ -4351,10 +4354,41 @@ function scrPopClose(){const w=$('scrPop');if(!w)return;document.removeEventList
 async function scrStale(){const {data}=await sb.from('screenings').select('id,candidate,scheduled_at,call_id,created_at').eq('status','open').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(20);
  const now=Date.now();return (data||[]).filter(r=>r.call_id||!r.scheduled_at||Date.parse(r.scheduled_at)<now)}
 const scrWhen=r=>r.call_id?cT('sudah dimulai','already started'):r.scheduled_at?cT('jadwal','scheduled')+' '+new Date(r.scheduled_at).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'}):cT('tanpa jadwal','no schedule');
-async function scrLoad(){const box=$('scrList');if(!box||!sb)return;box.innerHTML='<p class="note">'+cT('Memuat…','Loading…')+'</p>';
- const {data,error}=await sb.from('screenings').select('*').order('created_at',{ascending:false}).limit(30);if(error){box.innerHTML='<p class="note">'+cT('Gagal memuat.','Could not load.')+'</p>';return}
- const L=data||[];SCR_ROWS=new Map(L.map(r=>[r.id,r]));box.innerHTML=L.length?L.map(s=>{const open=s.status==='open'&&Date.parse(s.expires_at)>Date.now();const st=!open?(s.status==='ended'?cT('Selesai','Ended'):cT('Kedaluwarsa','Expired')):cT('Aktif','Active');
-  return `<div class="scr"><div><b>${esc(s.candidate)}</b><small>${s.scheduled_at?new Date(s.scheduled_at).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'}):cT('Tanpa jadwal','No schedule')} · ${st}</small></div><div class="sa">${open?`<button class="btn sm" type="button" data-scr="join" data-id="${esc(s.id)}">${cT('Masuk ruangan','Enter room')}</button><button class="btn ghost sm" type="button" data-scr="copy" data-id="${esc(s.id)}">${cT('Salin pesan','Copy message')}</button><button class="btn ghost sm" type="button" data-scr="time" data-id="${esc(s.id)}">${cT('Ubah jadwal','Reschedule')}</button><button class="btn ghost sm" type="button" data-scr="end" data-id="${esc(s.id)}" style="color:var(--red)">${cT('Tutup','Close')}</button>`:''}</div>${open?`<div class="lk">${esc(scrLink(s.code))}</div>`:''}</div>`}).join(''):'<p class="note">'+cT('Belum ada sesi. Buat link pertama di atas.','No sessions yet. Create your first link above.')+'</p>'}
+/* Sesi screening: kartu seperti CV Kandidat (cari nama, filter status, halaman) */
+const SCR={rows:[],recs:new Map(),q:'',st:'',pg:1,sig:''};
+const scrState=s=>s.status==='open'&&Date.parse(s.expires_at)>Date.now()?'open':s.status==='ended'?'ended':'exp';
+const SCR_ST={open:[()=>cT('Aktif','Active'),140],ended:[()=>cT('Selesai','Ended'),45],exp:[()=>cT('Kedaluwarsa','Expired'),0]};
+const scrNm=n=>n?String(n).toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):cT('Tanpa nama','No name');
+async function scrLoad(){const box=$('scrList');if(!box||!sb)return;if(!SCR.rows.length)box.innerHTML='<p class="note">'+cT('Memuat…','Loading…')+'</p>';
+ const [{data,error},rq]=await Promise.all([sb.from('screenings').select('*').order('created_at',{ascending:false}).limit(300),sb.from('screening_recordings').select('id,screening_id,drive_id,duration_s,created_at').order('created_at',{ascending:false}).limit(300)]);
+ if(error){box.innerHTML='<p class="note">'+cT('Gagal memuat.','Could not load.')+'</p>';$('scrTool').hidden=true;const p=$('scrPg');if(p)p.innerHTML='';return}
+ SCR.rows=data||[];SCR_ROWS=new Map(SCR.rows.map(r=>[r.id,r]));SCR.recs=new Map();((rq&&rq.data)||[]).forEach(r=>{if(r.screening_id&&!SCR.recs.has(r.screening_id))SCR.recs.set(r.screening_id,r)});scrRender()}
+function scrCard(s){const k=scrState(s),open=k==='open',rec=SCR.recs.get(s.id),[stl,hue]=SCR_ST[k];
+ const when=s.scheduled_at?new Date(s.scheduled_at).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'}):cT('Tanpa jadwal','No schedule');
+ const sub=when+(rec?' · '+cT('Rekaman','Recording')+' '+callDur((rec.duration_s||0)*1000):'');
+ const M=(a,l,c,x)=>`<button type="button" data-scr="${a}" data-id="${esc(s.id)}"${x||''}${c?` class="${c}"`:''}>${l}</button>`;
+ const D=rec?` data-did="${esc(rec.drive_id)}"`:'';
+ const L2=(a,b)=>`<span class="l1">${a}</span><span class="l2">${b}</span>`;
+ const main=open?`<button class="btn sm" type="button" data-scr="join" data-id="${esc(s.id)}">${L2(cT('Masuk ruangan','Enter room'),cT('Masuk','Enter'))}</button>`
+  :rec?`<button class="btn sm" type="button" data-scr="rec"${D}>${L2(cT('Lihat rekaman','View recording'),cT('Rekaman','Recording'))}</button>`
+  :`<span class="btn ghost sm" aria-disabled="true">${cT('Tanpa rekaman','No recording')}</span>`;
+ const items=(open?M('copy',cT('Salin pesan','Copy message'))+M('link',cT('Salin link','Copy link'))+M('time',cT('Ubah jadwal','Reschedule')):'')
+  +(rec?(open?M('rec',cT('Lihat rekaman','View recording'),'',D):'')+M('dl',cT('Unduh rekaman','Download recording'),'',D)+M('drive',cT('Buka di Drive','Open in Drive'),'',D):'')
+  +(open?M('end',cT('Tutup link','Close link'),'dng'):'');
+ const menu=items?`<details class="ckm"><summary class="btn ghost sm" aria-label="${cT('Menu lainnya','More')}">⋯</summary><div>${items}</div></details>`:'';
+ return `<div class="scr ckc"><div class="ckh"><span class="ckav${k==='exp'?' w':''}">${esc(scrIni(s.candidate))}</span><div class="ckn"><b>${esc(scrNm(s.candidate))}</b><span class="ckrec${k==='exp'?' g':''}" style="--h:${hue}">${esc(stl())}</span></div></div><small title="${esc(sub)}">${esc(sub)}</small><div class="sa">${main}${menu}</div></div>`}
+function scrRender(){const box=$('scrList');if(!box)return;const R=SCR.rows;$('scrTool').hidden=!R.length;
+ const n={open:0,ended:0,exp:0};R.forEach(s=>n[scrState(s)]++);if(SCR.st&&!n[SCR.st])SCR.st='';
+ $('scrStF').innerHTML=[['',cT('Semua status','All statuses'),R.length],...['open','ended','exp'].filter(k=>n[k]).map(k=>[k,SCR_ST[k][0](),n[k]])].map(([v,l,c])=>`<option value="${v}"${SCR.st===v?' selected':''}>${esc(l)} (${c})</option>`).join('');
+ const q=ckFold(SCR.q);const L=R.filter(s=>(!SCR.st||scrState(s)===SCR.st)&&(!q||ckFold(s.candidate).includes(q)));
+ const sig=[SCR.st,SCR.q].join('|');if(sig!==SCR.sig){SCR.sig=sig;SCR.pg=1}
+ const pgEl=ckPgEl(box,'scrPg',p=>{SCR.pg=p;scrRender()});pgEl.innerHTML='';
+ if(!L.length){box.innerHTML='<p class="note">'+(R.length?cT('Tidak ada sesi yang cocok.','No matching sessions.'):cT('Belum ada sesi. Buat link pertama di atas.','No sessions yet. Create your first link above.'))+'</p>';return}
+ const per=ckPer(box),np=Math.ceil(L.length/per);SCR.pg=Math.min(Math.max(1,SCR.pg||1),np);
+ box.innerHTML=L.slice((SCR.pg-1)*per,SCR.pg*per).map(scrCard).join('');ckPgPaint(pgEl,SCR.pg,np)}
+$('scrQ').addEventListener('input',e=>{SCR.q=e.target.value;scrRender()});
+$('scrStF').addEventListener('change',e=>{SCR.st=e.target.value;scrRender()});
+function scrPrev(did){const w=document.createElement('div');w.className='scrprev';w.innerHTML=`<div class="scrprevb"><button type="button" class="cic" aria-label="${cT('Tutup','Close')}">${cIco('x',18)}</button><iframe src="https://drive.google.com/file/d/${encodeURIComponent(did)}/preview" allow="autoplay" allowfullscreen></iframe></div>`;w.addEventListener('click',ev=>{if(ev.target===w||ev.target.closest('.cic'))w.remove()});document.body.appendChild(w)}
 $('scrForm').onsubmit=async e=>{e.preventDefault();const n=$('scrName').value.trim();if(!n)return;
  let L=[];try{L=await scrStale()}catch(x){}if(!L.length){scrCreate();return}
  const paint=()=>L.map(r=>`<div class="pr"><span><b>${esc(r.candidate)}</b><small>${scrWhen(r)}</small></span><button type="button" class="btn ghost sm" data-close="${esc(r.id)}" style="color:var(--red)">${cT('Tutup link','Close link')}</button></div>`).join('');
@@ -4367,9 +4401,18 @@ async function scrCreate(){const m=$('scrMsg'),n=$('scrName').value.trim();if(!n
  const {data,error}=await sb.rpc('screening_create',{p_candidate:n,p_scheduled:at,p_note:null});if(error){m.textContent=cT('Gagal membuat link.','Could not create the link.');m.className='lmsg err';return}
  $('scrName').value='';$('scrAt').value='';try{await navigator.clipboard.writeText(scrInvite(data));m.textContent=cT('Link dibuat dan pesan undangan tersalin. Tempel di WhatsApp kandidat.','Link created and the invitation message copied. Paste it into WhatsApp.')}catch(x){m.textContent=cT('Link dibuat.','Link created.')}m.className='lmsg ok';scrLoad()}
 $('scrList').addEventListener('click',async e=>{const b=e.target.closest('[data-scr]');if(!b)return;const a=b.dataset.scr;
+ const dm=b.closest('details.ckm');if(dm)dm.open=false;
+ if(a==='rec'){scrPrev(b.dataset.did);return}
+ if(a==='dl'){window.open('https://drive.google.com/uc?export=download&id='+encodeURIComponent(b.dataset.did),'_blank','noopener');return}
+ if(a==='drive'){window.open('https://drive.google.com/file/d/'+encodeURIComponent(b.dataset.did)+'/view','_blank','noopener');return}
+ if(a==='link'){const r=SCR_ROWS.get(b.dataset.id);if(!r)return;try{await navigator.clipboard.writeText(scrLink(r.code));toast(cT('Link tersalin','Link copied'))}catch(x){toast(scrLink(r.code))}return}
  if(a==='copy'){const r=SCR_ROWS.get(b.dataset.id);if(!r)return;try{await navigator.clipboard.writeText(scrInvite(r));toast(cT('Pesan tersalin','Message copied'))}catch(x){toast(scrLink(r.code))}}
  else if(a==='end'){if(!confirm(cT('Tutup sesi ini? Link kandidat tidak berlaku lagi.','Close this session? The candidate link stops working.')))return;await sb.rpc('screening_end',{p_id:b.dataset.id});scrLoad()}
  else if(a==='join')scrHostStart(b.dataset.id,b)
+ else if(a==='time'&&b.closest('.ckc')){const r=SCR_ROWS.get(b.dataset.id);if(!r)return;
+  const w=scrPop(cT('Ubah jadwal','Reschedule')+': '+esc(scrNm(r.candidate)),`<input type="datetime-local" id="scrRsAt" value="${scrLocalVal(r.scheduled_at)}" aria-label="${cT('Jadwal baru','New time')}" style="width:100%">`,
+   [{t:cT('Batal','Cancel'),ghost:true},...(r.scheduled_at?[{t:cT('Hapus jadwal','Remove time'),ghost:true,f:bb=>scrRsSave(r.id,'',bb)}]:[]),{t:cT('Simpan','Save'),f:bb=>{const v=$('scrRsAt').value;if(!v){toast(cT('Pilih tanggal dan jam dulu.','Pick a date and time first.'));return}scrRsSave(r.id,v,bb)}}]);
+  const i=w.querySelector('input');try{i.focus()}catch(x){}}
  else if(a==='time'){const row=b.closest('.scr'),r=SCR_ROWS.get(b.dataset.id);if(!row||!r)return;const ex=row.querySelector('.rs');if(ex){ex.remove();return}
   row.insertAdjacentHTML('beforeend',`<div class="rs"><input type="datetime-local" value="${scrLocalVal(r.scheduled_at)}" aria-label="${cT('Jadwal baru','New time')}"><button class="btn sm" type="button" data-scr="tsave" data-id="${esc(r.id)}">${cT('Simpan','Save')}</button>${r.scheduled_at?`<button class="btn ghost sm" type="button" data-scr="tclear" data-id="${esc(r.id)}">${cT('Hapus jadwal','Remove time')}</button>`:''}<button class="btn ghost sm" type="button" data-scr="tcancel">${cT('Batal','Cancel')}</button></div>`);
   const i=row.querySelector('.rs input');try{i.focus();if(i.showPicker)i.showPicker()}catch(x){}}
@@ -4377,6 +4420,8 @@ $('scrList').addEventListener('click',async e=>{const b=e.target.closest('[data-
  else if(a==='tsave'||a==='tclear'){const x=b.closest('.rs'),v=a==='tclear'?'':x.querySelector('input').value;if(a==='tsave'&&!v){toast(cT('Pilih tanggal dan jam dulu.','Pick a date and time first.'));return}
   b.disabled=true;const {error}=await sb.rpc('screening_reschedule',{p_id:b.dataset.id,p_at:v?new Date(v).toISOString():null});
   if(error){b.disabled=false;toast(cT('Jadwal gagal diubah.','Could not change the time.'));return}toast(v?cT('Jadwal diubah','Time updated'):cT('Jadwal dihapus','Time removed'));scrLoad()}});
+async function scrRsSave(id,v,btn){btn.disabled=true;const {error}=await sb.rpc('screening_reschedule',{p_id:id,p_at:v?new Date(v).toISOString():null});
+ if(error){btn.disabled=false;toast(cT('Jadwal gagal diubah.','Could not change the time.'));return}scrPopClose();toast(v?cT('Jadwal diubah','Time updated'):cT('Jadwal dihapus','Time removed'));scrLoad()}
 async function scrAfterCall(id,name){try{const {data:r}=await sb.from('screenings').select('id,status').eq('id',id).maybeSingle();if(!r||r.status!=='open'||CALL)return;
  scrPop(cT('Screening sudah selesai?','Is the screening finished?'),`<p>${cT('Link screening untuk','The screening link for')} <b>${esc(name||'')}</b> ${cT('masih aktif. Tutup sekarang supaya tidak dipakai lagi?','is still active. Close it now so it cannot be used again?')}</p>`,
   [{t:cT('Nanti','Later'),ghost:true},{t:cT('Tutup link','Close link'),f:async b=>{b.disabled=true;const {error}=await sb.rpc('screening_end',{p_id:id});scrPopClose();toast(error?cT('Gagal menutup link.','Could not close the link.'):cT('Link ditutup','Link closed'));try{scrLoad()}catch(x){}}}])}catch(e){}}
@@ -4466,7 +4511,7 @@ function scrRecStop(silent,cc){const c=cc||CALL;if(!c||!c.rec)return;const R=c.r
    try{const r=await gfetch(UPL+'?uploadType=resumable&fields=id',{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':blob.type},body:JSON.stringify(meta)});const loc=r.headers.get('Location');if(loc){const up=await fetch(loc,{method:'PUT',headers:{'Content-Type':blob.type},body:blob});if(up.ok)fid=(await up.json()).id}}catch(e){}
    if(!fid){const bd='esb'+Date.now();const body=new Blob([`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: ${blob.type}\r\n\r\n`,blob,`\r\n--${bd}--`]);const r=await gfetch(UPL+'?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body});fid=(await r.json()).id}
    const {error}=await sb.from('screening_recordings').insert({screening_id:R.scr,candidate:R.title,drive_id:fid,name,size:blob.size,duration_s:Math.round((Date.now()-R.t0)/1000)});if(error)throw error;
-   toast(cT('Rekaman tersimpan di Google Drive (folder Elite Space/Screening).','Recording saved to Google Drive (Elite Space/Screening).'));if(view==='screening')scrRecLoad()}
+   toast(cT('Rekaman tersimpan di Google Drive (folder Elite Space/Screening).','Recording saved to Google Drive (Elite Space/Screening).'));if(view==='screening'){scrRecLoad();scrLoad()}}
   catch(e){toast(cT('Gagal menyimpan rekaman ke Drive: ','Could not save the recording to Drive: ')+gErr(e));try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}catch(x){}}};
  try{R.rec.stop()}catch(e){R.cleanup()}}
 async function scrRecLoad(){const box=$('scrRecs');if(!box||!sb)return;const {data,error}=await sb.from('screening_recordings').select('*').order('created_at',{ascending:false}).limit(50);
@@ -4474,8 +4519,8 @@ async function scrRecLoad(){const box=$('scrRecs');if(!box||!sb)return;const {da
  const L=data||[];const sz=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' kB';
  box.innerHTML=L.length?L.map(r=>`<div class="scr"><div><b>${esc(r.candidate||r.name)}</b><small>${new Date(r.created_at).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'})} · ${callDur((r.duration_s||0)*1000)} · ${sz(r.size||0)}</small></div><div class="sa"><button class="btn sm" type="button" data-rec="prev" data-id="${esc(r.drive_id)}">${cT('Pratinjau','Preview')}</button><a class="btn ghost sm" href="https://drive.google.com/uc?export=download&id=${esc(r.drive_id)}" target="_blank" rel="noopener">${cT('Unduh','Download')}</a><a class="btn ghost sm" href="https://drive.google.com/file/d/${esc(r.drive_id)}/view" target="_blank" rel="noopener">${cT('Buka di Drive','Open in Drive')}</a><button class="btn ghost sm" type="button" data-rec="del" data-id="${esc(r.id)}" data-did="${esc(r.drive_id)}" style="color:var(--red)">${cT('Hapus','Delete')}</button></div></div>`).join(''):'<p class="note">'+cT('Belum ada rekaman. Tekan tombol rekam (titik merah) saat screening.','No recordings yet. Press the record button (red dot) during a screening.')+'</p>'}
 $('scrRecs').addEventListener('click',async e=>{const b=e.target.closest('[data-rec]');if(!b)return;
- if(b.dataset.rec==='prev'){const w=document.createElement('div');w.className='scrprev';w.innerHTML=`<div class="scrprevb"><button type="button" class="cic" aria-label="${cT('Tutup','Close')}">${cIco('x',18)}</button><iframe src="https://drive.google.com/file/d/${encodeURIComponent(b.dataset.id)}/preview" allow="autoplay" allowfullscreen></iframe></div>`;w.addEventListener('click',ev=>{if(ev.target===w||ev.target.closest('.cic'))w.remove()});document.body.appendChild(w)}
- else if(b.dataset.rec==='del'){if(!confirm(cT('Hapus rekaman ini dari Elite Space dan Google Drive?','Delete this recording from Elite Space and Google Drive?')))return;b.disabled=true;try{await gfetch(DRV+'/'+encodeURIComponent(b.dataset.did),{method:'DELETE'})}catch(x){}await sb.from('screening_recordings').delete().eq('id',b.dataset.id);scrRecLoad()}});
+ if(b.dataset.rec==='prev')scrPrev(b.dataset.id)
+ else if(b.dataset.rec==='del'){if(!confirm(cT('Hapus rekaman ini dari Elite Space dan Google Drive?','Delete this recording from Elite Space and Google Drive?')))return;b.disabled=true;try{await gfetch(DRV+'/'+encodeURIComponent(b.dataset.did),{method:'DELETE'})}catch(x){}await sb.from('screening_recordings').delete().eq('id',b.dataset.id);scrRecLoad();scrLoad()}});
 
 /* Catatan panggilan di chat: "[call]{...}" dikirim server saat panggilan berakhir */
 function callLog(b){if(typeof b!=='string'||!b.startsWith('[call]'))return null;try{const j=JSON.parse(b.slice(6));return j&&j.r?j:null}catch(e){return null}}
