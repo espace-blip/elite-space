@@ -3393,9 +3393,10 @@ document.addEventListener('submit',async e=>{if(e.target.id==='kbRenF'){e.preven
  if(!doc){A.err=kbErr('bad_doc');kbRender();return}
  A.busy=true;kbRender();
  let tab,label;
+ // Sheets yang punya beberapa tab hotel (misal PETRA MARE, SEA CRETE, OSTRIA) dibaca dari semua tab hotel itu ("*"), bukan tab Tracker ringkasan yang bisa tertinggal.
  try{const j=await kbCall({action:'tabs',doc});const ok=j.ok&&j.ok.length?j.ok:[];
   if(!ok.length){A.busy=false;A.err=kbErr('empty');kbRender();return}
-  tab=ok.find(t=>/tracker/i.test(t))||(j.hotel_tabs&&j.hotel_tabs.length>1?'*':ok[0]);label=((j.title||'').trim()||(tab==='*'?j.hotel_tabs.map(t=>t.trim()).join(', '):tab)).slice(0,80)}
+  tab=j.hotel_tabs&&j.hotel_tabs.length>1?'*':(ok.find(t=>/tracker/i.test(t))||ok[0]);label=((j.title||'').trim()||(tab==='*'?j.hotel_tabs.map(t=>t.trim()).join(', '):tab)).slice(0,80)}
  catch(x){A.busy=false;A.err=kbErr(x&&x.error);kbRender();return}
  if(kbVis().some(s=>s.doc_id===doc&&s.tab===tab)){A.busy=false;A.err=kT('Link ini sudah ada di daftarmu.','This link is already in your list.');kbRender();return}
  const {data:{session}}=await sb.auth.getSession();
