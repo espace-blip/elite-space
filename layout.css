@@ -50,7 +50,12 @@
 @media (min-width:901px){
  .igl:has(>:nth-child(2)[hidden]){grid-template-columns:minmax(0,1fr)}
  .igl:has(>:nth-child(2)[hidden])>.panel:first-child>.btn.sm{width:auto!important;padding-left:22px;padding-right:22px}
- .igl:has(>:nth-child(2)[hidden]) :is(#axList,#rcList,#ppList,#igList){grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+ .igl:has(>:nth-child(2)[hidden]) :is(#axList,#rcList,#ppList,#igList,#bkList){grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+ .igl:has(>:nth-child(2)[hidden])>.ppside>.panel>.btn.sm{width:auto!important;padding-left:22px;padding-right:22px}
+ /* Paid Promote: detail bukti posting terbuka, kembali ke kolom daftar 250px + isi */
+ .igl:has(>#bkView:not([hidden])){grid-template-columns:250px minmax(0,1fr)}
+ .igl:has(>#bkView:not([hidden]))>.ppside>.panel>.btn.sm{width:100%!important}
+ .igl:has(>#bkView:not([hidden])) :is(#ppList,#bkList){grid-template-columns:minmax(0,1fr)}
 }
 
 /* Prinsip dari panduan desain: judul tidak menyisakan satu kata di baris terakhir,
