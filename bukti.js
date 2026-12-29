@@ -142,7 +142,7 @@
   };
 
   async function boot() {
-    if (!sb || !/^[0-9a-f]{64}$/.test(token)) { $('sub').textContent = 'Elite International Recruitment'; stateMsg('Link tidak ditemukan', 'Pastikan link yang kamu buka lengkap, sama persis dengan yang dikirim tim Elite.'); return; }
+    if (!sb || !(/^[0-9a-f]{64}$/.test(token) || /^[a-z0-9-]{1,40}-[a-z2-9]{6}$/.test(token))) { $('sub').textContent = 'Elite International Recruitment'; stateMsg('Link tidak ditemukan', 'Pastikan link yang kamu buka lengkap, sama persis dengan yang dikirim tim Elite.'); return; }
     let data = null, error = null;
     for (let k = 0; k < 2; k++) { ({ data, error } = await sb.rpc('pp_proof_get', { p_token: token })); if (!error) break; }
     $('sub').textContent = 'Elite International Recruitment';
