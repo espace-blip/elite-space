@@ -2668,10 +2668,10 @@ function txDate(line){const l=line.toLowerCase();let m,y,mo,d;
  if((m=l.match(/\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b/))){y=+m[1];mo=+m[2];d=+m[3]}
  else if((m=l.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})\b/))){d=+m[1];mo=+m[2];y=+m[3];if(y<100)y+=2000}
  else if((m=l.match(/\b(\d{1,2})\s*([a-z]{3,9})\.?,?\s*(\d{4})\b/))&&TX_MON[m[2]]){d=+m[1];mo=TX_MON[m[2]];y=+m[3]}
- else if((m=l.match(/\b([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})\b/))&&TX_MON[m[1]]){mo=TX_MON[m[1]];d=+m[2];y=+m[3]}
+ else if((m=l.match(/\b([a-z]{3,9})\.?\s+(\d{1,2}),?\s*(\d{4})\b/))&&TX_MON[m[1]]){mo=TX_MON[m[1]];d=+m[2];y=+m[3]}
  if(!m||!(y>=2000&&y<2100&&mo>=1&&mo<=12&&d>=1&&d<=31))return null;return {v:`${y}-${txP2(mo)}-${txP2(d)}`,rest:line.slice(0,m.index)+' '+line.slice(m.index+m[0].length)}}
 function txTime(s){const m=String(s).match(/(?:^|[^\d.,:])([01]?\d|2[0-3])[:.]([0-5]\d)(?:[:.]([0-5]\d))?\s*(am|pm)?(?![\d.,])/i);if(!m)return null;let h=+m[1];const ap=(m[4]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;return `${txP2(h)}:${m[2]}`}
-const TX_RCPT=/^(nama penerima|nama tujuan|rekening tujuan|ke rekening|penerima|tujuan|kepada|ke|to|recipient|beneficiary(?: name)?|destination)\b\s*[:\-–]?\s*/i;
+const TX_RCPT=/^(nama penerima|nama tujuan|rekening tujuan|ke rekening|penerima|tujuan|kepada|ke|to account|to|recipient|beneficiary(?: name)?|destination)\b\s*[:\-–]?\s*/i;
 const TX_SEND=/^(sumber dana|rekening sumber|dari rekening|dari|pengirim|from|sender|source of fund|source)\b/i;
 const TX_STOP=/^(beneficiary bank|charge|corporate name|transaction type|sumber|dari|pengirim|from|sender|nominal|jumlah|amount|biaya|fee|admin|total|berita|catatan|keterangan|pesan|note|remark|no\.?\s*ref|nomor ref|ref|reference|id transaksi|transaction|no\.?\s*transaksi|waktu|tanggal|date|time|jenis|metode|status|kode)\b/i;
 /* salah baca OCR yang sering muncul: titik dua terbaca ©/®/¢/;, huruf l terbaca 1/I di label */
@@ -2690,7 +2690,7 @@ function txParse(text){const L=String(text||'').replace(/[“”«»•|]/g,' ')
  const val=(re)=>{for(let i=0;i<L.length;i++){const m=L[i].match(re);if(m){const v=L[i].slice(m[0].length).replace(/^[\s:\-–]+/,'').trim();if(v)return v;const nx=L[i+1];if(nx&&!TX_STOP.test(nx)&&!TX_RCPT.test(nx))return nx}}return ''};
  const isRek=s=>{const d=String(s).replace(/[\s\-.]/g,'');return /^\d{6,20}$/.test(d)};
  const rekOf=s=>{const m=String(s).match(/(\d[\d\s\-.]{4,26}\d)/g);if(!m)return '';const c=m.map(x=>x.trim()).find(x=>{const d=x.replace(/[\s\-.]/g,'');return /^\d{6,20}$/.test(d)&&!txDate(x)});return c||''};
- for(const l of L){const m=l.match(/^(to account|beneficiary account|destination account|rekening tujuan|ke rekening|rekening penerima)\s*[:\-–]?\s*(\d[\d\s.\-]{4,28}\d)\s*[-–]\s*(?:(?:idr|usd|rp)\s*[-–]\s*)?([A-Za-z].{1,80})$/i);if(m){R.rek=m[2].trim();R.name=m[3].replace(/[^A-Za-z.)]+$/,'').trim();break}}
+ for(const l of L){const m=l.match(/^(to account|beneficiary account|destination account|rekening tujuan|ke rekening|rekening penerima)\s*(?:[:\-–]|[1lI|!](?=\s+\d{8}))?\s*(\d[\d\s.\-]{4,28}\d)\s*[-–]\s*(?:(?:idr|usd|rp)\s*[-–]\s*)?([A-Za-z].{1,80})$/i);if(m){R.rek=m[2].trim();R.name=m[3].replace(/[^A-Za-z.)]+$/,'').trim();break}}
  if(!R.name){const nm=val(/^(nama penerima|nama tujuan|beneficiary name|recipient name|nama rekening)\b\s*[:\-–]?/i);if(nm&&!isRek(nm))R.name=nm}
  {const nt=val(/^(extended payment detail|payment detail)\b\s*[:\-–]?/i)||val(/^(remark|berita|keterangan|catatan|deskripsi|description|pesan)\b\s*[:\-–]?/i);if(nt&&nt.replace(/[^A-Za-z]/g,'').length>=3)R.note=nt.slice(0,300)}
  const bk=val(/^(beneficiary bank|bank tujuan|bank penerima|nama bank|bank)\s*[:\-–]/i)||val(/^(beneficiary bank|bank tujuan|bank penerima|nama bank)\b/i);if(bk)R.bank=txBank(bk)||bk.replace(/^bank\s+/i,m=>m).slice(0,40);
@@ -2817,16 +2817,34 @@ function rcList(){const fa=$('rcAccF');const H=[...new Set(adrs().map(r=>accKey(
 const adpays=()=>Array.isArray(S.adpay)?S.adpay:(S.adpay=[]);const rekKey=x=>String(x||'').replace(/\D/g,'');
 const payLabel=x=>(x.acc?'@'+x.acc+' — ':'')+[x.name||'-',x.bank,x.rek].filter(Boolean).join(' · ');
 function rcPayMatch(r,anyAcc){const k=rekKey(r.rek);if(k.length<6)return null;const L=adpays().filter(x=>rekKey(x.rek)===k).sort((a,b)=>String(b.used).localeCompare(String(a.used)));return (!anyAcc&&L.find(x=>accKey(x.acc)===accKey(r.acc)))||(anyAcc||!r.acc?L[0]:null)||null}
-function rcPayUI(){if(!RC)return;const en=LANG==='en';const L=[...adpays()].sort((a,b)=>String(b.used).localeCompare(String(a.used))||a.name.localeCompare(b.name));const cur=rcPayMatch(RC);
+/* nama penerima tanpa PT/CV/Tbk, spasi, titik, huruf besar-kecil */
+const rcPayName=s=>String(s||'').toUpperCase().replace(/\b(PT|CV|TBK|UD|PD)\b\.?/g,' ').replace(/[^A-Z]/g,'');
+const rcBankKey=s=>(txBank(s)||String(s||'')).toLowerCase().replace(/[^a-z]/g,'');
+function rcPayCur(r){if(!r)return null;const m=rcPayMatch(r);if(m)return m;const x=r._payId&&adpays().find(y=>y.id===r._payId);return x&&rekKey(x.rek)===rekKey(r.rek)&&rekKey(r.rek).length>=6?x:null}
+/* cari penerima tersimpan dari hasil baca bukti transfer. Rekening diutamakan; nama dipakai bila rekening tidak terbaca.
+   Tidak memilih apa pun bila ragu (beberapa rekening, nama/bank/rekening beda): hasilnya {pick} atau {warn} */
+function rcPayFind(P,acc){const en=LANG==='en';const best=L=>[...L].sort((a,b)=>(accKey(b.acc)===accKey(acc))-(accKey(a.acc)===accKey(acc))||String(b.used).localeCompare(String(a.used)))[0];
+ const nk=rcPayName(P.name);const sameName=x=>{const j=rcPayName(x.name);return !!j&&nk.length>=4&&(j===nk||(nk.length>=12&&rcLev(j,nk)<=2))};
+ const rk=rekKey(P.rek);const byRek=rk.length>=6?adpays().filter(x=>rekKey(x.rek)===rk):[];
+ if(byRek.length){const named=nk?byRek.filter(sameName):byRek;if(named.length)return {pick:best(named)};
+  const x=best(byRek);return {warn:en?`The account ${P.rek} is saved for ${x.name}, not ${P.name}. Check before saving`:`Rekening ${P.rek} tersimpan atas nama ${x.name}, bukan ${P.name}. Cek dulu sebelum disimpan`}}
+ const byName=nk?adpays().filter(sameName):[];if(!byName.length)return {};
+ const reks=[...new Set(byName.map(x=>rekKey(x.rek)).filter(Boolean))];
+ if(reks.length>1)return {warn:en?`${reks.length} saved recipients are named ${byName[0].name} with different accounts. Choose the right one`:`Ada ${reks.length} penerima tersimpan bernama ${byName[0].name} dengan rekening berbeda. Pilih yang benar`};
+ const x=best(byName);
+ if(rk.length>=6){const sk=rekKey(x.rek),ocr=sk.length===rk.length+1&&sk.endsWith(rk)?(en?`. The saved account looks like it has an extra digit in front (misread), so you can save the right one`:`. Rekening tersimpan sepertinya kelebihan satu angka di depan (salah baca), jadi kamu bisa simpan yang benar`):'';return {warn:(en?`The name matches saved recipient ${x.name}, but the account on the proof (${P.rek}) differs from the saved one (${x.rek}). The proof’s account is used`:`Nama sama dengan penerima tersimpan ${x.name}, tapi no. rekening di bukti (${P.rek}) beda dengan yang tersimpan (${x.rek}). Rekening dari bukti yang dipakai`)+ocr}}
+ if(P.bank&&x.bank&&rcBankKey(P.bank)!==rcBankKey(x.bank))return {warn:en?`The name matches saved recipient ${x.name}, but the bank differs (${P.bank} vs ${x.bank}). Choose or fill it in yourself`:`Nama sama dengan penerima tersimpan ${x.name}, tapi banknya beda (${P.bank} dan ${x.bank}). Pilih atau isi sendiri`};
+ return {pick:x}}
+function rcPayUI(){if(!RC)return;const en=LANG==='en';const L=[...adpays()].sort((a,b)=>String(b.used).localeCompare(String(a.used))||a.name.localeCompare(b.name));const cur=rcPayCur(RC);
  $('rcPayee').innerHTML=`<option value="">${en?(L.length?'— Choose a saved recipient —':'No saved recipients yet'):(L.length?'— Pilih penerima tersimpan —':'Belum ada penerima tersimpan')}</option>`+L.map(x=>`<option value="${esc(x.id)}">${esc(payLabel(x))}</option>`).join('');
  $('rcPayee').value=cur?cur.id:'';$('rcPayDel').hidden=!cur;$('rcPaySave').hidden=!!cur||!(RC.name&&rekKey(RC.rek).length>=6);
- $('rcPayHint').textContent=cur?(en?'Saved recipient. Drop the screenshot: only the date, time and amount will be filled in.':'Penerima tersimpan. Tinggal tempel screenshot, yang diisi cuma tanggal, jam, dan nominal.'):(L.length?'':(en?'Recipients are saved automatically when you save a receipt.':'Penerima otomatis tersimpan saat kamu menyimpan kuitansi.'))}
+ $('rcPayHint').textContent=cur&&RC._payAuto===cur.id?(en?'Chosen automatically from the proof of transfer because the recipient matches. Check it before saving.':'Dipilih otomatis dari bukti transfer karena penerimanya sama. Cek dulu sebelum disimpan.'):cur?(en?'Saved recipient. Drop the screenshot: only the date, time and amount will be filled in.':'Penerima tersimpan. Tinggal tempel screenshot, yang diisi cuma tanggal, jam, dan nominal.'):(L.length?'':(en?'Recipients are saved automatically when you save a receipt.':'Penerima otomatis tersimpan saat kamu menyimpan kuitansi.'))}
 function rcPayApply(x){const r=RC;r.name=x.name;r.bank=x.bank;r.rek=x.rek;if(x.acc)r.acc=x.acc;if(x.pf&&r._new&&!r._pfTouched)r.pf=x.pf;if(r.auto){delete r.auto.name;delete r.auto.bank;delete r.auto.rek}}
 function rcPayRemember(r){if(!r.name||rekKey(r.rek).length<6)return;const ex=rcPayMatch(r);const now=new Date().toISOString();
  if(ex){ex.name=r.name;ex.bank=r.bank;ex.rek=r.rek;ex.acc=r.acc||ex.acc;ex.pf=r.pf||ex.pf;ex.used=now}else adpays().push({id:uid('py'),name:r.name,bank:r.bank,rek:r.rek,acc:r.acc,pf:r.pf,used:now});S.adpay=norm({adpay:adpays()}).adpay}
-$('rcPayee').addEventListener('change',e=>{if(!RC)return;const x=adpays().find(y=>y.id===e.target.value);if(!x)return;rcPayApply(x);rcForm();rcSetDirty()});
+$('rcPayee').addEventListener('change',e=>{if(!RC)return;const x=adpays().find(y=>y.id===e.target.value);if(!x)return;rcPayApply(x);RC._payId=x.id;delete RC._payAuto;rcForm();rcSetDirty()});
 $('rcPaySave').onclick=()=>{if(!RC)return;rcPayRemember(RC);save();rcPayUI();toast(LANG==='en'?'Recipient saved':'Penerima disimpan')};
-$('rcPayDel').onclick=()=>{const x=RC&&rcPayMatch(RC);if(!x||!confirm(LANG==='en'?`Remove "${x.name}" from saved recipients?`:`Hapus "${x.name}" dari penerima tersimpan?`))return;S.adpay=adpays().filter(y=>y.id!==x.id);save();rcPayUI()};
+$('rcPayDel').onclick=()=>{const x=RC&&rcPayCur(RC);if(!x||!confirm(LANG==='en'?`Remove "${x.name}" from saved recipients?`:`Hapus "${x.name}" dari penerima tersimpan?`))return;S.adpay=adpays().filter(y=>y.id!==x.id);save();rcPayUI()};
 const RCF={date:'rcDate',time:'rcTime',amount:'rcAmt',name:'rcName',bank:'rcBank',rek:'rcRek',ref:'rcRef',note:'rcNote'};
 function rcForm(){const r=RC;adAccSel($('rcAcc'),r.acc);$('rcPf').value=r.pf;$('rcPurpose').value=r.purpose;$('rcDate').value=r.date||'';$('rcTime').value=r.time||'';$('rcCur').value=r.cur;
  $('rcAmt').value=r.amount!=null&&isFinite(r.amount)?(+r.amount).toLocaleString(r.cur==='USD'?'en-US':'id-ID',{maximumFractionDigits:2}):'';$('rcName').value=r.name||'';$('rcBank').value=r.bank||'';$('rcRek').value=r.rek||'';$('rcRef').value=r.ref||'';$('rcNo').value=r.no||'';$('rcLang').value=r.lang;$('rcNote').value=r.note||'';$('rcBy').value=r.by||'';
@@ -2858,14 +2876,15 @@ async function rcIngest(file){if(!file)return;const en=LANG==='en';if(!RC){if(!p
  if(r._img&&/^blob:/.test(r._img))URL.revokeObjectURL(r._img);r._img=URL.createObjectURL(blob);r._blob=blob;rcProofUI(en?'Reading the proof of transfer…':'Membaca bukti transfer…');rcSetDirty();
  try{const w=await loadOCR();const {canvas}=await prepImage(file);const {data}=await w.recognize(canvas);const P=txParse(data.text);let n=0;r.auto=r.auto||{};const warn=[];
   if(P.note){const fx=rcAccFix(P.note);P.note=fx.note;if(fx.acc&&!r.acc){r.acc=fx.acc;r.auto.acc=1}}
-  if(P.rek){const same=rekKey(P.rek)===rekKey(r.rek);if(!same&&r.rek&&!r._new)warn.push(en?'The account number on the proof differs from this receipt':'No. rekening di bukti transfer beda dengan kuitansi ini');
-   const pay=rcPayMatch({rek:P.rek,acc:r.acc})||rcPayMatch({rek:P.rek},true);if(!same){r.name='';r.bank=''}
-   if(pay){if(!P.name)P.name=pay.name;if(!P.bank)P.bank=pay.bank;if(P.name&&pay.name&&rcNameKey(P.name)!==rcNameKey(pay.name))warn.push(en?`Saved recipient for this account is ${pay.name}`:`Penerima tersimpan untuk rekening ini: ${pay.name}`)}}
-  else{const pay=rcPayMatch(r);if(pay){['name','bank','rek'].forEach(k=>delete P[k])}else warn.push(en?'Recipient account not read. Choose a saved recipient or fill it in.':'Rekening penerima tidak terbaca. Pilih penerima tersimpan atau isi manual.')}
+  const info=[];delete r._payAuto;const fd=rcPayFind(P,r.acc);if(fd.warn)warn.push(fd.warn);
+  if(P.rek){const same=rekKey(P.rek)===rekKey(r.rek);if(!same&&r.rek&&!r._new)warn.push(en?'The account number on the proof differs from this receipt':'No. rekening di bukti transfer beda dengan kuitansi ini');if(!same){r.name='';r.bank=''}}
+  if(fd.pick){const x=fd.pick;P.name=x.name;P.bank=x.bank||P.bank;P.rek=x.rek;if(x.acc&&!r.auto.acc&&accKey(x.acc)!==accKey(r.acc)){r.acc=x.acc;r.auto.acc=1}if(x.pf&&r._new&&!r._pfTouched)r.pf=x.pf;r._payId=r._payAuto=x.id;
+   info.push(en?`Saved recipient chosen: ${x.name}`:`Penerima tersimpan dipilih: ${x.name}`)}
+  else if(!P.rek){const pay=rcPayCur(r);if(pay){['name','bank','rek'].forEach(k=>delete P[k])}else if(!fd.warn)warn.push(en?'Recipient account not read. Choose a saved recipient or fill it in.':'Rekening penerima tidak terbaca. Pilih penerima tersimpan atau isi manual')}
   if(P.pf&&!r._pfTouched&&r.pf!==P.pf){r.pf=P.pf;r.auto.pf=1;n++}
   ['amount','date','time','name','bank','rek','ref','note'].forEach(k=>{if(P[k]==null||P[k]==='')return;if(k==='note'&&r.note&&!r.auto.note&&!r._new)return;if(k==='date'||k==='time'||k==='amount'||k==='ref'||k==='name'||k==='bank'||k==='rek'||!r[k]||r.auto[k]||r._new){r[k]=P[k];r.auto[k]=1;n++}});
   if(P.cur&&r.auto.amount)r.cur=P.cur;if(r.auto.date&&r._new&&/^RCPT\//.test(r.no))r.no=rcNextNo(r.date);
-  if(RC===r){rcForm();rcProofUI((n?(en?`${n} details read automatically. Check the yellow boxes.`:`${n} data terbaca otomatis. Cek kotak kuning.`):(en?'Nothing could be read automatically. Fill in manually.':'Tidak ada data yang terbaca. Isi manual.'))+(warn.length?' '+warn.join('. ')+'.':''));rcSetDirty()}}
+  if(RC===r){rcForm();rcProofUI((n?(en?`${n} details read automatically. Check the yellow boxes.`:`${n} data terbaca otomatis. Cek kotak kuning.`):(en?'Nothing could be read automatically. Fill in manually.':'Tidak ada data yang terbaca. Isi manual.'))+(info.length?' '+info.join('. ')+'.':'')+(warn.length?' '+warn.join('. ')+'.':''));rcSetDirty()}}
  catch(e){if(RC===r)rcProofUI(en?'Could not read automatically. Fill in manually.':'Gagal dibaca otomatis. Isi manual.')}}
 $('rcFile').onchange=e=>{const f=e.target.files[0];e.target.value='';rcIngest(f)};
 adDrop($('rcDrop'),f=>rcIngest(f[0]));
@@ -2875,7 +2894,7 @@ $('rcSave').onclick=async()=>{if(!RC||rcBusy)return;const en=LANG==='en';const r
  rcBusy=true;$('rcMsg').textContent=en?'Saving…':'Menyimpan…';const old=[];
  try{if(r._blob){if(!WS)throw {m:'ws'};const path=`${WS.id}/rc/${r.id}-${Date.now().toString(36)}.jpg`;await adPut(r._blob,path);if(r.proof&&r.proof!==path)old.push(r.proof);r.proof=path;r._blob=null}
   if(r._rmProof&&r._rmProof!==r.proof)old.push(r._rmProof);delete r._rmProof;
-  const clean=JSON.parse(JSON.stringify(r));['_new','_img','_blob','_rmProof','_pfTouched'].forEach(k=>delete clean[k]);const n=norm({adr:[clean]}).adr[0];
+  const clean=JSON.parse(JSON.stringify(r));['_new','_img','_blob','_rmProof','_pfTouched','_payId','_payAuto'].forEach(k=>delete clean[k]);const n=norm({adr:[clean]}).adr[0];
   const i=adrs().findIndex(x=>x.id===r.id);if(i>=0)adrs()[i]=n;else adrs().push(n);rcPayRemember(n);delete r._new;save();adRm(old);rcPayUI();rcDirty=false;$('rcMsg').textContent=en?'Saved':'Tersimpan';$('rcDel').hidden=false;rcList()}
  catch(e){$('rcMsg').textContent=e&&e.m==='ws'?(en?'Open a workspace first.':'Buka ruang kerja dulu.'):(en?'Could not upload the proof. Check your connection and try again.':'Gagal mengunggah bukti transfer. Cek koneksi lalu coba lagi.')}
  rcBusy=false};
