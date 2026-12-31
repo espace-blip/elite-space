@@ -529,6 +529,25 @@ body.member .guest{display:none!important}body:not(.member) .member{display:none
 .ppacc{width:100%;display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--line);background:var(--card,#fff);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;text-align:left;color:var(--ink)}
 .ppacc:hover{background:var(--bg2)}.ppacc b{display:block;font-size:14px}.ppacc small{color:var(--mute);font-size:12px}.ppacc svg{flex:none;transition:transform .18s ease;color:var(--mute)}.ppacc[aria-expanded="true"]{border-color:var(--blue);background:var(--blue2)}.ppacc[aria-expanded="true"] svg{transform:rotate(180deg)}
 .ppside{display:grid;gap:18px;align-self:start;min-width:0}
+.pptabs{margin:0 0 16px}.pptabs em{background:var(--blue,#e14b52)}
+.bkg{border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);overflow:hidden}
+.bkgh{display:grid;gap:1px;padding:10px 12px 8px}.bkgh b{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkgh small{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkgh small:empty{display:none}
+.bkr{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border:0;border-top:1px solid var(--line);background:none;padding:9px 12px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.bkr:hover{background:var(--bg2)}.bkr.on{background:var(--blue2)}
+.bkr span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkr small{font-size:12px;color:var(--mute);white-space:nowrap}
+.bkdot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.bkdot.bk-sent{background:#16a34a}.bkdot.bk-wait{background:#d97706}
+.bkhead .bkht{display:flex;align-items:center;gap:10px;justify-content:space-between}.bkhead h3{margin:0;font-size:18px;min-width:0;overflow:hidden;text-overflow:ellipsis}.bkhead .note{margin:4px 0 12px}
+.bkhead{overflow:visible!important;position:relative;z-index:5}.bkbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bkbar .ckm{margin-left:auto}.bkbar .ckm:not([open])>div{display:none}.bkbar .ckm{border:0!important;padding:0!important;margin:0 0 0 auto!important;background:none!important;height:auto!important}
+.bkurl{margin:10px 0 0;font-size:12.5px;color:var(--mute);word-break:break-all}
+.bksum{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between;margin:0 0 10px}.bksum b{font-size:15px}.bksum span{color:var(--mute);font-size:12.5px}
+.bkwarn{margin:0 0 10px;font-size:13px;color:#b45309}
+.bkrows{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.bkrow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px}.bkrow+.bkrow{border-top:1px solid var(--line)}
+.bkn{width:24px;height:24px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--mute)}
+.bklk{color:var(--blue);font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}.bklk:hover{text-decoration:underline}
+.bkth{display:flex;gap:6px}.bkth button{width:40px;height:52px;border-radius:7px;border:1px solid var(--line);background:var(--bg2) center top/cover no-repeat;cursor:zoom-in;padding:0}.bkth button.ld{cursor:default}
+.scrpop.bkpop .box{max-width:520px}.scrpop .bkbig{display:block;max-width:100%;max-height:66vh;margin:0 auto;border-radius:10px}
+@media(max-width:600px){.bkrow{gap:8px;padding:8px 10px}.bkth{gap:4px}.bkth button{width:30px;height:40px}.bklk{font-size:13px}}
+
 .bki{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card,#fff);border-radius:12px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}.bki:hover{background:var(--bg2)}.bki.on{border-color:var(--blue);background:var(--blue2)}.bki b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bki small{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bki small .bkst{margin-right:6px;padding:1px 7px;font-size:11px}
 .bkst{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap;background:var(--bg2);color:var(--mute);border:1px solid var(--line)}.bkst.bk-sent{background:rgba(22,163,74,.12);color:#15803d;border-color:rgba(22,163,74,.3)}.bkst.bk-wait{background:rgba(217,119,6,.12);color:#b45309;border-color:rgba(217,119,6,.3)}
 .bklink{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bklink input{flex:1 1 240px;min-width:0;font-size:13px}
@@ -1890,8 +1909,9 @@ body.nosm .bnav{grid-template-columns:none!important;grid-auto-flow:column;grid-
    </div>
   </section>
   <section id="v-adpromo" hidden>
+   <div class="seg pptabs" role="tablist" aria-label="Promosi Berbayar"><button type="button" role="tab" data-pptab="rep" class="on" aria-selected="true">Report</button><button type="button" role="tab" data-pptab="bk" aria-selected="false">Bukti posting<em id="bkTabN" hidden></em></button></div>
    <div class="igl">
-    <div class="ppside"><div class="panel"><h3>Paid Promote</h3><button class="btn sm" id="ppNew" style="width:100%;margin-bottom:12px">+ Report baru</button><div id="ppList" class="adlist" data-nt></div><p class="note" style="font-size:12px;margin-bottom:0">Ketuk akun loker untuk melihat report yang sudah dibuat.</p></div>
+    <div class="ppside"><div class="panel" id="ppRepPanel"><h3>Paid Promote</h3><button class="btn sm" id="ppNew" style="width:100%;margin-bottom:12px">+ Report baru</button><div id="ppList" class="adlist" data-nt></div><p class="note" style="font-size:12px;margin-bottom:0">Ketuk akun loker untuk melihat report yang sudah dibuat.</p></div>
     <div class="panel" id="bkPanel"><h3>Bukti posting</h3><button class="btn ghost sm" id="bkNew" type="button" style="width:100%;margin-bottom:12px">+ Minta bukti</button><div id="bkList" class="adlist" data-nt></div><p class="note" style="font-size:12px;margin-bottom:0">Kirim link form ke admin akun loker. Mereka mengisi link postingan dan screenshot buktinya, lalu hasilnya muncul di sini.</p></div></div>
     <div id="ppEd" class="aded" hidden>
      <div class="panel"><h3>1. Akun loker & biaya</h3><div class="igrow">
